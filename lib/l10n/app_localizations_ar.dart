@@ -688,4 +688,62 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get alKhawaliSubtitle => 'مطعم في المدينة القديمة';
+
+  @override
+  String get checkAvailability => 'تحقق من التوافر';
+
+  @override
+  String get hotelAvailability => 'توافر الفندق';
+
+  @override
+  String get checkInDate => 'تاريخ تسجيل الوصول';
+
+  @override
+  String get checkOutDate => 'تاريخ تسجيل المغادرة';
+
+  @override
+  String get guestCount => 'عدد الضيوف';
+
+  @override
+  String get roomCount => 'عدد الغرف';
+
+  @override
+  String get searchAvailability => 'البحث عن التوافر';
+
+  @override
+  String get selectCheckIn => 'يرجى تحديد تاريخ تسجيل الوصول.';
+
+  @override
+  String get selectCheckOut => 'يرجى تحديد تاريخ تسجيل المغادرة.';
+
+  @override
+  String get invalidDateRange => 'يجب أن يكون تاريخ المغادرة بعد تاريخ الوصول.';
+
+  @override
+  String get availabilityDemoNotice =>
+      'سيتم توفير التوافر والأسعار من خلال منصة الحجز.';
+
+  @override
+  String get availableRooms => 'خيارات الغرف المتاحة';
+
+  @override
+  String get standardRoom => 'غرفة عادية';
+
+  @override
+  String get deluxeRoom => 'غرفة ديلوكس';
+
+  @override
+  String get familyRoom => 'غرفة عائلية';
+
+  @override
+  String get perNight => 'لليلة الواحدة';
+
+  @override
+  String get demoAvailability => 'بيانات تجريبية — ليست بيانات حجز مباشرة';
+
+  @override
+  String get continueBooking => 'متابعة الحجز';
+
+  @override
+  String get noAvailability => 'لا توجد غرف متاحة حالياً لهذه التواريخ.';
 }

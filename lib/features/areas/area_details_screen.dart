@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
+import '../hotels/hotels_screen.dart';
 
 class AreaDetailsScreen extends StatelessWidget {
   const AreaDetailsScreen({super.key});
@@ -113,18 +114,21 @@ class AreaDetailsScreen extends StatelessWidget {
                     name: 'Beit Zaman Hotel',
                     subtitle: l10n.beitZamanSubtitle,
                     rating: '4.6',
+                    onTap: () => _openHotels(context),
                   ),
                   _buildPlaceCard(
                     icon: Icons.hotel_outlined,
                     name: 'Damascus Rose Hotel',
                     subtitle: l10n.damascusRoseSubtitle,
                     rating: '4.5',
+                    onTap: () => _openHotels(context),
                   ),
                   _buildPlaceCard(
                     icon: Icons.hotel_outlined,
                     name: 'Old City Hotel',
                     subtitle: l10n.oldCityHotelSubtitle,
                     rating: '4.4',
+                    onTap: () => _openHotels(context),
                   ),
 
                   const SizedBox(height: 28),
@@ -161,6 +165,15 @@ class AreaDetailsScreen extends StatelessWidget {
     );
   }
 
+  void _openHotels(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const HotelsScreen(),
+      ),
+    );
+  }
+
   Widget _buildSectionTitle(String title) {
     return Text(
       title,
@@ -177,73 +190,78 @@ class AreaDetailsScreen extends StatelessWidget {
     required String name,
     required String subtitle,
     required String rating,
+    VoidCallback? onTap,
   }) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.border),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 55,
-            height: 55,
-            decoration: BoxDecoration(
-              color: AppTheme.ivory,
-              borderRadius: BorderRadius.circular(12),
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppTheme.border),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 55,
+              height: 55,
+              decoration: BoxDecoration(
+                color: AppTheme.ivory,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                icon,
+                size: 28,
+                color: AppTheme.primaryGreen,
+              ),
             ),
-            child: Icon(
-              icon,
-              size: 28,
-              color: AppTheme.primaryGreen,
-            ),
-          ),
-          const SizedBox(width: 13),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.textDark,
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.textDark,
+                    ),
                   ),
+                  const SizedBox(height: 5),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppTheme.textMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Row(
+              children: [
+                const Icon(
+                  Icons.star,
+                  size: 16,
+                  color: AppTheme.gold,
                 ),
-                const SizedBox(height: 5),
+                const SizedBox(width: 3),
                 Text(
-                  subtitle,
+                  rating,
                   style: const TextStyle(
-                    fontSize: 12,
-                    color: AppTheme.textMuted,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
             ),
-          ),
-          const SizedBox(width: 8),
-          Row(
-            children: [
-              const Icon(
-                Icons.star,
-                size: 16,
-                color: AppTheme.gold,
-              ),
-              const SizedBox(width: 3),
-              Text(
-                rating,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

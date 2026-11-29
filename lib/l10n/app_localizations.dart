@@ -1423,6 +1423,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restaurant in the Old City'**
   String get alKhawaliSubtitle;
+
+  /// No description provided for @checkAvailability.
+  ///
+  /// In en, this message translates to:
+  /// **'Check Availability'**
+  String get checkAvailability;
+
+  /// No description provided for @hotelAvailability.
+  ///
+  /// In en, this message translates to:
+  /// **'Hotel Availability'**
+  String get hotelAvailability;
+
+  /// No description provided for @checkInDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in Date'**
+  String get checkInDate;
+
+  /// No description provided for @checkOutDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-out Date'**
+  String get checkOutDate;
+
+  /// No description provided for @guestCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of Guests'**
+  String get guestCount;
+
+  /// No description provided for @roomCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of Rooms'**
+  String get roomCount;
+
+  /// No description provided for @searchAvailability.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Availability'**
+  String get searchAvailability;
+
+  /// No description provided for @selectCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a check-in date.'**
+  String get selectCheckIn;
+
+  /// No description provided for @selectCheckOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a check-out date.'**
+  String get selectCheckOut;
+
+  /// No description provided for @invalidDateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-out must be after check-in.'**
+  String get invalidDateRange;
+
+  /// No description provided for @availabilityDemoNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Availability and prices will be provided by the booking platform.'**
+  String get availabilityDemoNotice;
+
+  /// No description provided for @availableRooms.
+  ///
+  /// In en, this message translates to:
+  /// **'Available Room Options'**
+  String get availableRooms;
+
+  /// No description provided for @standardRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard Room'**
+  String get standardRoom;
+
+  /// No description provided for @deluxeRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Deluxe Room'**
+  String get deluxeRoom;
+
+  /// No description provided for @familyRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Family Room'**
+  String get familyRoom;
+
+  /// No description provided for @perNight.
+  ///
+  /// In en, this message translates to:
+  /// **'per night'**
+  String get perNight;
+
+  /// No description provided for @demoAvailability.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample availability — not live booking data'**
+  String get demoAvailability;
+
+  /// No description provided for @continueBooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to Booking'**
+  String get continueBooking;
+
+  /// No description provided for @noAvailability.
+  ///
+  /// In en, this message translates to:
+  /// **'No rooms currently available for these dates.'**
+  String get noAvailability;
 }
 
 class _AppLocalizationsDelegate

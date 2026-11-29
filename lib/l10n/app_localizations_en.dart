@@ -695,4 +695,62 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alKhawaliSubtitle => 'Restaurant in the Old City';
+
+  @override
+  String get checkAvailability => 'Check Availability';
+
+  @override
+  String get hotelAvailability => 'Hotel Availability';
+
+  @override
+  String get checkInDate => 'Check-in Date';
+
+  @override
+  String get checkOutDate => 'Check-out Date';
+
+  @override
+  String get guestCount => 'Number of Guests';
+
+  @override
+  String get roomCount => 'Number of Rooms';
+
+  @override
+  String get searchAvailability => 'Search Availability';
+
+  @override
+  String get selectCheckIn => 'Please select a check-in date.';
+
+  @override
+  String get selectCheckOut => 'Please select a check-out date.';
+
+  @override
+  String get invalidDateRange => 'Check-out must be after check-in.';
+
+  @override
+  String get availabilityDemoNotice =>
+      'Availability and prices will be provided by the booking platform.';
+
+  @override
+  String get availableRooms => 'Available Room Options';
+
+  @override
+  String get standardRoom => 'Standard Room';
+
+  @override
+  String get deluxeRoom => 'Deluxe Room';
+
+  @override
+  String get familyRoom => 'Family Room';
+
+  @override
+  String get perNight => 'per night';
+
+  @override
+  String get demoAvailability => 'Sample availability — not live booking data';
+
+  @override
+  String get continueBooking => 'Continue to Booking';
+
+  @override
+  String get noAvailability => 'No rooms currently available for these dates.';
 }
