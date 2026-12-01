@@ -753,4 +753,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noAvailability => 'No rooms currently available for these dates.';
+
+  @override
+  String get submitBookingRequest => 'Submit Booking Request';
+
+  @override
+  String get bookingRequestPrepared => 'Booking Request Prepared';
+
+  @override
+  String get externalBookingNotice =>
+      'Your booking request has been prepared. Final availability and confirmation must come from the external booking platform.';
+
+  @override
+  String get pendingExternalConfirmation => 'Awaiting External Confirmation';
+
+  @override
+  String get roomType => 'Room Type';
+
+  @override
+  String get bookingRequestSaved => 'Booking Request Saved';
+
+  @override
+  String get bookingRequestSavedMessage =>
+      'Your hotel booking request has been successfully saved in My Reservations.';
+
+  @override
+  String get hotelPaymentPolicyNotice =>
+      'Payment arrangements depend on the hotel\'s booking policy. No payment has been processed through this app.';
 }

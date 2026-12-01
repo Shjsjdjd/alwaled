@@ -32,12 +32,18 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
   String _formatDate(String date) {
     final parsedDate = DateTime.tryParse(date);
 
-    if (parsedDate == null) return date;
+    if (parsedDate == null) return date.isEmpty ? '-' : date;
 
     return '${parsedDate.day}/${parsedDate.month}/${parsedDate.year}';
   }
 
+  bool _isHotelBooking(Map<String, dynamic> booking) {
+    return booking['bookingType']?.toString().toUpperCase() == 'HOTEL';
+  }
+
   bool _canCancel(Map<String, dynamic> booking) {
+    if (_isHotelBooking(booking)) return false;
+
     if (booking['status'] != 'Confirmed') return false;
 
     final date = DateTime.tryParse(
@@ -109,9 +115,315 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-content: Text(l10n.cancellationFailed),        ),
+          content: Text(l10n.cancellationFailed),
+        ),
       );
     }
+  }
+
+  Widget _detailRow(
+    String label,
+    String value, {
+    Color? valueColor,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            flex: 2,
+            child: Text(
+              label,
+              style: const TextStyle(
+                color: AppTheme.textMuted,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 3,
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              softWrap: true,
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: valueColor ?? AppTheme.textDark,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHotelCard(
+    Map<String, dynamic> booking,
+    AppLocalizations l10n,
+  ) {
+    final status = booking['status']?.toString() ?? '';
+
+    final cancelled = status == 'Cancelled';
+
+    final displayStatus = cancelled
+        ? l10n.cancelledStatus
+        : l10n.pendingExternalConfirmation;
+
+    return Card(
+      color: AppTheme.white,
+      margin: const EdgeInsets.only(bottom: 16),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  Icons.hotel,
+                  color: AppTheme.primaryGreen,
+                  size: 28,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    booking['hotelName']?.toString() ?? '-',
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.textDark,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+            const Divider(height: 24),
+
+            _detailRow(
+              l10n.bookingReference,
+              booking['bookingReference']?.toString() ?? '-',
+            ),
+
+            _detailRow(
+              l10n.roomType,
+              booking['roomType']?.toString() ?? '-',
+            ),
+
+            _detailRow(
+              l10n.checkInDate,
+              _formatDate(
+                booking['checkInDate']?.toString() ?? '',
+              ),
+            ),
+
+            _detailRow(
+              l10n.checkOutDate,
+              _formatDate(
+                booking['checkOutDate']?.toString() ?? '',
+              ),
+            ),
+
+            _detailRow(
+              l10n.guestCount,
+              booking['guestCount']?.toString() ?? '-',
+            ),
+
+            _detailRow(
+              l10n.roomCount,
+              booking['roomCount']?.toString() ?? '-',
+            ),
+
+            _detailRow(
+              l10n.statusLabel,
+              displayStatus,
+              valueColor: cancelled
+                  ? Colors.red
+                  : Colors.orange.shade800,
+            ),
+
+            const SizedBox(height: 8),
+
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.orange.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                l10n.externalBookingNotice,
+                style: TextStyle(
+                  color: Colors.orange.shade900,
+                  fontSize: 13,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildParkingCard(
+    Map<String, dynamic> booking,
+    AppLocalizations l10n,
+  ) {
+    final status = booking['status']?.toString() ?? 'Confirmed';
+
+    final cancelled = status == 'Cancelled';
+
+    final displayStatus = cancelled
+        ? l10n.cancelledStatus
+        : l10n.confirmedStatus;
+
+    final paymentMethod =
+        booking['paymentMethod']?.toString() ?? '-';
+
+    final displayPaymentMethod =
+        paymentMethod == 'Credit / Debit Card'
+            ? l10n.creditDebitCard
+            : paymentMethod;
+
+    return Card(
+      color: AppTheme.white,
+      margin: const EdgeInsets.only(bottom: 16),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  Icons.local_parking,
+                  color: AppTheme.primaryGreen,
+                  size: 28,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    booking['location']?.toString() ??
+                        l10n.parkingLocation,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.textDark,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+            const Divider(height: 24),
+
+            _detailRow(
+              l10n.bookingReference,
+              booking['bookingReference']?.toString() ?? '-',
+            ),
+
+            _detailRow(
+              l10n.dateLabel,
+              _formatDate(
+                booking['date']?.toString() ?? '',
+              ),
+            ),
+
+            _detailRow(
+              l10n.timeLabel,
+              booking['time']?.toString() ?? '-',
+            ),
+
+            _detailRow(
+              l10n.paymentMethod,
+              displayPaymentMethod,
+            ),
+
+            _detailRow(
+              l10n.statusLabel,
+              displayStatus,
+              valueColor: cancelled
+                  ? Colors.red
+                  : AppTheme.primaryGreen,
+            ),
+
+            if (cancelled)
+              _detailRow(
+                l10n.refundLabel,
+                l10n.demoRefundProcessed,
+              ),
+
+            const Divider(height: 24),
+
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  l10n.totalLabel,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    color: AppTheme.textDark,
+                  ),
+                ),
+                Text(
+                  booking['price']?.toString() ?? '-',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    color: AppTheme.primaryGreen,
+                  ),
+                ),
+              ],
+            ),
+
+            if (_canCancel(booking)) ...[
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () => _cancelBooking(booking),
+                  icon: const Icon(
+                    Icons.cancel_outlined,
+                    color: Colors.red,
+                  ),
+                  label: Text(l10n.cancelReservation),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.red,
+                    side: const BorderSide(
+                      color: Colors.red,
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 12,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+
+            if (cancelled)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Text(
+                  l10n.reservationCancelledNotice,
+                  style: const TextStyle(
+                    color: Colors.red,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -173,7 +485,9 @@ content: Text(l10n.cancellationFailed),        ),
                   const SizedBox(height: 8),
                   Center(
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                      ),
                       child: Text(
                         l10n.reservationsWillAppearHere,
                         textAlign: TextAlign.center,
@@ -198,200 +512,15 @@ content: Text(l10n.cancellationFailed),        ),
                 final booking =
                     bookings[bookings.length - 1 - index];
 
-                final status =
-                    booking['status']?.toString() ?? 'Confirmed';
+                if (_isHotelBooking(booking)) {
+                  return _buildHotelCard(booking, l10n);
+                }
 
-                final cancelled = status == 'Cancelled';
-
-                final displayStatus = cancelled
-                    ? l10n.cancelledStatus
-                    : l10n.confirmedStatus;
-
-                final paymentMethod =
-                    booking['paymentMethod']?.toString() ?? '-';
-
-                final displayPaymentMethod =
-                    paymentMethod == 'Credit / Debit Card'
-                        ? l10n.creditDebitCard
-                        : paymentMethod;
-
-                return Card(
-                  color: AppTheme.white,
-                  margin: const EdgeInsets.only(bottom: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            const Icon(
-                              Icons.local_parking,
-                              color: AppTheme.primaryGreen,
-                              size: 28,
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                booking['location']?.toString() ??
-                                    l10n.parkingLocation,
-                                style: const TextStyle(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppTheme.textDark,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-
-                        const Divider(height: 24),
-
-                        _detailRow(
-                          l10n.bookingReference,
-                          booking['bookingReference']?.toString() ?? '-',
-                        ),
-
-                        _detailRow(
-                          l10n.dateLabel,
-                          _formatDate(
-                            booking['date']?.toString() ?? '',
-                          ),
-                        ),
-
-                        _detailRow(
-                          l10n.timeLabel,
-                          booking['time']?.toString() ?? '-',
-                        ),
-
-                        _detailRow(
-                          l10n.paymentMethod,
-                          displayPaymentMethod,
-                        ),
-
-                        _detailRow(
-                          l10n.statusLabel,
-                          displayStatus,
-                          valueColor: cancelled
-                              ? Colors.red
-                              : AppTheme.primaryGreen,
-                        ),
-
-                        if (cancelled)
-                          _detailRow(
-                            l10n.refundLabel,
-                            l10n.demoRefundProcessed,
-                          ),
-
-                        const Divider(height: 24),
-
-                        Row(
-                          mainAxisAlignment:
-                              MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              l10n.totalLabel,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
-                                color: AppTheme.textDark,
-                              ),
-                            ),
-                            Text(
-                              booking['price']?.toString() ?? '-',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
-                                color: AppTheme.primaryGreen,
-                              ),
-                            ),
-                          ],
-                        ),
-
-                        if (_canCancel(booking)) ...[
-                          const SizedBox(height: 16),
-                          SizedBox(
-                            width: double.infinity,
-                            child: OutlinedButton.icon(
-                              onPressed: () => _cancelBooking(booking),
-                              icon: const Icon(
-                                Icons.cancel_outlined,
-                                color: Colors.red,
-                              ),
-                              label: Text(l10n.cancelReservation),
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: Colors.red,
-                                side: const BorderSide(
-                                  color: Colors.red,
-                                ),
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 12,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-
-                        if (cancelled)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 12),
-                            child: Text(
-                              l10n.reservationCancelledNotice,
-                              style: const TextStyle(
-                                color: Colors.red,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                );
+                return _buildParkingCard(booking, l10n);
               },
             ),
           );
         },
-      ),
-    );
-  }
-
-  Widget _detailRow(
-    String label,
-    String value, {
-    Color? valueColor,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            flex: 2,
-            child: Text(
-              label,
-              style: const TextStyle(
-                color: AppTheme.textMuted,
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            flex: 3,
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              softWrap: true,
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                color: valueColor ?? AppTheme.textDark,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

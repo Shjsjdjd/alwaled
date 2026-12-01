@@ -250,5 +250,13 @@
 "perNight": "لليلة الواحدة",
 "demoAvailability": "بيانات تجريبية — ليست بيانات حجز مباشرة",
 "continueBooking": "متابعة الحجز",
-"noAvailability": "لا توجد غرف متاحة حالياً لهذه التواريخ."
+"noAvailability": "لا توجد غرف متاحة حالياً لهذه التواريخ.",
+"submitBookingRequest": "إرسال طلب الحجز",
+"bookingRequestPrepared": "تم تجهيز طلب الحجز",
+"externalBookingNotice": "تم تجهيز طلب الحجز. يجب أن يأتي تأكيد التوافر والحجز النهائي من منصة الحجز الخارجية.",
+"pendingExternalConfirmation": "بانتظار التأكيد الخارجي",
+"roomType": "نوع الغرفة",
+"bookingRequestSaved": "تم حفظ طلب الحجز",
+"bookingRequestSavedMessage": "تم حفظ طلب حجز الفندق بنجاح في حجوزاتي.",
+"hotelPaymentPolicyNotice": "تعتمد ترتيبات الدفع على سياسة الحجز الخاصة بالفندق. لم تتم معالجة أي دفعة من خلال التطبيق."
 }

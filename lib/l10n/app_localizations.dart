@@ -1537,6 +1537,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No rooms currently available for these dates.'**
   String get noAvailability;
+
+  /// No description provided for @submitBookingRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit Booking Request'**
+  String get submitBookingRequest;
+
+  /// No description provided for @bookingRequestPrepared.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking Request Prepared'**
+  String get bookingRequestPrepared;
+
+  /// No description provided for @externalBookingNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your booking request has been prepared. Final availability and confirmation must come from the external booking platform.'**
+  String get externalBookingNotice;
+
+  /// No description provided for @pendingExternalConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting External Confirmation'**
+  String get pendingExternalConfirmation;
+
+  /// No description provided for @roomType.
+  ///
+  /// In en, this message translates to:
+  /// **'Room Type'**
+  String get roomType;
+
+  /// No description provided for @bookingRequestSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking Request Saved'**
+  String get bookingRequestSaved;
+
+  /// No description provided for @bookingRequestSavedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your hotel booking request has been successfully saved in My Reservations.'**
+  String get bookingRequestSavedMessage;
+
+  /// No description provided for @hotelPaymentPolicyNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment arrangements depend on the hotel\'s booking policy. No payment has been processed through this app.'**
+  String get hotelPaymentPolicyNotice;
 }
 
 class _AppLocalizationsDelegate

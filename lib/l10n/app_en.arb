@@ -251,5 +251,13 @@
 "perNight": "per night",
 "demoAvailability": "Sample availability — not live booking data",
 "continueBooking": "Continue to Booking",
-"noAvailability": "No rooms currently available for these dates."
+"noAvailability": "No rooms currently available for these dates.",
+"submitBookingRequest": "Submit Booking Request",
+"bookingRequestPrepared": "Booking Request Prepared",
+"externalBookingNotice": "Your booking request has been prepared. Final availability and confirmation must come from the external booking platform.",
+"pendingExternalConfirmation": "Awaiting External Confirmation",
+"roomType": "Room Type",
+"bookingRequestSaved": "Booking Request Saved",
+"bookingRequestSavedMessage": "Your hotel booking request has been successfully saved in My Reservations.",
+"hotelPaymentPolicyNotice": "Payment arrangements depend on the hotel's booking policy. No payment has been processed through this app."
 }

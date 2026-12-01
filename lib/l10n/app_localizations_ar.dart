@@ -746,4 +746,31 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noAvailability => 'لا توجد غرف متاحة حالياً لهذه التواريخ.';
+
+  @override
+  String get submitBookingRequest => 'إرسال طلب الحجز';
+
+  @override
+  String get bookingRequestPrepared => 'تم تجهيز طلب الحجز';
+
+  @override
+  String get externalBookingNotice =>
+      'تم تجهيز طلب الحجز. يجب أن يأتي تأكيد التوافر والحجز النهائي من منصة الحجز الخارجية.';
+
+  @override
+  String get pendingExternalConfirmation => 'بانتظار التأكيد الخارجي';
+
+  @override
+  String get roomType => 'نوع الغرفة';
+
+  @override
+  String get bookingRequestSaved => 'تم حفظ طلب الحجز';
+
+  @override
+  String get bookingRequestSavedMessage =>
+      'تم حفظ طلب حجز الفندق بنجاح في حجوزاتي.';
+
+  @override
+  String get hotelPaymentPolicyNotice =>
+      'تعتمد ترتيبات الدفع على سياسة الحجز الخاصة بالفندق. لم تتم معالجة أي دفعة من خلال التطبيق.';
 }
