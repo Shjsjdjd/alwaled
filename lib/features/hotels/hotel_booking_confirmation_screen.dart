@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
@@ -11,6 +10,8 @@ class HotelBookingConfirmationScreen extends StatelessWidget {
   final DateTime checkOutDate;
   final int guestCount;
   final int roomCount;
+  final String bookingReference;
+  final double totalPrice;
 
   const HotelBookingConfirmationScreen({
     super.key,
@@ -20,6 +21,8 @@ class HotelBookingConfirmationScreen extends StatelessWidget {
     required this.checkOutDate,
     required this.guestCount,
     required this.roomCount,
+    required this.bookingReference,
+    required this.totalPrice,
   });
 
   String _formatDate(DateTime date) {
@@ -70,11 +73,9 @@ class HotelBookingConfirmationScreen extends StatelessWidget {
         foregroundColor: AppTheme.textDark,
         elevation: 0,
         automaticallyImplyLeading: false,
-        title: Text(
-          l10n.bookingRequestSaved,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
+        title: const Text(
+          'Booking Confirmed',
+          style: TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
       body: SafeArea(
@@ -92,8 +93,8 @@ class HotelBookingConfirmationScreen extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
-                  Icons.check_circle_outline_rounded,
-                  size: 48,
+                  Icons.check_circle_rounded,
+                  size: 52,
                   color: AppTheme.primaryGreen,
                 ),
               ),
@@ -101,10 +102,10 @@ class HotelBookingConfirmationScreen extends StatelessWidget {
 
             const SizedBox(height: 22),
 
-            Text(
-              l10n.bookingRequestSaved,
+            const Text(
+              'Payment Successful!',
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 23,
                 fontWeight: FontWeight.bold,
                 color: AppTheme.textDark,
@@ -113,10 +114,10 @@ class HotelBookingConfirmationScreen extends StatelessWidget {
 
             const SizedBox(height: 12),
 
-            Text(
-              l10n.bookingRequestSavedMessage,
+            const Text(
+              'Your hotel booking has been confirmed and saved successfully.',
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 height: 1.5,
                 color: AppTheme.textMuted,
@@ -128,31 +129,31 @@ class HotelBookingConfirmationScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppTheme.gold.withValues(alpha: 0.15),
+                color: AppTheme.primaryGreen.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Column(
+              child: const Column(
                 children: [
-                  const Icon(
-                    Icons.hourglass_top_rounded,
+                  Icon(
+                    Icons.verified_rounded,
                     color: AppTheme.primaryGreen,
-                    size: 26,
+                    size: 28,
                   ),
-                  const SizedBox(height: 10),
+                  SizedBox(height: 10),
                   Text(
-                    l10n.pendingExternalConfirmation,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 15,
+                    'Booking Confirmed',
+                    style: TextStyle(
+                      fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: AppTheme.textDark,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8),
                   Text(
-                    l10n.externalBookingNotice,
+                    'Your payment has been recorded successfully. '
+                    'You can view your booking in My Reservations.',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       height: 1.5,
                       color: AppTheme.textDark,
@@ -165,23 +166,26 @@ class HotelBookingConfirmationScreen extends StatelessWidget {
             const SizedBox(height: 18),
 
             Container(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: AppTheme.white,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Text(
-                l10n.hotelPaymentPolicyNotice,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 13,
-                  height: 1.5,
-                  color: AppTheme.textMuted,
-                ),
+              child: Column(
+                children: [
+                  _detailRow('Booking Reference', bookingReference),
+                  const Divider(height: 1),
+                  _detailRow('Payment Status', 'Paid'),
+                  const Divider(height: 1),
+                  _detailRow(
+                    'Total Paid',
+                    '\$${totalPrice.toStringAsFixed(2)}',
+                  ),
+                ],
               ),
             ),
 
-            const SizedBox(height: 28),
+            const SizedBox(height: 24),
 
             Text(
               hotelName,
@@ -203,10 +207,7 @@ class HotelBookingConfirmationScreen extends StatelessWidget {
               ),
               child: Column(
                 children: [
-                  _detailRow(
-                    l10n.roomType,
-                    roomType,
-                  ),
+                  _detailRow(l10n.roomType, roomType),
                   const Divider(height: 1),
                   _detailRow(
                     l10n.checkInDate,
@@ -218,15 +219,9 @@ class HotelBookingConfirmationScreen extends StatelessWidget {
                     _formatDate(checkOutDate),
                   ),
                   const Divider(height: 1),
-                  _detailRow(
-                    l10n.guestCount,
-                    '$guestCount',
-                  ),
+                  _detailRow(l10n.guestCount, '$guestCount'),
                   const Divider(height: 1),
-                  _detailRow(
-                    l10n.roomCount,
-                    '$roomCount',
-                  ),
+                  _detailRow(l10n.roomCount, '$roomCount'),
                 ],
               ),
             ),

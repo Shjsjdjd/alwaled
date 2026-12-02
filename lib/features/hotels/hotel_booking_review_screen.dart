@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
-import '../reservations/booking_storage.dart';
-import 'hotel_booking_confirmation_screen.dart';
+import 'hotel_payment_screen.dart';
 
-class HotelBookingReviewScreen extends StatefulWidget {
+class HotelBookingReviewScreen extends StatelessWidget {
   final String hotelName;
   final String roomType;
+  final double nightlyPrice;
   final DateTime checkInDate;
   final DateTime checkOutDate;
   final int guestCount;
@@ -16,20 +17,18 @@ class HotelBookingReviewScreen extends StatefulWidget {
     super.key,
     required this.hotelName,
     required this.roomType,
+    required this.nightlyPrice,
     required this.checkInDate,
     required this.checkOutDate,
     required this.guestCount,
     required this.roomCount,
   });
 
-  @override
-  State<HotelBookingReviewScreen> createState() =>
-      _HotelBookingReviewScreenState();
-}
+  int get numberOfNights =>
+      checkOutDate.difference(checkInDate).inDays;
 
-class _HotelBookingReviewScreenState
-    extends State<HotelBookingReviewScreen> {
-  bool _isSubmitting = false;
+  double get totalPrice =>
+      nightlyPrice * numberOfNights * roomCount;
 
   String _formatDate(DateTime date) {
     return '${date.day.toString().padLeft(2, '0')}/'
@@ -68,54 +67,6 @@ class _HotelBookingReviewScreenState
     );
   }
 
-  Future<void> _submitBookingRequest() async {
-    if (_isSubmitting) return;
-
-    setState(() {
-      _isSubmitting = true;
-    });
-
-    try {
-      await BookingStorage.saveHotelBooking(
-        hotelName: widget.hotelName,
-        roomType: widget.roomType,
-        checkInDate: widget.checkInDate,
-        checkOutDate: widget.checkOutDate,
-        guestCount: widget.guestCount,
-        roomCount: widget.roomCount,
-      );
-
-      if (!mounted) return;
-
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => HotelBookingConfirmationScreen(
-            hotelName: widget.hotelName,
-            roomType: widget.roomType,
-            checkInDate: widget.checkInDate,
-            checkOutDate: widget.checkOutDate,
-            guestCount: widget.guestCount,
-            roomCount: widget.roomCount,
-          ),
-        ),
-      );
-    } catch (error) {
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Unable to save booking request. Please try again.'),
-          backgroundColor: Colors.red,
-        ),
-      );
-
-      setState(() {
-        _isSubmitting = false;
-      });
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -147,7 +98,7 @@ class _HotelBookingReviewScreenState
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    widget.hotelName,
+                    hotelName,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       fontSize: 22,
@@ -165,6 +116,7 @@ class _HotelBookingReviewScreenState
                     ),
                   ),
                   const SizedBox(height: 28),
+
                   Container(
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
@@ -175,41 +127,111 @@ class _HotelBookingReviewScreenState
                       children: [
                         _detailRow(
                           l10n.checkInDate,
-                          _formatDate(widget.checkInDate),
+                          _formatDate(checkInDate),
                         ),
                         const Divider(height: 1),
                         _detailRow(
                           l10n.checkOutDate,
-                          _formatDate(widget.checkOutDate),
+                          _formatDate(checkOutDate),
                         ),
                         const Divider(height: 1),
                         _detailRow(
                           l10n.guestCount,
-                          '${widget.guestCount}',
+                          '$guestCount',
                         ),
                         const Divider(height: 1),
                         _detailRow(
                           l10n.roomCount,
-                          '${widget.roomCount}',
+                          '$roomCount',
                         ),
                         const Divider(height: 1),
                         _detailRow(
                           l10n.availableRooms,
-                          widget.roomType,
+                          roomType,
                         ),
                       ],
                     ),
                   ),
+
                   const SizedBox(height: 20),
+
+                  Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: AppTheme.border),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Price Breakdown',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.textDark,
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+
+                        _detailRow(
+                          'Price per night',
+                          '\$${nightlyPrice.toStringAsFixed(2)}',
+                        ),
+                        const Divider(height: 1),
+
+                        _detailRow(
+                          'Number of nights',
+                          '$numberOfNights',
+                        ),
+                        const Divider(height: 1),
+
+                        _detailRow(
+                          'Number of rooms',
+                          '$roomCount',
+                        ),
+
+                        const Divider(height: 20),
+
+                        Row(
+                          children: [
+                            const Expanded(
+                              child: Text(
+                                'Total Amount',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppTheme.textDark,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              '\$${totalPrice.toStringAsFixed(2)}',
+                              style: const TextStyle(
+                                fontSize: 21,
+                                fontWeight: FontWeight.bold,
+                                color: AppTheme.primaryGreen,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 18),
+
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
                       color: AppTheme.gold.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Text(
-                      l10n.demoAvailability,
-                      style: const TextStyle(
+                    child: const Text(
+                      'Demo prices are temporary and will be replaced '
+                      'with actual hotel room prices after backend integration.',
+                      style: TextStyle(
                         fontSize: 12,
                         height: 1.5,
                         color: AppTheme.textDark,
@@ -219,39 +241,47 @@ class _HotelBookingReviewScreenState
                 ],
               ),
             ),
+
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
               child: SizedBox(
                 width: double.infinity,
                 height: 52,
                 child: ElevatedButton(
-                  onPressed:
-                      _isSubmitting ? null : _submitBookingRequest,
+                  onPressed: numberOfNights <= 0
+                      ? null
+                      : () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  HotelPaymentScreen(
+                                hotelName: hotelName,
+                                roomType: roomType,
+                                nightlyPrice: nightlyPrice,
+                                totalPrice: totalPrice,
+                                checkInDate: checkInDate,
+                                checkOutDate: checkOutDate,
+                                guestCount: guestCount,
+                                roomCount: roomCount,
+                              ),
+                            ),
+                          );
+                        },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryGreen,
                     foregroundColor: Colors.white,
-                    disabledBackgroundColor:
-                        AppTheme.primaryGreen.withValues(alpha: 0.5),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: _isSubmitting
-                      ? const SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : Text(
-                          l10n.submitBookingRequest,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 15,
-                          ),
-                        ),
+                  child: const Text(
+                    'Continue to Payment',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
+                  ),
                 ),
               ),
             ),

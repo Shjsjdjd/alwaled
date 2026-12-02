@@ -164,12 +164,15 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
     AppLocalizations l10n,
   ) {
     final status = booking['status']?.toString() ?? '';
+    final paymentStatus =
+        booking['paymentStatus']?.toString() ?? 'Unknown';
 
     final cancelled = status == 'Cancelled';
 
-    final displayStatus = cancelled
-        ? l10n.cancelledStatus
-        : l10n.pendingExternalConfirmation;
+    final totalPrice =
+        (booking['totalPrice'] as num?)?.toDouble() ?? 0.0;
+
+    final currency = booking['currency']?.toString() ?? 'USD';
 
     return Card(
       color: AppTheme.white,
@@ -241,29 +244,66 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
 
             _detailRow(
               l10n.statusLabel,
-              displayStatus,
-              valueColor: cancelled
-                  ? Colors.red
+              cancelled ? l10n.cancelledStatus : l10n.confirmedStatus,
+              valueColor: cancelled ? Colors.red : AppTheme.primaryGreen,
+            ),
+
+            _detailRow(
+              'Payment Status',
+              paymentStatus,
+              valueColor: paymentStatus == 'Paid'
+                  ? AppTheme.primaryGreen
                   : Colors.orange.shade800,
             ),
 
-            const SizedBox(height: 8),
+            _detailRow(
+              l10n.paymentMethod,
+              booking['paymentMethod']?.toString() ?? '-',
+            ),
 
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.orange.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(10),
+            const Divider(height: 24),
+
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  l10n.totalLabel,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    color: AppTheme.textDark,
+                  ),
+                ),
+                Text(
+                  '$currency ${totalPrice.toStringAsFixed(2)}',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    color: AppTheme.primaryGreen,
+                  ),
+                ),
+              ],
+            ),
+
+            if (booking['transactionId'] != null) ...[
+              const SizedBox(height: 12),
+              _detailRow(
+                'Transaction ID',
+                booking['transactionId'].toString(),
               ),
-              child: Text(
-                l10n.externalBookingNotice,
-                style: TextStyle(
-                  color: Colors.orange.shade900,
-                  fontSize: 13,
+            ],
+
+            if (cancelled)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Text(
+                  l10n.reservationCancelledNotice,
+                  style: const TextStyle(
+                    color: Colors.red,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       ),

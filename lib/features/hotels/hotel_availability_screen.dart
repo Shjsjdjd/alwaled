@@ -27,8 +27,11 @@ class HotelAvailabilityScreen extends StatefulWidget {
       _HotelAvailabilityScreenState();
 }
 
-class _HotelAvailabilityScreenState extends State<HotelAvailabilityScreen> {
+class _HotelAvailabilityScreenState
+    extends State<HotelAvailabilityScreen> {
   int? selectedRoomIndex;
+
+  final List<double> roomPrices = [45, 65, 90];
 
   Future<void> _continueBooking() async {
     if (selectedRoomIndex == null) return;
@@ -64,6 +67,7 @@ class _HotelAvailabilityScreenState extends State<HotelAvailabilityScreen> {
         builder: (context) => HotelBookingReviewScreen(
           hotelName: widget.hotelName,
           roomType: roomTypes[selectedRoomIndex!],
+          nightlyPrice: roomPrices[selectedRoomIndex!],
           checkInDate: widget.checkInDate,
           checkOutDate: widget.checkOutDate,
           guestCount: widget.guestCount,
@@ -244,13 +248,27 @@ class _HotelAvailabilityScreenState extends State<HotelAvailabilityScreen> {
                             ),
                             const SizedBox(width: 14),
                             Expanded(
-                              child: Text(
-                                roomTypes[index],
-                                style: const TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppTheme.textDark,
-                                ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    roomTypes[index],
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppTheme.textDark,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    '\$${roomPrices[index].toStringAsFixed(2)} / night',
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppTheme.primaryGreen,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                             Icon(
