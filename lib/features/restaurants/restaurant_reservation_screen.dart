@@ -1,0 +1,498 @@
+import 'package:flutter/material.dart';
+
+import '../../core/theme/app_theme.dart';
+import '../../core/auth/auth_service.dart';
+import '../../core/auth/auth_entry_screen.dart';
+import '../reservations/booking_storage.dart';
+
+class RestaurantReservationScreen extends StatefulWidget {
+  final String restaurantName;
+
+  const RestaurantReservationScreen({
+    super.key,
+    required this.restaurantName,
+  });
+
+  @override
+  State<RestaurantReservationScreen> createState() =>
+      _RestaurantReservationScreenState();
+}
+
+class _RestaurantReservationScreenState
+    extends State<RestaurantReservationScreen> {
+  DateTime selectedDate = DateTime.now().add(const Duration(days: 1));
+  TimeOfDay selectedTime = const TimeOfDay(hour: 19, minute: 0);
+  int numberOfPeople = 2;
+  bool isSubmitting = false;
+
+  Future<void> _selectDate() async {
+    final now = DateTime.now();
+
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: selectedDate,
+      firstDate: DateTime(now.year, now.month, now.day),
+      lastDate: DateTime(now.year + 2),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: const ColorScheme.light(
+              primary: AppTheme.primaryGreen,
+              onPrimary: Colors.white,
+              surface: AppTheme.ivory,
+              onSurface: AppTheme.textDark,
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (picked != null) {
+      setState(() {
+        selectedDate = picked;
+      });
+    }
+  }
+
+  Future<void> _selectTime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: selectedTime,
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: const ColorScheme.light(
+              primary: AppTheme.primaryGreen,
+              onPrimary: Colors.white,
+              surface: AppTheme.ivory,
+              onSurface: AppTheme.textDark,
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (picked != null) {
+      setState(() {
+        selectedTime = picked;
+      });
+    }
+  }
+
+  Future<void> _confirmReservation() async {
+    if (isSubmitting) return;
+
+    setState(() {
+      isSubmitting = true;
+    });
+
+    if (!AuthService.isLoggedIn.value) {
+      final result = await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const AuthEntryScreen(),
+        ),
+      );
+
+      if (!mounted) return;
+
+      if (result != true && !AuthService.isLoggedIn.value) {
+        setState(() {
+          isSubmitting = false;
+        });
+        return;
+      }
+    }
+
+    final startDateTime = DateTime(
+      selectedDate.year,
+      selectedDate.month,
+      selectedDate.day,
+      selectedTime.hour,
+      selectedTime.minute,
+    );
+
+    if (startDateTime.isBefore(DateTime.now())) {
+      setState(() {
+        isSubmitting = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please select a future reservation time.'),
+        ),
+      );
+      return;
+    }
+
+    final endDateTime = startDateTime.add(
+      const Duration(minutes: 90),
+    );
+
+    try {
+      final reference = await BookingStorage.saveRestaurantBooking(
+        restaurantName: widget.restaurantName,
+        numberOfPeople: numberOfPeople,
+        startDateTime: startDateTime,
+        endDateTime: endDateTime,
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        isSubmitting = false;
+      });
+
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) {
+          return AlertDialog(
+            backgroundColor: AppTheme.ivory,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.check_circle,
+                  color: AppTheme.primaryGreen,
+                  size: 65,
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'Reservation Confirmed',
+                  style: TextStyle(
+                    color: AppTheme.primaryGreen,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Your table at ${widget.restaurantName} has been reserved.',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: AppTheme.textDark,
+                    height: 1.5,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'Booking Reference',
+                  style: TextStyle(
+                    color: AppTheme.textMuted,
+                    fontSize: 13,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                SelectableText(
+                  reference,
+                  style: const TextStyle(
+                    color: AppTheme.primaryGreen,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                   onPressed: () {
+  Navigator.pop(dialogContext);
+
+  Navigator.of(context).popUntil(
+    (route) => route.isFirst,
+  );
+},
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.primaryGreen,
+                      foregroundColor: Colors.white,
+                    ),
+                    child: const Text('Done'),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+    } catch (_) {
+      if (!mounted) return;
+
+      setState(() {
+        isSubmitting = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Unable to complete the reservation. Try again.'),
+        ),
+      );
+    }
+  }
+
+  String _formatDate(DateTime date) {
+    return '${date.day.toString().padLeft(2, '0')}/'
+        '${date.month.toString().padLeft(2, '0')}/'
+        '${date.year}';
+  }
+
+  String _formatTime(TimeOfDay time) {
+    final hour = time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod;
+    final minute = time.minute.toString().padLeft(2, '0');
+    final period = time.period == DayPeriod.am ? 'AM' : 'PM';
+
+    return '$hour:$minute $period';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppTheme.ivory,
+      appBar: AppBar(
+        backgroundColor: AppTheme.ivory,
+        foregroundColor: AppTheme.primaryGreen,
+        elevation: 0,
+        title: const Text(
+          'Reserve a Table',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.all(20),
+                children: [
+                  Text(
+                    widget.restaurantName,
+                    style: const TextStyle(
+                      fontSize: 23,
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.primaryGreen,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Choose your preferred date, time, and party size.',
+                    style: TextStyle(
+                      color: AppTheme.textMuted,
+                      fontSize: 14,
+                    ),
+                  ),
+                  const SizedBox(height: 28),
+
+                  _buildSectionTitle('Reservation Date'),
+                  const SizedBox(height: 10),
+                  _buildSelectionTile(
+                    icon: Icons.calendar_month_outlined,
+                    value: _formatDate(selectedDate),
+                    onTap: _selectDate,
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  _buildSectionTitle('Reservation Time'),
+                  const SizedBox(height: 10),
+                  _buildSelectionTile(
+                    icon: Icons.access_time,
+                    value: _formatTime(selectedTime),
+                    onTap: _selectTime,
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  _buildSectionTitle('Number of People'),
+                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 14,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.people_outline,
+                          color: AppTheme.primaryGreen,
+                          size: 24,
+                        ),
+                        const SizedBox(width: 14),
+                        const Expanded(
+                          child: Text(
+                            'Guests',
+                            style: TextStyle(
+                              color: AppTheme.textDark,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: numberOfPeople > 1
+                              ? () {
+                                  setState(() {
+                                    numberOfPeople--;
+                                  });
+                                }
+                              : null,
+                          icon: const Icon(Icons.remove_circle_outline),
+                          color: AppTheme.primaryGreen,
+                        ),
+                        Text(
+                          '$numberOfPeople',
+                          style: const TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.textDark,
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: numberOfPeople < 20
+                              ? () {
+                                  setState(() {
+                                    numberOfPeople++;
+                                  });
+                                }
+                              : null,
+                          icon: const Icon(Icons.add_circle_outline),
+                          color: AppTheme.primaryGreen,
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  Container(
+                    padding: const EdgeInsets.all(15),
+                    decoration: BoxDecoration(
+                      color: AppTheme.gold.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.info_outline,
+                          color: AppTheme.primaryGreen,
+                        ),
+                        SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'This is a demonstration reservation. No payment is required.',
+                            style: TextStyle(
+                              color: AppTheme.textDark,
+                              fontSize: 13,
+                              height: 1.5,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+              child: SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: ElevatedButton(
+                  onPressed: isSubmitting ? null : _confirmReservation,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.primaryGreen,
+                    foregroundColor: Colors.white,
+                    disabledBackgroundColor:
+                        AppTheme.primaryGreen.withValues(alpha: 0.4),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  child: isSubmitting
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text(
+                          'Confirm Reservation',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSectionTitle(String title) {
+    return Text(
+      title,
+      style: const TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.bold,
+        color: AppTheme.textDark,
+      ),
+    );
+  }
+
+  Widget _buildSelectionTile({
+    required IconData icon,
+    required String value,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.all(17),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              color: AppTheme.primaryGreen,
+              size: 23,
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                value,
+                style: const TextStyle(
+                  color: AppTheme.textDark,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            const Icon(
+              Icons.keyboard_arrow_down,
+              color: AppTheme.textMuted,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

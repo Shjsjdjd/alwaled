@@ -37,8 +37,27 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
     return '${parsedDate.day}/${parsedDate.month}/${parsedDate.year}';
   }
 
+  String _formatTime(String dateTime) {
+    final parsedDate = DateTime.tryParse(dateTime);
+
+    if (parsedDate == null) return '-';
+
+    final hour = parsedDate.hour;
+    final minute = parsedDate.minute;
+    final period = hour >= 12 ? 'PM' : 'AM';
+    final displayHour = hour % 12 == 0 ? 12 : hour % 12;
+    final displayMinute = minute.toString().padLeft(2, '0');
+
+    return '$displayHour:$displayMinute $period';
+  }
+
   bool _isHotelBooking(Map<String, dynamic> booking) {
     return booking['bookingType']?.toString().toUpperCase() == 'HOTEL';
+  }
+
+  bool _isRestaurantBooking(Map<String, dynamic> booking) {
+    return booking['bookingType']?.toString().toUpperCase() ==
+        'RESTAURANT';
   }
 
   bool _canCancel(Map<String, dynamic> booking) {
@@ -46,9 +65,11 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
 
     if (booking['status'] != 'Confirmed') return false;
 
-    final date = DateTime.tryParse(
-      booking['date']?.toString() ?? '',
-    );
+    final dateString = _isRestaurantBooking(booking)
+        ? booking['startDateTime']?.toString() ?? ''
+        : booking['date']?.toString() ?? '';
+
+    final date = DateTime.tryParse(dateString);
 
     if (date == null) return false;
 
@@ -89,13 +110,18 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
     if (confirmed != true) return;
 
     try {
+      final updates = <String, dynamic>{
+        'status': 'Cancelled',
+        'cancelledAt': DateTime.now().toIso8601String(),
+      };
+
+      if (!_isRestaurantBooking(booking)) {
+        updates['refundStatus'] = 'Refund Processed (Demo)';
+      }
+
       await BookingStorage.updateBooking(
         booking['bookingReference'].toString(),
-        {
-          'status': 'Cancelled',
-          'refundStatus': 'Refund Processed (Demo)',
-          'cancelledAt': DateTime.now().toIso8601String(),
-        },
+        updates,
       );
 
       if (!mounted) return;
@@ -205,49 +231,43 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                 ),
               ],
             ),
-
             const Divider(height: 24),
-
             _detailRow(
               l10n.bookingReference,
               booking['bookingReference']?.toString() ?? '-',
             ),
-
             _detailRow(
               l10n.roomType,
               booking['roomType']?.toString() ?? '-',
             ),
-
             _detailRow(
               l10n.checkInDate,
               _formatDate(
                 booking['checkInDate']?.toString() ?? '',
               ),
             ),
-
             _detailRow(
               l10n.checkOutDate,
               _formatDate(
                 booking['checkOutDate']?.toString() ?? '',
               ),
             ),
-
             _detailRow(
               l10n.guestCount,
               booking['guestCount']?.toString() ?? '-',
             ),
-
             _detailRow(
               l10n.roomCount,
               booking['roomCount']?.toString() ?? '-',
             ),
-
             _detailRow(
               l10n.statusLabel,
-              cancelled ? l10n.cancelledStatus : l10n.confirmedStatus,
-              valueColor: cancelled ? Colors.red : AppTheme.primaryGreen,
+              cancelled
+                  ? l10n.cancelledStatus
+                  : l10n.confirmedStatus,
+              valueColor:
+                  cancelled ? Colors.red : AppTheme.primaryGreen,
             ),
-
             _detailRow(
               'Payment Status',
               paymentStatus,
@@ -255,14 +275,11 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                   ? AppTheme.primaryGreen
                   : Colors.orange.shade800,
             ),
-
             _detailRow(
               l10n.paymentMethod,
               booking['paymentMethod']?.toString() ?? '-',
             ),
-
             const Divider(height: 24),
-
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -284,7 +301,6 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                 ),
               ],
             ),
-
             if (booking['transactionId'] != null) ...[
               const SizedBox(height: 12),
               _detailRow(
@@ -292,7 +308,6 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                 booking['transactionId'].toString(),
               ),
             ],
-
             if (cancelled)
               Padding(
                 padding: const EdgeInsets.only(top: 12),
@@ -362,47 +377,37 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                 ),
               ],
             ),
-
             const Divider(height: 24),
-
             _detailRow(
               l10n.bookingReference,
               booking['bookingReference']?.toString() ?? '-',
             ),
-
             _detailRow(
               l10n.dateLabel,
               _formatDate(
                 booking['date']?.toString() ?? '',
               ),
             ),
-
             _detailRow(
               l10n.timeLabel,
               booking['time']?.toString() ?? '-',
             ),
-
             _detailRow(
               l10n.paymentMethod,
               displayPaymentMethod,
             ),
-
             _detailRow(
               l10n.statusLabel,
               displayStatus,
-              valueColor: cancelled
-                  ? Colors.red
-                  : AppTheme.primaryGreen,
+              valueColor:
+                  cancelled ? Colors.red : AppTheme.primaryGreen,
             ),
-
             if (cancelled)
               _detailRow(
                 l10n.refundLabel,
                 l10n.demoRefundProcessed,
               ),
-
             const Divider(height: 24),
-
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -424,7 +429,6 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                 ),
               ],
             ),
-
             if (_canCancel(booking)) ...[
               const SizedBox(height: 16),
               SizedBox(
@@ -438,9 +442,7 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                   label: Text(l10n.cancelReservation),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.red,
-                    side: const BorderSide(
-                      color: Colors.red,
-                    ),
+                    side: const BorderSide(color: Colors.red),
                     padding: const EdgeInsets.symmetric(
                       vertical: 12,
                     ),
@@ -448,7 +450,146 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                 ),
               ),
             ],
+            if (cancelled)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Text(
+                  l10n.reservationCancelledNotice,
+                  style: const TextStyle(
+                    color: Colors.red,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 
+  Widget _buildRestaurantCard(
+    Map<String, dynamic> booking,
+    AppLocalizations l10n,
+  ) {
+    final status = booking['status']?.toString() ?? 'Confirmed';
+    final cancelled = status == 'Cancelled';
+
+    final startDateTime =
+        booking['startDateTime']?.toString() ?? '';
+
+    final endDateTime =
+        booking['endDateTime']?.toString() ?? '';
+
+    final numberOfPeople =
+        booking['numberOfPeople']?.toString() ?? '-';
+
+    return Card(
+      color: AppTheme.white,
+      margin: const EdgeInsets.only(bottom: 16),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  Icons.restaurant,
+                  color: AppTheme.primaryGreen,
+                  size: 28,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    booking['restaurantName']?.toString() ?? '-',
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.textDark,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const Divider(height: 24),
+            _detailRow(
+              l10n.bookingReference,
+              booking['bookingReference']?.toString() ?? '-',
+            ),
+            _detailRow(
+              'Reservation Date',
+              _formatDate(startDateTime),
+            ),
+            _detailRow(
+              'Reservation Time',
+              _formatTime(startDateTime),
+            ),
+            _detailRow(
+              'End Time',
+              _formatTime(endDateTime),
+            ),
+            _detailRow(
+              'Number of People',
+              numberOfPeople,
+            ),
+            _detailRow(
+              l10n.statusLabel,
+              cancelled
+                  ? l10n.cancelledStatus
+                  : l10n.confirmedStatus,
+              valueColor:
+                  cancelled ? Colors.red : AppTheme.primaryGreen,
+            ),
+            _detailRow(
+              'Payment Status',
+              booking['paymentStatus']?.toString() ?? 'Not Required',
+            ),
+            const Divider(height: 24),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  l10n.totalLabel,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    color: AppTheme.textDark,
+                  ),
+                ),
+                const Text(
+                  'No payment required',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                    color: AppTheme.primaryGreen,
+                  ),
+                ),
+              ],
+            ),
+            if (_canCancel(booking)) ...[
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () => _cancelBooking(booking),
+                  icon: const Icon(
+                    Icons.cancel_outlined,
+                    color: Colors.red,
+                  ),
+                  label: Text(l10n.cancelReservation),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.red,
+                    side: const BorderSide(color: Colors.red),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 12,
+                    ),
+                  ),
+                ),
+              ),
+            ],
             if (cancelled)
               Padding(
                 padding: const EdgeInsets.only(top: 12),
@@ -554,6 +695,10 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
 
                 if (_isHotelBooking(booking)) {
                   return _buildHotelCard(booking, l10n);
+                }
+
+                if (_isRestaurantBooking(booking)) {
+                  return _buildRestaurantCard(booking, l10n);
                 }
 
                 return _buildParkingCard(booking, l10n);

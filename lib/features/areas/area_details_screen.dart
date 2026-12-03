@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../hotels/hotels_screen.dart';
+import '../restaurants/restaurants_screen.dart';
 
 class AreaDetailsScreen extends StatelessWidget {
   const AreaDetailsScreen({super.key});
@@ -141,18 +142,21 @@ class AreaDetailsScreen extends StatelessWidget {
                     name: 'Naranj Restaurant',
                     subtitle: l10n.naranjSubtitle,
                     rating: '4.7',
+                    onTap: () => _openRestaurants(context),
                   ),
                   _buildPlaceCard(
                     icon: Icons.restaurant_outlined,
                     name: 'Beit Jabri',
                     subtitle: l10n.beitJabriSubtitle,
                     rating: '4.8',
+                    onTap: () => _openRestaurants(context),
                   ),
                   _buildPlaceCard(
                     icon: Icons.restaurant_outlined,
                     name: 'Al Khawali',
                     subtitle: l10n.alKhawaliSubtitle,
                     rating: '4.6',
+                    onTap: () => _openRestaurants(context),
                   ),
 
                   const SizedBox(height: 30),
@@ -170,6 +174,15 @@ class AreaDetailsScreen extends StatelessWidget {
       context,
       MaterialPageRoute(
         builder: (_) => const HotelsScreen(),
+      ),
+    );
+  }
+
+  void _openRestaurants(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const RestaurantsScreen(),
       ),
     );
   }
