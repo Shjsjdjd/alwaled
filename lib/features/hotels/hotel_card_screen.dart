@@ -3,28 +3,25 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../reservations/booking_storage.dart';
+import 'hotel_room_selection.dart';
 import 'hotel_booking_confirmation_screen.dart';
 
 class HotelCardScreen extends StatefulWidget {
   final String hotelName;
-  final String roomType;
-  final double nightlyPrice;
+  final List<HotelRoomSelection> selectedRooms;
   final double totalPrice;
   final DateTime checkInDate;
   final DateTime checkOutDate;
   final int guestCount;
-  final int roomCount;
 
   const HotelCardScreen({
     super.key,
     required this.hotelName,
-    required this.roomType,
-    required this.nightlyPrice,
+    required this.selectedRooms,
     required this.totalPrice,
     required this.checkInDate,
     required this.checkOutDate,
     required this.guestCount,
-    required this.roomCount,
   });
 
   @override
@@ -40,6 +37,9 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
   final _cvvController = TextEditingController();
 
   bool _isProcessing = false;
+
+  int get _numberOfNights =>
+      widget.checkOutDate.difference(widget.checkInDate).inDays;
 
   @override
   void dispose() {
@@ -112,6 +112,16 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
   Future<void> _processPayment() async {
     if (_isProcessing) return;
 
+    if (widget.selectedRooms.isEmpty || _numberOfNights <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Invalid room selection or booking dates.'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
     if (!_formKey.currentState!.validate()) return;
 
     setState(() {
@@ -124,12 +134,10 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
 
       final bookingReference = await BookingStorage.saveHotelBooking(
         hotelName: widget.hotelName,
-        roomType: widget.roomType,
+        selectedRooms: widget.selectedRooms,
         checkInDate: widget.checkInDate,
         checkOutDate: widget.checkOutDate,
         guestCount: widget.guestCount,
-        roomCount: widget.roomCount,
-        nightlyPrice: widget.nightlyPrice,
         totalPrice: widget.totalPrice,
       );
 
@@ -140,11 +148,10 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
         MaterialPageRoute(
           builder: (context) => HotelBookingConfirmationScreen(
             hotelName: widget.hotelName,
-            roomType: widget.roomType,
+            selectedRooms: widget.selectedRooms,
             checkInDate: widget.checkInDate,
             checkOutDate: widget.checkOutDate,
             guestCount: widget.guestCount,
-            roomCount: widget.roomCount,
             bookingReference: bookingReference,
             totalPrice: widget.totalPrice,
           ),
@@ -295,9 +302,43 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
                           color: AppTheme.textDark,
                         ),
                       ),
-                      const SizedBox(height: 5),
+                      const SizedBox(height: 12),
+
+                      ...widget.selectedRooms.asMap().entries.map((entry) {
+                        final index = entry.key;
+                        final room = entry.value;
+
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Row(
+                            mainAxisAlignment:
+                                MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  'Room ${index + 1}: ${room.roomType}',
+                                  style: const TextStyle(
+                                    color: AppTheme.textMuted,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                '\$${room.nightlyPrice.toStringAsFixed(2)}/night',
+                                style: const TextStyle(
+                                  color: AppTheme.textDark,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }),
+
+                      const Divider(height: 20),
                       Text(
-                        '${widget.roomType} • ${widget.roomCount} room(s)',
+                        '${widget.selectedRooms.length} room(s) • $_numberOfNights night(s)',
                         style: const TextStyle(
                           color: AppTheme.textMuted,
                           fontSize: 13,
@@ -306,6 +347,14 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
                       const SizedBox(height: 5),
                       Text(
                         '${_formatDate(widget.checkInDate)} - ${_formatDate(widget.checkOutDate)}',
+                        style: const TextStyle(
+                          color: AppTheme.textMuted,
+                          fontSize: 13,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        '${widget.guestCount} guest(s)',
                         style: const TextStyle(
                           color: AppTheme.textMuted,
                           fontSize: 13,

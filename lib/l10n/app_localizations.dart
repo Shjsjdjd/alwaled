@@ -1585,6 +1585,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Payment arrangements depend on the hotel\'s booking policy. No payment has been processed through this app.'**
   String get hotelPaymentPolicyNotice;
+
+  /// No description provided for @restaurantsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restaurants'**
+  String get restaurantsTitle;
+
+  /// No description provided for @discoverSyrianDining.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover Syrian Dining'**
+  String get discoverSyrianDining;
+
+  /// No description provided for @exploreRestaurantsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore restaurants and discover local flavors.'**
+  String get exploreRestaurantsDescription;
+
+  /// No description provided for @searchRestaurants.
+  ///
+  /// In en, this message translates to:
+  /// **'Search restaurants...'**
+  String get searchRestaurants;
+
+  /// No description provided for @categoryAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get categoryAll;
+
+  /// No description provided for @cuisineSyrian.
+  ///
+  /// In en, this message translates to:
+  /// **'Syrian'**
+  String get cuisineSyrian;
+
+  /// No description provided for @cuisineLebanese.
+  ///
+  /// In en, this message translates to:
+  /// **'Lebanese'**
+  String get cuisineLebanese;
+
+  /// No description provided for @cuisineItalian.
+  ///
+  /// In en, this message translates to:
+  /// **'Italian'**
+  String get cuisineItalian;
+
+  /// No description provided for @cuisineInternational.
+  ///
+  /// In en, this message translates to:
+  /// **'International'**
+  String get cuisineInternational;
+
+  /// No description provided for @averagePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg. \${price}'**
+  String averagePrice(String price);
+
+  /// No description provided for @noRestaurantsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No restaurants found.'**
+  String get noRestaurantsFound;
+
+  /// No description provided for @naranjDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Traditional Syrian cuisine in an elegant Damascus setting.'**
+  String get naranjDescription;
+
+  /// No description provided for @beitSittiDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentic Syrian home cooking and traditional dining.'**
+  String get beitSittiDescription;
+
+  /// No description provided for @levantTableDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A selection of popular Levantine dishes and specialties.'**
+  String get levantTableDescription;
+
+  /// No description provided for @oliveGardenDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Italian-inspired dishes in a comfortable atmosphere.'**
+  String get oliveGardenDescription;
+
+  /// No description provided for @addressOldDamascus.
+  ///
+  /// In en, this message translates to:
+  /// **'Old Damascus, Damascus'**
+  String get addressOldDamascus;
+
+  /// No description provided for @addressDamascusSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Damascus (sample location)'**
+  String get addressDamascusSample;
+
+  /// No description provided for @addressDamascusCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Damascus City Center'**
+  String get addressDamascusCenter;
+
+  /// No description provided for @addressDamascus.
+  ///
+  /// In en, this message translates to:
+  /// **'Damascus'**
+  String get addressDamascus;
 }
 
 class _AppLocalizationsDelegate

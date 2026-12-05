@@ -258,5 +258,31 @@
 "roomType": "نوع الغرفة",
 "bookingRequestSaved": "تم حفظ طلب الحجز",
 "bookingRequestSavedMessage": "تم حفظ طلب حجز الفندق بنجاح في حجوزاتي.",
-"hotelPaymentPolicyNotice": "تعتمد ترتيبات الدفع على سياسة الحجز الخاصة بالفندق. لم تتم معالجة أي دفعة من خلال التطبيق."
+"hotelPaymentPolicyNotice": "تعتمد ترتيبات الدفع على سياسة الحجز الخاصة بالفندق. لم تتم معالجة أي دفعة من خلال التطبيق.",
+"restaurantsTitle": "المطاعم",
+"discoverSyrianDining": "اكتشف المطبخ السوري",
+"exploreRestaurantsDescription": "استكشف المطاعم وتعرّف على النكهات المحلية.",
+"searchRestaurants": "ابحث عن المطاعم...",
+"categoryAll": "الكل",
+"cuisineSyrian": "سوري",
+"cuisineLebanese": "لبناني",
+"cuisineItalian": "إيطالي",
+"cuisineInternational": "عالمي",
+"averagePrice": "متوسط السعر: ${price}",
+"@averagePrice": {
+  "placeholders": {
+    "price": {
+      "type": "String"
+    }
+  }
+},
+"noRestaurantsFound": "لم يتم العثور على مطاعم.",
+"naranjDescription": "مأكولات سورية تقليدية في أجواء دمشقية أنيقة.",
+"beitSittiDescription": "مأكولات منزلية سورية أصيلة وتجربة طعام تقليدية.",
+"levantTableDescription": "مجموعة من أشهر الأطباق والمأكولات الشامية.",
+"oliveGardenDescription": "أطباق مستوحاة من المطبخ الإيطالي في أجواء مريحة.",
+"addressOldDamascus": "دمشق القديمة، دمشق",
+"addressDamascusSample": "دمشق (موقع تجريبي)",
+"addressDamascusCenter": "وسط مدينة دمشق",
+"addressDamascus": "دمشق"
 }

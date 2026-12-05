@@ -25,6 +25,12 @@ class _RestaurantReservationScreenState
   int numberOfPeople = 2;
   bool isSubmitting = false;
 
+  bool get isArabic =>
+      Localizations.localeOf(context).languageCode == 'ar';
+
+  String get _reservationTitle =>
+      isArabic ? 'حجز طاولة' : 'Reserve a Table';
+
   Future<void> _selectDate() async {
     final now = DateTime.now();
 
@@ -48,7 +54,7 @@ class _RestaurantReservationScreenState
       },
     );
 
-    if (picked != null) {
+    if (picked != null && mounted) {
       setState(() {
         selectedDate = picked;
       });
@@ -74,7 +80,7 @@ class _RestaurantReservationScreenState
       },
     );
 
-    if (picked != null) {
+    if (picked != null && mounted) {
       setState(() {
         selectedTime = picked;
       });
@@ -120,8 +126,12 @@ class _RestaurantReservationScreenState
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select a future reservation time.'),
+        SnackBar(
+          content: Text(
+            isArabic
+                ? 'يرجى اختيار موعد حجز في المستقبل.'
+                : 'Please select a future reservation time.',
+          ),
         ),
       );
       return;
@@ -163,9 +173,9 @@ class _RestaurantReservationScreenState
                   size: 65,
                 ),
                 const SizedBox(height: 16),
-                const Text(
-                  'Reservation Confirmed',
-                  style: TextStyle(
+                Text(
+                  isArabic ? 'تم تأكيد الحجز' : 'Reservation Confirmed',
+                  style: const TextStyle(
                     color: AppTheme.primaryGreen,
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
@@ -174,7 +184,9 @@ class _RestaurantReservationScreenState
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Your table at ${widget.restaurantName} has been reserved.',
+                  isArabic
+                      ? 'تم حجز طاولتك في ${widget.restaurantName} بنجاح.'
+                      : 'Your table at ${widget.restaurantName} has been reserved.',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     color: AppTheme.textDark,
@@ -182,9 +194,9 @@ class _RestaurantReservationScreenState
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Text(
-                  'Booking Reference',
-                  style: TextStyle(
+                Text(
+                  isArabic ? 'رقم الحجز' : 'Booking Reference',
+                  style: const TextStyle(
                     color: AppTheme.textMuted,
                     fontSize: 13,
                   ),
@@ -202,18 +214,18 @@ class _RestaurantReservationScreenState
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                   onPressed: () {
-  Navigator.pop(dialogContext);
+                    onPressed: () {
+                      Navigator.pop(dialogContext);
 
-  Navigator.of(context).popUntil(
-    (route) => route.isFirst,
-  );
-},
+                      Navigator.of(context).popUntil(
+                        (route) => route.isFirst,
+                      );
+                    },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.primaryGreen,
                       foregroundColor: Colors.white,
                     ),
-                    child: const Text('Done'),
+                    child: Text(isArabic ? 'تم' : 'Done'),
                   ),
                 ),
               ],
@@ -229,8 +241,12 @@ class _RestaurantReservationScreenState
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Unable to complete the reservation. Try again.'),
+        SnackBar(
+          content: Text(
+            isArabic
+                ? 'تعذر إكمال الحجز. يرجى المحاولة مرة أخرى.'
+                : 'Unable to complete the reservation. Try again.',
+          ),
         ),
       );
     }
@@ -245,8 +261,13 @@ class _RestaurantReservationScreenState
   String _formatTime(TimeOfDay time) {
     final hour = time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod;
     final minute = time.minute.toString().padLeft(2, '0');
-    final period = time.period == DayPeriod.am ? 'AM' : 'PM';
 
+    if (isArabic) {
+      final period = time.period == DayPeriod.am ? 'ص' : 'م';
+      return '$hour:$minute $period';
+    }
+
+    final period = time.period == DayPeriod.am ? 'AM' : 'PM';
     return '$hour:$minute $period';
   }
 
@@ -258,9 +279,9 @@ class _RestaurantReservationScreenState
         backgroundColor: AppTheme.ivory,
         foregroundColor: AppTheme.primaryGreen,
         elevation: 0,
-        title: const Text(
-          'Reserve a Table',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        title: Text(
+          _reservationTitle,
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
       body: SafeArea(
@@ -279,16 +300,20 @@ class _RestaurantReservationScreenState
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Choose your preferred date, time, and party size.',
-                    style: TextStyle(
+                  Text(
+                    isArabic
+                        ? 'اختر التاريخ والوقت وعدد الأشخاص المناسب لك.'
+                        : 'Choose your preferred date, time, and party size.',
+                    style: const TextStyle(
                       color: AppTheme.textMuted,
                       fontSize: 14,
                     ),
                   ),
                   const SizedBox(height: 28),
 
-                  _buildSectionTitle('Reservation Date'),
+                  _buildSectionTitle(
+                    isArabic ? 'تاريخ الحجز' : 'Reservation Date',
+                  ),
                   const SizedBox(height: 10),
                   _buildSelectionTile(
                     icon: Icons.calendar_month_outlined,
@@ -298,7 +323,9 @@ class _RestaurantReservationScreenState
 
                   const SizedBox(height: 24),
 
-                  _buildSectionTitle('Reservation Time'),
+                  _buildSectionTitle(
+                    isArabic ? 'وقت الحجز' : 'Reservation Time',
+                  ),
                   const SizedBox(height: 10),
                   _buildSelectionTile(
                     icon: Icons.access_time,
@@ -308,7 +335,9 @@ class _RestaurantReservationScreenState
 
                   const SizedBox(height: 24),
 
-                  _buildSectionTitle('Number of People'),
+                  _buildSectionTitle(
+                    isArabic ? 'عدد الأشخاص' : 'Number of People',
+                  ),
                   const SizedBox(height: 10),
                   Container(
                     padding: const EdgeInsets.symmetric(
@@ -327,10 +356,10 @@ class _RestaurantReservationScreenState
                           size: 24,
                         ),
                         const SizedBox(width: 14),
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'Guests',
-                            style: TextStyle(
+                            isArabic ? 'الضيوف' : 'Guests',
+                            style: const TextStyle(
                               color: AppTheme.textDark,
                               fontWeight: FontWeight.w600,
                             ),
@@ -378,18 +407,20 @@ class _RestaurantReservationScreenState
                       color: AppTheme.gold.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Row(
+                    child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.info_outline,
                           color: AppTheme.primaryGreen,
                         ),
-                        SizedBox(width: 10),
+                        const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'This is a demonstration reservation. No payment is required.',
-                            style: TextStyle(
+                            isArabic
+                                ? 'هذا حجز تجريبي. لا يلزم إجراء أي عملية دفع.'
+                                : 'This is a demonstration reservation. No payment is required.',
+                            style: const TextStyle(
                               color: AppTheme.textDark,
                               fontSize: 13,
                               height: 1.5,
@@ -428,9 +459,9 @@ class _RestaurantReservationScreenState
                             color: Colors.white,
                           ),
                         )
-                      : const Text(
-                          'Confirm Reservation',
-                          style: TextStyle(
+                      : Text(
+                          isArabic ? 'تأكيد الحجز' : 'Confirm Reservation',
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                           ),

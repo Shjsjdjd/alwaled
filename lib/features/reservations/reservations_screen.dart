@@ -14,6 +14,9 @@ class ReservationsScreen extends StatefulWidget {
 class _ReservationsScreenState extends State<ReservationsScreen> {
   Future<List<Map<String, dynamic>>>? _bookingsFuture;
 
+  bool get _isArabic =>
+      Localizations.localeOf(context).languageCode == 'ar';
+
   @override
   void initState() {
     super.initState();
@@ -44,11 +47,38 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
 
     final hour = parsedDate.hour;
     final minute = parsedDate.minute;
-    final period = hour >= 12 ? 'PM' : 'AM';
+
+    final period = hour >= 12
+        ? (_isArabic ? 'م' : 'PM')
+        : (_isArabic ? 'ص' : 'AM');
+
     final displayHour = hour % 12 == 0 ? 12 : hour % 12;
     final displayMinute = minute.toString().padLeft(2, '0');
 
     return '$displayHour:$displayMinute $period';
+  }
+
+  String _paymentStatusLabel(String status) {
+    if (!_isArabic) return status;
+
+    switch (status) {
+      case 'Paid':
+        return 'مدفوع';
+      case 'Not Required':
+        return 'غير مطلوب';
+      case 'Unknown':
+        return 'غير معروف';
+      default:
+        return status;
+    }
+  }
+
+  String _paymentMethodLabel(String method) {
+    if (_isArabic && method == 'Credit / Debit Card') {
+      return 'بطاقة ائتمان / خصم';
+    }
+
+    return method;
   }
 
   bool _isHotelBooking(Map<String, dynamic> booking) {
@@ -185,13 +215,52 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
     );
   }
 
+  Widget _buildHotelRoomDetails(
+    Map<String, dynamic> booking,
+  ) {
+    final currency = booking['currency']?.toString() ?? 'USD';
+    final rawRooms = booking['selectedRooms'];
+
+    if (rawRooms is List && rawRooms.isNotEmpty) {
+      final rooms = rawRooms
+          .whereType<Map>()
+          .map((room) => Map<String, dynamic>.from(room))
+          .toList();
+
+      if (rooms.isNotEmpty) {
+        return Column(
+          children: [
+            for (int i = 0; i < rooms.length; i++) ...[
+              _detailRow(
+                _isArabic ? 'الغرفة ${i + 1}' : 'Room ${i + 1}',
+                rooms[i]['roomType']?.toString() ?? '-',
+              ),
+              _detailRow(
+                _isArabic ? 'السعر لليلة' : 'Nightly Price',
+                '$currency ${((rooms[i]['nightlyPrice'] as num?)?.toDouble() ?? 0.0).toStringAsFixed(2)}',
+              ),
+            ],
+          ],
+        );
+      }
+    }
+
+    // Compatibility with older hotel bookings.
+    return _detailRow(
+      AppLocalizations.of(context)!.roomType,
+      booking['roomType']?.toString() ?? '-',
+    );
+  }
+
   Widget _buildHotelCard(
     Map<String, dynamic> booking,
     AppLocalizations l10n,
   ) {
     final status = booking['status']?.toString() ?? '';
-    final paymentStatus =
+    final rawPaymentStatus =
         booking['paymentStatus']?.toString() ?? 'Unknown';
+
+    final paymentStatus = _paymentStatusLabel(rawPaymentStatus);
 
     final cancelled = status == 'Cancelled';
 
@@ -236,10 +305,7 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
               l10n.bookingReference,
               booking['bookingReference']?.toString() ?? '-',
             ),
-            _detailRow(
-              l10n.roomType,
-              booking['roomType']?.toString() ?? '-',
-            ),
+            _buildHotelRoomDetails(booking),
             _detailRow(
               l10n.checkInDate,
               _formatDate(
@@ -269,15 +335,17 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                   cancelled ? Colors.red : AppTheme.primaryGreen,
             ),
             _detailRow(
-              'Payment Status',
+              _isArabic ? 'حالة الدفع' : 'Payment Status',
               paymentStatus,
-              valueColor: paymentStatus == 'Paid'
+              valueColor: rawPaymentStatus == 'Paid'
                   ? AppTheme.primaryGreen
                   : Colors.orange.shade800,
             ),
             _detailRow(
               l10n.paymentMethod,
-              booking['paymentMethod']?.toString() ?? '-',
+              _paymentMethodLabel(
+                booking['paymentMethod']?.toString() ?? '-',
+              ),
             ),
             const Divider(height: 24),
             Row(
@@ -304,7 +372,7 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
             if (booking['transactionId'] != null) ...[
               const SizedBox(height: 12),
               _detailRow(
-                'Transaction ID',
+                _isArabic ? 'رقم المعاملة' : 'Transaction ID',
                 booking['transactionId'].toString(),
               ),
             ],
@@ -341,9 +409,7 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
         booking['paymentMethod']?.toString() ?? '-';
 
     final displayPaymentMethod =
-        paymentMethod == 'Credit / Debit Card'
-            ? l10n.creditDebitCard
-            : paymentMethod;
+        _paymentMethodLabel(paymentMethod);
 
     return Card(
       color: AppTheme.white,
@@ -483,6 +549,9 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
     final numberOfPeople =
         booking['numberOfPeople']?.toString() ?? '-';
 
+    final rawPaymentStatus =
+        booking['paymentStatus']?.toString() ?? 'Not Required';
+
     return Card(
       color: AppTheme.white,
       margin: const EdgeInsets.only(bottom: 16),
@@ -520,19 +589,19 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
               booking['bookingReference']?.toString() ?? '-',
             ),
             _detailRow(
-              'Reservation Date',
+              _isArabic ? 'تاريخ الحجز' : 'Reservation Date',
               _formatDate(startDateTime),
             ),
             _detailRow(
-              'Reservation Time',
+              _isArabic ? 'وقت الحجز' : 'Reservation Time',
               _formatTime(startDateTime),
             ),
             _detailRow(
-              'End Time',
+              _isArabic ? 'وقت الانتهاء' : 'End Time',
               _formatTime(endDateTime),
             ),
             _detailRow(
-              'Number of People',
+              _isArabic ? 'عدد الأشخاص' : 'Number of People',
               numberOfPeople,
             ),
             _detailRow(
@@ -544,8 +613,8 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                   cancelled ? Colors.red : AppTheme.primaryGreen,
             ),
             _detailRow(
-              'Payment Status',
-              booking['paymentStatus']?.toString() ?? 'Not Required',
+              _isArabic ? 'حالة الدفع' : 'Payment Status',
+              _paymentStatusLabel(rawPaymentStatus),
             ),
             const Divider(height: 24),
             Row(
@@ -559,9 +628,11 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                     color: AppTheme.textDark,
                   ),
                 ),
-                const Text(
-                  'No payment required',
-                  style: TextStyle(
+                Text(
+                  _isArabic
+                      ? 'لا يتطلب الدفع'
+                      : 'No payment required',
+                  style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
                     color: AppTheme.primaryGreen,

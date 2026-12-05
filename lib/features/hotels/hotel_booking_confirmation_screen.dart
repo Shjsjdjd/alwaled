@@ -2,25 +2,24 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
+import 'hotel_room_selection.dart';
 
 class HotelBookingConfirmationScreen extends StatelessWidget {
   final String hotelName;
-  final String roomType;
+  final List<HotelRoomSelection> selectedRooms;
   final DateTime checkInDate;
   final DateTime checkOutDate;
   final int guestCount;
-  final int roomCount;
   final String bookingReference;
   final double totalPrice;
 
   const HotelBookingConfirmationScreen({
     super.key,
     required this.hotelName,
-    required this.roomType,
+    required this.selectedRooms,
     required this.checkInDate,
     required this.checkOutDate,
     required this.guestCount,
-    required this.roomCount,
     required this.bookingReference,
     required this.totalPrice,
   });
@@ -65,6 +64,8 @@ class HotelBookingConfirmationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final numberOfNights =
+        checkOutDate.difference(checkInDate).inDays;
 
     return Scaffold(
       backgroundColor: AppTheme.ivory,
@@ -206,9 +207,51 @@ class HotelBookingConfirmationScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _detailRow(l10n.roomType, roomType),
-                  const Divider(height: 1),
+                  Text(
+                    'Selected Rooms',
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.primaryGreen,
+                    ),
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  ...selectedRooms.asMap().entries.map((entry) {
+                    final index = entry.key;
+                    final room = entry.value;
+
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Room ${index + 1}: ${room.roomType}',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: AppTheme.textDark,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '\$${room.nightlyPrice.toStringAsFixed(2)} per night',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: AppTheme.textMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
+
+                  const Divider(height: 20),
+
                   _detailRow(
                     l10n.checkInDate,
                     _formatDate(checkInDate),
@@ -219,9 +262,14 @@ class HotelBookingConfirmationScreen extends StatelessWidget {
                     _formatDate(checkOutDate),
                   ),
                   const Divider(height: 1),
+                  _detailRow('Number of nights', '$numberOfNights'),
+                  const Divider(height: 1),
                   _detailRow(l10n.guestCount, '$guestCount'),
                   const Divider(height: 1),
-                  _detailRow(l10n.roomCount, '$roomCount'),
+                  _detailRow(
+                    l10n.roomCount,
+                    '${selectedRooms.length}',
+                  ),
                 ],
               ),
             ),

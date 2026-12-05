@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../hotels/hotels_screen.dart';
-import '../restaurants/restaurants_screen.dart';
+import '../restaurants/restaurant_details_screen.dart';
 
 class AreaDetailsScreen extends StatelessWidget {
   const AreaDetailsScreen({super.key});
@@ -11,6 +11,7 @@ class AreaDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
     return Scaffold(
       backgroundColor: AppTheme.ivory,
@@ -88,19 +89,19 @@ class AreaDetailsScreen extends StatelessWidget {
 
                   _buildPlaceCard(
                     icon: Icons.mosque_outlined,
-                    name: 'Umayyad Mosque',
+                    name: isArabic ? 'الجامع الأموي' : 'Umayyad Mosque',
                     subtitle: l10n.umayyadMosqueSubtitle,
                     rating: '4.9',
                   ),
                   _buildPlaceCard(
                     icon: Icons.account_balance_outlined,
-                    name: 'Azm Palace',
+                    name: isArabic ? 'قصر العظم' : 'Azm Palace',
                     subtitle: l10n.azmPalaceSubtitle,
                     rating: '4.7',
                   ),
                   _buildPlaceCard(
                     icon: Icons.storefront_outlined,
-                    name: 'Al-Hamidiyya Souq',
+                    name: isArabic ? 'سوق الحميدية' : 'Al-Hamidiyya Souq',
                     subtitle: l10n.hamidiyyaSouqSubtitle,
                     rating: '4.8',
                   ),
@@ -112,21 +113,23 @@ class AreaDetailsScreen extends StatelessWidget {
 
                   _buildPlaceCard(
                     icon: Icons.hotel_outlined,
-                    name: 'Beit Zaman Hotel',
+                    name: isArabic ? 'فندق بيت زمان' : 'Beit Zaman Hotel',
                     subtitle: l10n.beitZamanSubtitle,
                     rating: '4.6',
                     onTap: () => _openHotels(context),
                   ),
                   _buildPlaceCard(
                     icon: Icons.hotel_outlined,
-                    name: 'Damascus Rose Hotel',
+                    name: isArabic
+                        ? 'فندق وردة دمشق'
+                        : 'Damascus Rose Hotel',
                     subtitle: l10n.damascusRoseSubtitle,
                     rating: '4.5',
                     onTap: () => _openHotels(context),
                   ),
                   _buildPlaceCard(
                     icon: Icons.hotel_outlined,
-                    name: 'Old City Hotel',
+                    name: isArabic ? 'فندق المدينة القديمة' : 'Old City Hotel',
                     subtitle: l10n.oldCityHotelSubtitle,
                     rating: '4.4',
                     onTap: () => _openHotels(context),
@@ -139,24 +142,65 @@ class AreaDetailsScreen extends StatelessWidget {
 
                   _buildPlaceCard(
                     icon: Icons.restaurant_outlined,
-                    name: 'Naranj Restaurant',
-                    subtitle: l10n.naranjSubtitle,
-                    rating: '4.7',
-                    onTap: () => _openRestaurants(context),
-                  ),
-                  _buildPlaceCard(
-                    icon: Icons.restaurant_outlined,
-                    name: 'Beit Jabri',
-                    subtitle: l10n.beitJabriSubtitle,
+                    name: isArabic ? 'مطعم نارنج' : 'Naranj Restaurant',
+                    subtitle: l10n.naranjDescription,
                     rating: '4.8',
-                    onTap: () => _openRestaurants(context),
+                    onTap: () => _openRestaurant(
+                      context,
+                      name: isArabic ? 'مطعم نارنج' : 'Naranj Restaurant',
+                      description: l10n.naranjDescription,
+                      address: l10n.addressOldDamascus,
+                      imageUrl:
+                          'https://images.unsplash.com/photo-1414235077428-338989a2e8c0',
+                      rating: 4.8,
+                      averagePrice: 25,
+                      openingHours: isArabic
+                          ? '12:00 م - 11:00 م'
+                          : '12:00 PM - 11:00 PM',
+                      cuisine: l10n.cuisineSyrian,
+                    ),
                   ),
+
                   _buildPlaceCard(
                     icon: Icons.restaurant_outlined,
-                    name: 'Al Khawali',
-                    subtitle: l10n.alKhawaliSubtitle,
+                    name: isArabic ? 'بيت ستي' : 'Beit Sitti',
+                    subtitle: l10n.beitSittiDescription,
+                    rating: '4.7',
+                    onTap: () => _openRestaurant(
+                      context,
+                      name: isArabic ? 'بيت ستي' : 'Beit Sitti',
+                      description: l10n.beitSittiDescription,
+                      address: l10n.addressDamascusSample,
+                      imageUrl:
+                          'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4',
+                      rating: 4.7,
+                      averagePrice: 20,
+                      openingHours: isArabic
+                          ? '1:00 م - 10:00 م'
+                          : '1:00 PM - 10:00 PM',
+                      cuisine: l10n.cuisineSyrian,
+                    ),
+                  ),
+
+                  _buildPlaceCard(
+                    icon: Icons.restaurant_outlined,
+                    name: isArabic ? 'المائدة الشامية' : 'Levant Table',
+                    subtitle: l10n.levantTableDescription,
                     rating: '4.6',
-                    onTap: () => _openRestaurants(context),
+                    onTap: () => _openRestaurant(
+                      context,
+                      name: isArabic ? 'المائدة الشامية' : 'Levant Table',
+                      description: l10n.levantTableDescription,
+                      address: l10n.addressDamascusCenter,
+                      imageUrl:
+                          'https://images.unsplash.com/photo-1514933651103-005eec06c04b',
+                      rating: 4.6,
+                      averagePrice: 30,
+                      openingHours: isArabic
+                          ? '12:00 م - 12:00 ص'
+                          : '12:00 PM - 12:00 AM',
+                      cuisine: l10n.cuisineLebanese,
+                    ),
                   ),
 
                   const SizedBox(height: 30),
@@ -178,11 +222,30 @@ class AreaDetailsScreen extends StatelessWidget {
     );
   }
 
-  void _openRestaurants(BuildContext context) {
+  void _openRestaurant(
+    BuildContext context, {
+    required String name,
+    required String description,
+    required String address,
+    required String imageUrl,
+    required double rating,
+    required double averagePrice,
+    required String openingHours,
+    required String cuisine,
+  }) {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => const RestaurantsScreen(),
+        builder: (_) => RestaurantDetailsScreen(
+          name: name,
+          description: description,
+          address: address,
+          imageUrl: imageUrl,
+          rating: rating,
+          averagePrice: averagePrice,
+          openingHours: openingHours,
+          cuisine: cuisine,
+        ),
       ),
     );
   }

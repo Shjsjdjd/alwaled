@@ -773,4 +773,68 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get hotelPaymentPolicyNotice =>
       'تعتمد ترتيبات الدفع على سياسة الحجز الخاصة بالفندق. لم تتم معالجة أي دفعة من خلال التطبيق.';
+
+  @override
+  String get restaurantsTitle => 'المطاعم';
+
+  @override
+  String get discoverSyrianDining => 'اكتشف المطبخ السوري';
+
+  @override
+  String get exploreRestaurantsDescription =>
+      'استكشف المطاعم وتعرّف على النكهات المحلية.';
+
+  @override
+  String get searchRestaurants => 'ابحث عن المطاعم...';
+
+  @override
+  String get categoryAll => 'الكل';
+
+  @override
+  String get cuisineSyrian => 'سوري';
+
+  @override
+  String get cuisineLebanese => 'لبناني';
+
+  @override
+  String get cuisineItalian => 'إيطالي';
+
+  @override
+  String get cuisineInternational => 'عالمي';
+
+  @override
+  String averagePrice(String price) {
+    return 'متوسط السعر: \$$price';
+  }
+
+  @override
+  String get noRestaurantsFound => 'لم يتم العثور على مطاعم.';
+
+  @override
+  String get naranjDescription =>
+      'مأكولات سورية تقليدية في أجواء دمشقية أنيقة.';
+
+  @override
+  String get beitSittiDescription =>
+      'مأكولات منزلية سورية أصيلة وتجربة طعام تقليدية.';
+
+  @override
+  String get levantTableDescription =>
+      'مجموعة من أشهر الأطباق والمأكولات الشامية.';
+
+  @override
+  String get oliveGardenDescription =>
+      'أطباق مستوحاة من المطبخ الإيطالي في أجواء مريحة.';
+
+  @override
+  String get addressOldDamascus => 'دمشق القديمة، دمشق';
+
+  @override
+  String get addressDamascusSample => 'دمشق (موقع تجريبي)';
+
+  @override
+  String get addressDamascusCenter => 'وسط مدينة دمشق';
+
+  @override
+  String get addressDamascus => 'دمشق';
 }

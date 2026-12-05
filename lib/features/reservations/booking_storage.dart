@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../hotels/hotel_room_selection.dart';
+
 class BookingStorage {
   static const String _storageKey = 'parking_bookings';
 
@@ -20,14 +22,16 @@ class BookingStorage {
   // Save a hotel booking after successful demo payment.
   static Future<String> saveHotelBooking({
     required String hotelName,
-    required String roomType,
+    required List<HotelRoomSelection> selectedRooms,
     required DateTime checkInDate,
     required DateTime checkOutDate,
     required int guestCount,
-    required int roomCount,
-    required double nightlyPrice,
     required double totalPrice,
   }) async {
+    if (selectedRooms.isEmpty) {
+      throw Exception('At least one room must be selected.');
+    }
+
     final bookingReference =
         'HOTEL-${DateTime.now().microsecondsSinceEpoch}';
 
@@ -37,17 +41,31 @@ class BookingStorage {
     final numberOfNights =
         checkOutDate.difference(checkInDate).inDays;
 
+    final totalNightlyPrice = selectedRooms.fold<double>(
+      0,
+      (total, room) => total + room.nightlyPrice,
+    );
+
     final booking = <String, dynamic>{
       'bookingType': 'HOTEL',
       'bookingReference': bookingReference,
       'hotelName': hotelName,
-      'roomType': roomType,
+
+      // Individual room selections.
+      'selectedRooms': selectedRooms
+          .map((room) => room.toMap())
+          .toList(),
+
+      // Summary fields.
+      'roomType': selectedRooms
+          .map((room) => room.roomType)
+          .join(', '),
       'checkInDate': checkInDate.toIso8601String(),
       'checkOutDate': checkOutDate.toIso8601String(),
       'guestCount': guestCount,
-      'roomCount': roomCount,
+      'roomCount': selectedRooms.length,
       'numberOfNights': numberOfNights,
-      'nightlyPrice': nightlyPrice,
+      'nightlyPrice': totalNightlyPrice,
       'totalPrice': totalPrice,
       'currency': 'USD',
       'status': 'Confirmed',
@@ -76,20 +94,14 @@ class BookingStorage {
     final booking = <String, dynamic>{
       'bookingType': 'RESTAURANT',
       'bookingReference': bookingReference,
-
-      // Restaurant reservation information.
       'restaurantName': restaurantName,
       'numberOfPeople': numberOfPeople,
       'startDateTime': startDateTime.toIso8601String(),
       'endDateTime': endDateTime.toIso8601String(),
-
-      // Restaurant reservations do not require payment
-      // in the current demo workflow.
       'totalPrice': 0.0,
       'currency': 'USD',
       'status': 'Confirmed',
       'paymentStatus': 'Not Required',
-
       'createdAt': DateTime.now().toIso8601String(),
     };
 

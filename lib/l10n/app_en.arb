@@ -259,5 +259,31 @@
 "roomType": "Room Type",
 "bookingRequestSaved": "Booking Request Saved",
 "bookingRequestSavedMessage": "Your hotel booking request has been successfully saved in My Reservations.",
-"hotelPaymentPolicyNotice": "Payment arrangements depend on the hotel's booking policy. No payment has been processed through this app."
+"hotelPaymentPolicyNotice": "Payment arrangements depend on the hotel's booking policy. No payment has been processed through this app.",
+"restaurantsTitle": "Restaurants",
+"discoverSyrianDining": "Discover Syrian Dining",
+"exploreRestaurantsDescription": "Explore restaurants and discover local flavors.",
+"searchRestaurants": "Search restaurants...",
+"categoryAll": "All",
+"cuisineSyrian": "Syrian",
+"cuisineLebanese": "Lebanese",
+"cuisineItalian": "Italian",
+"cuisineInternational": "International",
+"averagePrice": "Avg. ${price}",
+"@averagePrice": {
+  "placeholders": {
+    "price": {
+      "type": "String"
+    }
+  }
+},
+"noRestaurantsFound": "No restaurants found.",
+"naranjDescription": "Traditional Syrian cuisine in an elegant Damascus setting.",
+"beitSittiDescription": "Authentic Syrian home cooking and traditional dining.",
+"levantTableDescription": "A selection of popular Levantine dishes and specialties.",
+"oliveGardenDescription": "Italian-inspired dishes in a comfortable atmosphere.",
+"addressOldDamascus": "Old Damascus, Damascus",
+"addressDamascusSample": "Damascus (sample location)",
+"addressDamascusCenter": "Damascus City Center",
+"addressDamascus": "Damascus"
 }

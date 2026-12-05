@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../l10n/app_localizations.dart';
 import 'restaurant_details_screen.dart';
 
 class Restaurant {
   final String name;
-  final String description;
-  final String address;
   final String imageUrl;
   final double rating;
   final double averagePrice;
@@ -15,8 +14,6 @@ class Restaurant {
 
   const Restaurant({
     required this.name,
-    required this.description,
-    required this.address,
     required this.imageUrl,
     required this.rating,
     required this.averagePrice,
@@ -49,9 +46,6 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
   final List<Restaurant> _restaurants = const [
     Restaurant(
       name: 'Naranj Restaurant',
-      description:
-          'Traditional Syrian cuisine in an elegant Damascus setting.',
-      address: 'Old Damascus, Damascus',
       imageUrl:
           'https://images.unsplash.com/photo-1414235077428-338989a2e8c0',
       rating: 4.8,
@@ -61,9 +55,6 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
     ),
     Restaurant(
       name: 'Beit Sitti',
-      description:
-          'Authentic Syrian home cooking and traditional dining.',
-      address: 'Jabal Amman, Damascus Demo',
       imageUrl:
           'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4',
       rating: 4.7,
@@ -73,9 +64,6 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
     ),
     Restaurant(
       name: 'Levant Table',
-      description:
-          'A selection of popular Levantine dishes and specialties.',
-      address: 'Damascus City Center',
       imageUrl:
           'https://images.unsplash.com/photo-1514933651103-005eec06c04b',
       rating: 4.6,
@@ -85,9 +73,6 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
     ),
     Restaurant(
       name: 'Olive Garden',
-      description:
-          'Italian-inspired dishes in a comfortable atmosphere.',
-      address: 'Damascus',
       imageUrl:
           'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4',
       rating: 4.5,
@@ -97,13 +82,82 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
     ),
   ];
 
-  List<Restaurant> get _filteredRestaurants {
+  String _localizedDescription(
+    AppLocalizations l10n,
+    String restaurantName,
+  ) {
+    switch (restaurantName) {
+      case 'Naranj Restaurant':
+        return l10n.naranjDescription;
+      case 'Beit Sitti':
+        return l10n.beitSittiDescription;
+      case 'Levant Table':
+        return l10n.levantTableDescription;
+      default:
+        return l10n.oliveGardenDescription;
+    }
+  }
+
+  String _localizedAddress(
+    AppLocalizations l10n,
+    String restaurantName,
+  ) {
+    switch (restaurantName) {
+      case 'Naranj Restaurant':
+        return l10n.addressOldDamascus;
+      case 'Beit Sitti':
+        return l10n.addressDamascusSample;
+      case 'Levant Table':
+        return l10n.addressDamascusCenter;
+      default:
+        return l10n.addressDamascus;
+    }
+  }
+
+  String _localizedCuisine(
+    AppLocalizations l10n,
+    String cuisine,
+  ) {
+    switch (cuisine) {
+      case 'Syrian':
+        return l10n.cuisineSyrian;
+      case 'Lebanese':
+        return l10n.cuisineLebanese;
+      case 'Italian':
+        return l10n.cuisineItalian;
+      default:
+        return l10n.cuisineInternational;
+    }
+  }
+
+  String _localizedCategory(
+    AppLocalizations l10n,
+    String category,
+  ) {
+    switch (category) {
+      case 'All':
+        return l10n.categoryAll;
+      case 'Syrian':
+        return l10n.cuisineSyrian;
+      case 'Lebanese':
+        return l10n.cuisineLebanese;
+      case 'Italian':
+        return l10n.cuisineItalian;
+      default:
+        return l10n.cuisineInternational;
+    }
+  }
+
+  List<Restaurant> _filteredRestaurants(AppLocalizations l10n) {
     final query = _searchController.text.toLowerCase();
 
     return _restaurants.where((restaurant) {
       final matchesSearch =
           restaurant.name.toLowerCase().contains(query) ||
-          restaurant.address.toLowerCase().contains(query);
+          _localizedAddress(
+            l10n,
+            restaurant.name,
+          ).toLowerCase().contains(query);
 
       final matchesCategory =
           _selectedCategory == 'All' ||
@@ -119,30 +173,42 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
     super.dispose();
   }
 
-  void _openRestaurantDetails(Restaurant restaurant) {
+  void _openRestaurantDetails(
+    Restaurant restaurant,
+    AppLocalizations l10n,
+  ) {
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => RestaurantDetailsScreen(
           name: restaurant.name,
-          description: restaurant.description,
-          address: restaurant.address,
+          description: _localizedDescription(
+            l10n,
+            restaurant.name,
+          ),
+          address: _localizedAddress(
+            l10n,
+            restaurant.name,
+          ),
           imageUrl: restaurant.imageUrl,
           rating: restaurant.rating,
           averagePrice: restaurant.averagePrice,
           openingHours: restaurant.openingHours,
-          cuisine: restaurant.cuisine,
+          cuisine: _localizedCuisine(
+            l10n,
+            restaurant.cuisine,
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildSearchField() {
+  Widget _buildSearchField(AppLocalizations l10n) {
     return TextField(
       controller: _searchController,
       onChanged: (_) => setState(() {}),
       decoration: InputDecoration(
-        hintText: 'Search restaurants...',
+        hintText: l10n.searchRestaurants,
         prefixIcon: const Icon(
           Icons.search,
           color: AppTheme.primaryGreen,
@@ -161,7 +227,7 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
     );
   }
 
-  Widget _buildCategoryFilters() {
+  Widget _buildCategoryFilters(AppLocalizations l10n) {
     return SizedBox(
       height: 42,
       child: ListView.separated(
@@ -173,7 +239,9 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
           final selected = _selectedCategory == category;
 
           return ChoiceChip(
-            label: Text(category),
+            label: Text(
+              _localizedCategory(l10n, category),
+            ),
             selected: selected,
             onSelected: (_) {
               setState(() {
@@ -199,7 +267,10 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
     );
   }
 
-  Widget _buildRestaurantCard(Restaurant restaurant) {
+  Widget _buildRestaurantCard(
+    Restaurant restaurant,
+    AppLocalizations l10n,
+  ) {
     return Card(
       margin: const EdgeInsets.only(bottom: 18),
       color: Colors.white,
@@ -209,10 +280,9 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-  onTap: () {
-    debugPrint('Restaurant tapped: ${restaurant.name}');
-    _openRestaurantDetails(restaurant);
-  },
+        onTap: () {
+          _openRestaurantDetails(restaurant, l10n);
+        },
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -283,7 +353,10 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
                   ),
                   const SizedBox(height: 7),
                   Text(
-                    restaurant.description,
+                    _localizedDescription(
+                      l10n,
+                      restaurant.name,
+                    ),
                     style: const TextStyle(
                       color: AppTheme.textMuted,
                       fontSize: 13,
@@ -301,7 +374,10 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
                       const SizedBox(width: 5),
                       Expanded(
                         child: Text(
-                          restaurant.address,
+                          _localizedAddress(
+                            l10n,
+                            restaurant.name,
+                          ),
                           style: const TextStyle(
                             fontSize: 13,
                             color: AppTheme.textMuted,
@@ -320,7 +396,10 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
                       ),
                       const SizedBox(width: 5),
                       Text(
-                        restaurant.cuisine,
+                        _localizedCuisine(
+                          l10n,
+                          restaurant.cuisine,
+                        ),
                         style: const TextStyle(
                           fontSize: 13,
                           color: AppTheme.textMuted,
@@ -328,7 +407,9 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
                       ),
                       const Spacer(),
                       Text(
-                        'Avg. \$${restaurant.averagePrice.toStringAsFixed(0)}',
+                        l10n.averagePrice(
+                          restaurant.averagePrice.toStringAsFixed(0),
+                        ),
                         style: const TextStyle(
                           color: AppTheme.primaryGreen,
                           fontWeight: FontWeight.bold,
@@ -366,7 +447,8 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final restaurants = _filteredRestaurants;
+    final l10n = AppLocalizations.of(context)!;
+    final restaurants = _filteredRestaurants(l10n);
 
     return Scaffold(
       backgroundColor: AppTheme.ivory,
@@ -374,9 +456,9 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
         backgroundColor: AppTheme.ivory,
         foregroundColor: AppTheme.primaryGreen,
         elevation: 0,
-        title: const Text(
-          'Restaurants',
-          style: TextStyle(
+        title: Text(
+          l10n.restaurantsTitle,
+          style: const TextStyle(
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -389,35 +471,35 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Discover Syrian Dining',
-                    style: TextStyle(
+                  Text(
+                    l10n.discoverSyrianDining,
+                    style: const TextStyle(
                       fontSize: 23,
                       fontWeight: FontWeight.bold,
                       color: AppTheme.primaryGreen,
                     ),
                   ),
                   const SizedBox(height: 7),
-                  const Text(
-                    'Explore restaurants and discover local flavors.',
-                    style: TextStyle(
+                  Text(
+                    l10n.exploreRestaurantsDescription,
+                    style: const TextStyle(
                       fontSize: 14,
                       color: AppTheme.textMuted,
                     ),
                   ),
                   const SizedBox(height: 18),
-                  _buildSearchField(),
+                  _buildSearchField(l10n),
                   const SizedBox(height: 15),
-                  _buildCategoryFilters(),
+                  _buildCategoryFilters(l10n),
                 ],
               ),
             ),
             Expanded(
               child: restaurants.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: Text(
-                        'No restaurants found.',
-                        style: TextStyle(
+                        l10n.noRestaurantsFound,
+                        style: const TextStyle(
                           color: AppTheme.textMuted,
                           fontSize: 16,
                         ),
@@ -434,6 +516,7 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
                       itemBuilder: (context, index) {
                         return _buildRestaurantCard(
                           restaurants[index],
+                          l10n,
                         );
                       },
                     ),

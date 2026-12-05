@@ -4,6 +4,7 @@ import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../core/auth/auth_service.dart';
 import '../../core/auth/auth_entry_screen.dart';
+import 'hotel_room_selection.dart';
 import 'hotel_booking_review_screen.dart';
 
 class HotelAvailabilityScreen extends StatefulWidget {
@@ -29,12 +30,26 @@ class HotelAvailabilityScreen extends StatefulWidget {
 
 class _HotelAvailabilityScreenState
     extends State<HotelAvailabilityScreen> {
-  int? selectedRoomIndex;
-
   final List<double> roomPrices = [45, 65, 90];
 
+  late List<int?> selectedRoomIndices;
+
+  @override
+  void initState() {
+    super.initState();
+
+    selectedRoomIndices = List<int?>.filled(
+      widget.roomCount,
+      null,
+    );
+  }
+
+  bool get _allRoomsSelected =>
+      selectedRoomIndices.isNotEmpty &&
+      selectedRoomIndices.every((index) => index != null);
+
   Future<void> _continueBooking() async {
-    if (selectedRoomIndex == null) return;
+    if (!_allRoomsSelected) return;
 
     if (!AuthService.isLoggedIn.value) {
       final result = await Navigator.push(
@@ -61,13 +76,24 @@ class _HotelAvailabilityScreenState
       l10n.familyRoom,
     ];
 
+    final selectedRooms = List.generate(
+      selectedRoomIndices.length,
+      (index) {
+        final selectedIndex = selectedRoomIndices[index]!;
+
+        return HotelRoomSelection(
+          roomType: roomTypes[selectedIndex],
+          nightlyPrice: roomPrices[selectedIndex],
+        );
+      },
+    );
+
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => HotelBookingReviewScreen(
           hotelName: widget.hotelName,
-          roomType: roomTypes[selectedRoomIndex!],
-          nightlyPrice: roomPrices[selectedRoomIndex!],
+          selectedRooms: selectedRooms,
           checkInDate: widget.checkInDate,
           checkOutDate: widget.checkOutDate,
           guestCount: widget.guestCount,
@@ -127,6 +153,7 @@ class _HotelAvailabilityScreenState
                       color: AppTheme.textDark,
                     ),
                   ),
+
                   const SizedBox(height: 16),
 
                   Container(
@@ -174,6 +201,7 @@ class _HotelAvailabilityScreenState
                       color: AppTheme.textDark,
                     ),
                   ),
+
                   const SizedBox(height: 8),
 
                   Container(
@@ -205,63 +233,185 @@ class _HotelAvailabilityScreenState
                     ),
                   ),
 
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 22),
 
-                  ...List.generate(roomTypes.length, (index) {
-                    final isSelected = selectedRoomIndex == index;
-
-                    return GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          selectedRoomIndex = index;
-                        });
-                      },
-                      child: Container(
-                        margin: const EdgeInsets.only(bottom: 14),
-                        padding: const EdgeInsets.all(17),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: isSelected
-                                ? AppTheme.primaryGreen
-                                : AppTheme.textMuted.withValues(alpha: 0.2),
-                            width: isSelected ? 2 : 1,
-                          ),
+                  ...List.generate(widget.roomCount, (roomIndex) {
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 20),
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: AppTheme.border,
                         ),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 52,
-                              height: 52,
-                              decoration: BoxDecoration(
-                                color: AppTheme.primaryGreen.withValues(
-                                  alpha: 0.1,
-                                ),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Icon(
-                                roomIcons[index],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.bed_outlined,
                                 color: AppTheme.primaryGreen,
-                                size: 27,
                               ),
+                              const SizedBox(width: 10),
+                              Text(
+                                'Room ${roomIndex + 1}',
+                                style: const TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppTheme.textDark,
+                                ),
+                              ),
+                              const Spacer(),
+                              if (selectedRoomIndices[roomIndex] != null)
+                                const Icon(
+                                  Icons.check_circle,
+                                  color: AppTheme.primaryGreen,
+                                  size: 21,
+                                ),
+                            ],
+                          ),
+
+                          const SizedBox(height: 14),
+
+                          const Text(
+                            'Select room type',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: AppTheme.textMuted,
                             ),
-                            const SizedBox(width: 14),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                          ),
+
+                          const SizedBox(height: 12),
+
+                          ...List.generate(roomTypes.length, (typeIndex) {
+                            final isSelected =
+                                selectedRoomIndices[roomIndex] == typeIndex;
+
+                            return GestureDetector(
+                              onTap: () {
+                                setState(() {
+                                  selectedRoomIndices[roomIndex] =
+                                      typeIndex;
+                                });
+                              },
+                              child: Container(
+                                margin: const EdgeInsets.only(bottom: 10),
+                                padding: const EdgeInsets.all(13),
+                                decoration: BoxDecoration(
+                                  color: isSelected
+                                      ? AppTheme.primaryGreen.withValues(
+                                          alpha: 0.07,
+                                        )
+                                      : Colors.white,
+                                  borderRadius: BorderRadius.circular(11),
+                                  border: Border.all(
+                                    color: isSelected
+                                        ? AppTheme.primaryGreen
+                                        : AppTheme.border,
+                                    width: isSelected ? 1.8 : 1,
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      roomIcons[typeIndex],
+                                      color: AppTheme.primaryGreen,
+                                      size: 25,
+                                    ),
+                                    const SizedBox(width: 12),
+
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            roomTypes[typeIndex],
+                                            style: const TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w600,
+                                              color: AppTheme.textDark,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            '\$${roomPrices[typeIndex].toStringAsFixed(2)} / night',
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w600,
+                                              color: AppTheme.primaryGreen,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+
+                                    Icon(
+                                      isSelected
+                                          ? Icons.radio_button_checked
+                                          : Icons.radio_button_off,
+                                      color: isSelected
+                                          ? AppTheme.primaryGreen
+                                          : AppTheme.textMuted,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          }),
+                        ],
+                      ),
+                    );
+                  }),
+
+                  const SizedBox(height: 5),
+
+                  if (_allRoomsSelected)
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: AppTheme.primaryGreen.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Selected Rooms Summary',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              color: AppTheme.primaryGreen,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          ...List.generate(widget.roomCount, (index) {
+                            final selectedIndex =
+                                selectedRoomIndices[index]!;
+
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 5,
+                              ),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text(
-                                    roomTypes[index],
-                                    style: const TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppTheme.textDark,
+                                  Expanded(
+                                    child: Text(
+                                      'Room ${index + 1}: '
+                                      '${roomTypes[selectedIndex]}',
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        color: AppTheme.textDark,
+                                      ),
                                     ),
                                   ),
-                                  const SizedBox(height: 6),
                                   Text(
-                                    '\$${roomPrices[index].toStringAsFixed(2)} / night',
+                                    '\$${roomPrices[selectedIndex].toStringAsFixed(2)}',
                                     style: const TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w600,
@@ -270,20 +420,11 @@ class _HotelAvailabilityScreenState
                                   ),
                                 ],
                               ),
-                            ),
-                            Icon(
-                              isSelected
-                                  ? Icons.radio_button_checked
-                                  : Icons.radio_button_off,
-                              color: isSelected
-                                  ? AppTheme.primaryGreen
-                                  : AppTheme.textMuted,
-                            ),
-                          ],
-                        ),
+                            );
+                          }),
+                        ],
                       ),
-                    );
-                  }),
+                    ),
                 ],
               ),
             ),
@@ -294,9 +435,8 @@ class _HotelAvailabilityScreenState
                 width: double.infinity,
                 height: 52,
                 child: ElevatedButton(
-                  onPressed: selectedRoomIndex == null
-                      ? null
-                      : _continueBooking,
+                  onPressed:
+                      _allRoomsSelected ? _continueBooking : null,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryGreen,
                     disabledBackgroundColor:

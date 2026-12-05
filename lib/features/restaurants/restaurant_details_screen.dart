@@ -25,17 +25,63 @@ class RestaurantDetailsScreen extends StatelessWidget {
     required this.cuisine,
   });
 
+  String _localizedName(bool isArabic) {
+    if (!isArabic) return name;
+
+    switch (name) {
+      case 'Naranj Restaurant':
+      case 'مطعم نارنج':
+        return 'مطعم نارنج';
+      case 'Beit Sitti':
+      case 'بيت ستي':
+        return 'بيت ستي';
+      case 'Levant Table':
+      case 'المائدة الشامية':
+        return 'المائدة الشامية';
+      case 'Olive Garden':
+        return 'حديقة الزيتون';
+      default:
+        return name;
+    }
+  }
+
+  String _localizedOpeningHours(bool isArabic) {
+    if (!isArabic) return openingHours;
+
+    switch (openingHours) {
+      case '12:00 PM - 11:00 PM':
+        return '12:00 م - 11:00 م';
+      case '1:00 PM - 10:00 PM':
+        return '1:00 م - 10:00 م';
+      case '12:00 PM - 12:00 AM':
+        return '12:00 م - 12:00 ص';
+      case '11:00 AM - 11:00 PM':
+        return '11:00 ص - 11:00 م';
+      default:
+        return openingHours
+            .replaceAll('PM', 'م')
+            .replaceAll('AM', 'ص');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isArabic =
+        Localizations.localeOf(context).languageCode == 'ar';
+
+    final restaurantName = _localizedName(isArabic);
+
     return Scaffold(
       backgroundColor: AppTheme.ivory,
       appBar: AppBar(
         backgroundColor: AppTheme.ivory,
         foregroundColor: AppTheme.primaryGreen,
         elevation: 0,
-        title: const Text(
-          'Restaurant Details',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        title: Text(
+          isArabic ? 'تفاصيل المطعم' : 'Restaurant Details',
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
       body: SingleChildScrollView(
@@ -69,7 +115,7 @@ class RestaurantDetailsScreen extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          name,
+                          restaurantName,
                           style: const TextStyle(
                             fontSize: 25,
                             fontWeight: FontWeight.bold,
@@ -83,7 +129,7 @@ class RestaurantDetailsScreen extends StatelessWidget {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        rating.toString(),
+                        rating.toStringAsFixed(1),
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
@@ -102,6 +148,7 @@ class RestaurantDetailsScreen extends StatelessWidget {
                   const SizedBox(height: 20),
                   Text(
                     description,
+                    textAlign: TextAlign.start,
                     style: const TextStyle(
                       color: AppTheme.textDark,
                       fontSize: 15,
@@ -109,30 +156,38 @@ class RestaurantDetailsScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 25),
+
                   _buildInfoRow(
                     Icons.location_on_outlined,
-                    'Address',
+                    isArabic ? 'العنوان' : 'Address',
                     address,
                   ),
                   const SizedBox(height: 18),
+
                   _buildInfoRow(
                     Icons.access_time,
-                    'Opening Hours',
-                    openingHours,
+                    isArabic ? 'ساعات العمل' : 'Opening Hours',
+                    _localizedOpeningHours(isArabic),
                   ),
                   const SizedBox(height: 18),
+
                   _buildInfoRow(
                     Icons.restaurant_menu,
-                    'Cuisine',
+                    isArabic ? 'نوع المطبخ' : 'Cuisine',
                     cuisine,
                   ),
                   const SizedBox(height: 18),
+
                   _buildInfoRow(
                     Icons.payments_outlined,
-                    'Average Price',
-                    '\$${averagePrice.toStringAsFixed(0)} per person',
+                    isArabic ? 'متوسط السعر' : 'Average Price',
+                    isArabic
+                        ? '${averagePrice.toStringAsFixed(0)} دولار للشخص'
+                        : '\$${averagePrice.toStringAsFixed(0)} per person',
                   ),
+
                   const SizedBox(height: 30),
+
                   SizedBox(
                     width: double.infinity,
                     height: 52,
@@ -143,7 +198,7 @@ class RestaurantDetailsScreen extends StatelessWidget {
                           MaterialPageRoute(
                             builder: (context) =>
                                 RestaurantReservationScreen(
-                              restaurantName: name,
+                              restaurantName: restaurantName,
                             ),
                           ),
                         );
@@ -155,9 +210,9 @@ class RestaurantDetailsScreen extends StatelessWidget {
                           borderRadius: BorderRadius.circular(14),
                         ),
                       ),
-                      child: const Text(
-                        'Reserve a Table',
-                        style: TextStyle(
+                      child: Text(
+                        isArabic ? 'احجز طاولة' : 'Reserve a Table',
+                        style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                         ),
@@ -202,6 +257,7 @@ class RestaurantDetailsScreen extends StatelessWidget {
               const SizedBox(height: 5),
               Text(
                 value,
+                textAlign: TextAlign.start,
                 style: const TextStyle(
                   color: AppTheme.textMuted,
                   fontSize: 14,

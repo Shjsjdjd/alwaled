@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
+import 'hotel_room_selection.dart';
 import 'hotel_card_screen.dart';
 
 class HotelPaymentScreen extends StatelessWidget {
   final String hotelName;
-  final String roomType;
-  final double nightlyPrice;
+  final List<HotelRoomSelection> selectedRooms;
   final double totalPrice;
   final DateTime checkInDate;
   final DateTime checkOutDate;
@@ -17,8 +17,7 @@ class HotelPaymentScreen extends StatelessWidget {
   const HotelPaymentScreen({
     super.key,
     required this.hotelName,
-    required this.roomType,
-    required this.nightlyPrice,
+    required this.selectedRooms,
     required this.totalPrice,
     required this.checkInDate,
     required this.checkOutDate,
@@ -28,6 +27,11 @@ class HotelPaymentScreen extends StatelessWidget {
 
   int get numberOfNights =>
       checkOutDate.difference(checkInDate).inDays;
+
+  double get totalNightlyPrice => selectedRooms.fold(
+        0,
+        (total, room) => total + room.nightlyPrice,
+      );
 
   String _formatDate(DateTime date) {
     return '${date.day}/${date.month}/${date.year}';
@@ -113,7 +117,7 @@ class HotelPaymentScreen extends StatelessWidget {
               ),
               const SizedBox(height: 25),
 
-              // Card payment method
+              // Card payment method.
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
@@ -175,7 +179,7 @@ class HotelPaymentScreen extends StatelessWidget {
               ),
               const SizedBox(height: 14),
 
-              // Booking summary
+              // Booking summary.
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(18),
@@ -187,7 +191,24 @@ class HotelPaymentScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     _summaryRow('Hotel', hotelName),
-                    _summaryRow('Room type', roomType),
+
+                    const Divider(height: 20),
+
+                    ...List.generate(selectedRooms.length, (index) {
+                      final room = selectedRooms[index];
+
+                      return Column(
+                        children: [
+                          _summaryRow(
+                            'Room ${index + 1} - ${room.roomType}',
+                            '\$${room.nightlyPrice.toStringAsFixed(2)} / night',
+                          ),
+                        ],
+                      );
+                    }),
+
+                    const Divider(height: 20),
+
                     _summaryRow(
                       l10n.checkInDate,
                       _formatDate(checkInDate),
@@ -202,17 +223,19 @@ class HotelPaymentScreen extends StatelessWidget {
                     ),
                     _summaryRow(
                       l10n.roomCount,
-                      '$roomCount',
+                      '${selectedRooms.length}',
                     ),
                     _summaryRow(
-                      'Price per night',
-                      '\$${nightlyPrice.toStringAsFixed(2)}',
+                      'Combined price per night',
+                      '\$${totalNightlyPrice.toStringAsFixed(2)}',
                     ),
                     _summaryRow(
                       'Number of nights',
                       '$numberOfNights',
                     ),
+
                     const Divider(height: 28),
+
                     _summaryRow(
                       l10n.totalLabel,
                       '\$${totalPrice.toStringAsFixed(2)}',
@@ -224,7 +247,7 @@ class HotelPaymentScreen extends StatelessWidget {
 
               const SizedBox(height: 22),
 
-              // Demo payment notice
+              // Demo payment notice.
               Container(
                 padding: const EdgeInsets.all(15),
                 decoration: BoxDecoration(
@@ -259,23 +282,24 @@ class HotelPaymentScreen extends StatelessWidget {
                 width: double.infinity,
                 height: 55,
                 child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => HotelCardScreen(
-                          hotelName: hotelName,
-                          roomType: roomType,
-                          nightlyPrice: nightlyPrice,
-                          totalPrice: totalPrice,
-                          checkInDate: checkInDate,
-                          checkOutDate: checkOutDate,
-                          guestCount: guestCount,
-                          roomCount: roomCount,
-                        ),
-                      ),
-                    );
-                  },
+                  onPressed: selectedRooms.length != roomCount ||
+                          numberOfNights <= 0
+                      ? null
+                      : () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => HotelCardScreen(
+                                hotelName: hotelName,
+                                selectedRooms: selectedRooms,
+                                totalPrice: totalPrice,
+                                checkInDate: checkInDate,
+                                checkOutDate: checkOutDate,
+                                guestCount: guestCount,
+                              ),
+                            ),
+                          );
+                        },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryGreen,
                     foregroundColor: Colors.white,

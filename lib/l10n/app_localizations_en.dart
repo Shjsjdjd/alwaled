@@ -780,4 +780,68 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get hotelPaymentPolicyNotice =>
       'Payment arrangements depend on the hotel\'s booking policy. No payment has been processed through this app.';
+
+  @override
+  String get restaurantsTitle => 'Restaurants';
+
+  @override
+  String get discoverSyrianDining => 'Discover Syrian Dining';
+
+  @override
+  String get exploreRestaurantsDescription =>
+      'Explore restaurants and discover local flavors.';
+
+  @override
+  String get searchRestaurants => 'Search restaurants...';
+
+  @override
+  String get categoryAll => 'All';
+
+  @override
+  String get cuisineSyrian => 'Syrian';
+
+  @override
+  String get cuisineLebanese => 'Lebanese';
+
+  @override
+  String get cuisineItalian => 'Italian';
+
+  @override
+  String get cuisineInternational => 'International';
+
+  @override
+  String averagePrice(String price) {
+    return 'Avg. \$$price';
+  }
+
+  @override
+  String get noRestaurantsFound => 'No restaurants found.';
+
+  @override
+  String get naranjDescription =>
+      'Traditional Syrian cuisine in an elegant Damascus setting.';
+
+  @override
+  String get beitSittiDescription =>
+      'Authentic Syrian home cooking and traditional dining.';
+
+  @override
+  String get levantTableDescription =>
+      'A selection of popular Levantine dishes and specialties.';
+
+  @override
+  String get oliveGardenDescription =>
+      'Italian-inspired dishes in a comfortable atmosphere.';
+
+  @override
+  String get addressOldDamascus => 'Old Damascus, Damascus';
+
+  @override
+  String get addressDamascusSample => 'Damascus (sample location)';
+
+  @override
+  String get addressDamascusCenter => 'Damascus City Center';
+
+  @override
+  String get addressDamascus => 'Damascus';
 }

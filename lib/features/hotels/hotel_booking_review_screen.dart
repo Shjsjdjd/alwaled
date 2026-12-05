@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
+import 'hotel_room_selection.dart';
 import 'hotel_payment_screen.dart';
 
 class HotelBookingReviewScreen extends StatelessWidget {
   final String hotelName;
-  final String roomType;
-  final double nightlyPrice;
+  final List<HotelRoomSelection> selectedRooms;
   final DateTime checkInDate;
   final DateTime checkOutDate;
   final int guestCount;
@@ -16,8 +16,7 @@ class HotelBookingReviewScreen extends StatelessWidget {
   const HotelBookingReviewScreen({
     super.key,
     required this.hotelName,
-    required this.roomType,
-    required this.nightlyPrice,
+    required this.selectedRooms,
     required this.checkInDate,
     required this.checkOutDate,
     required this.guestCount,
@@ -27,8 +26,12 @@ class HotelBookingReviewScreen extends StatelessWidget {
   int get numberOfNights =>
       checkOutDate.difference(checkInDate).inDays;
 
-  double get totalPrice =>
-      nightlyPrice * numberOfNights * roomCount;
+  double get totalNightlyPrice => selectedRooms.fold(
+        0,
+        (total, room) => total + room.nightlyPrice,
+      );
+
+  double get totalPrice => totalNightlyPrice * numberOfNights;
 
   String _formatDate(DateTime date) {
     return '${date.day.toString().padLeft(2, '0')}/'
@@ -79,9 +82,7 @@ class HotelBookingReviewScreen extends StatelessWidget {
         elevation: 0,
         title: Text(
           l10n.continueBooking,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
       body: SafeArea(
@@ -117,6 +118,7 @@ class HotelBookingReviewScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 28),
 
+                  // Booking information.
                   Container(
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
@@ -142,12 +144,7 @@ class HotelBookingReviewScreen extends StatelessWidget {
                         const Divider(height: 1),
                         _detailRow(
                           l10n.roomCount,
-                          '$roomCount',
-                        ),
-                        const Divider(height: 1),
-                        _detailRow(
-                          l10n.availableRooms,
-                          roomType,
+                          '${selectedRooms.length}',
                         ),
                       ],
                     ),
@@ -155,6 +152,48 @@ class HotelBookingReviewScreen extends StatelessWidget {
 
                   const SizedBox(height: 20),
 
+                  // Individual room selections.
+                  Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: AppTheme.border),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Selected Rooms',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.textDark,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+
+                        ...List.generate(selectedRooms.length, (index) {
+                          final room = selectedRooms[index];
+
+                          return Column(
+                            children: [
+                              _detailRow(
+                                'Room ${index + 1} - ${room.roomType}',
+                                '\$${room.nightlyPrice.toStringAsFixed(2)} / night',
+                              ),
+                              if (index != selectedRooms.length - 1)
+                                const Divider(height: 1),
+                            ],
+                          );
+                        }),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  // Price breakdown.
                   Container(
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
@@ -176,8 +215,8 @@ class HotelBookingReviewScreen extends StatelessWidget {
                         const SizedBox(height: 18),
 
                         _detailRow(
-                          'Price per night',
-                          '\$${nightlyPrice.toStringAsFixed(2)}',
+                          'Combined nightly price',
+                          '\$${totalNightlyPrice.toStringAsFixed(2)}',
                         ),
                         const Divider(height: 1),
 
@@ -189,7 +228,7 @@ class HotelBookingReviewScreen extends StatelessWidget {
 
                         _detailRow(
                           'Number of rooms',
-                          '$roomCount',
+                          '${selectedRooms.length}',
                         ),
 
                         const Divider(height: 20),
@@ -248,22 +287,21 @@ class HotelBookingReviewScreen extends StatelessWidget {
                 width: double.infinity,
                 height: 52,
                 child: ElevatedButton(
-                  onPressed: numberOfNights <= 0
+                  onPressed: numberOfNights <= 0 ||
+                          selectedRooms.length != roomCount
                       ? null
                       : () {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) =>
-                                  HotelPaymentScreen(
+                              builder: (context) => HotelPaymentScreen(
                                 hotelName: hotelName,
-                                roomType: roomType,
-                                nightlyPrice: nightlyPrice,
+                                selectedRooms: selectedRooms,
                                 totalPrice: totalPrice,
                                 checkInDate: checkInDate,
                                 checkOutDate: checkOutDate,
                                 guestCount: guestCount,
-                                roomCount: roomCount,
+                                roomCount: selectedRooms.length,
                               ),
                             ),
                           );
