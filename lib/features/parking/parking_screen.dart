@@ -3,11 +3,17 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/main_header.dart';
 import '../../l10n/app_localizations.dart';
 import 'parking_details_screen.dart';
 
 class ParkingScreen extends StatefulWidget {
-  const ParkingScreen({super.key});
+  final VoidCallback onProfileTap;
+
+  const ParkingScreen({
+    super.key,
+    required this.onProfileTap,
+  });
 
   @override
   State<ParkingScreen> createState() => _ParkingScreenState();
@@ -87,32 +93,46 @@ class _ParkingScreenState extends State<ParkingScreen> {
     return Scaffold(
       backgroundColor: AppTheme.ivory,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 30, 20, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildHeader(l10n),
-              const SizedBox(height: 28),
-              _buildSearchField(l10n),
-              const SizedBox(height: 24),
-              _buildViewSelector(l10n),
-              const SizedBox(height: 28),
-              Text(
-                l10n.parkingNearDamascus,
-                style: const TextStyle(
-                  fontSize: 16,
-                  color: AppTheme.textMuted,
-                  fontWeight: FontWeight.w500,
+        child: Column(
+          children: [
+            MainHeader(
+              onProfileTap: widget.onProfileTap,
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(
+                  20,
+                  8,
+                  20,
+                  24,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildHeader(l10n),
+                    const SizedBox(height: 28),
+                    _buildSearchField(l10n),
+                    const SizedBox(height: 24),
+                    _buildViewSelector(l10n),
+                    const SizedBox(height: 28),
+                    Text(
+                      l10n.parkingNearDamascus,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        color: AppTheme.textMuted,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    if (_showMap)
+                      _buildOpenStreetMap(l10n)
+                    else
+                      _buildParkingList(l10n),
+                  ],
                 ),
               ),
-              const SizedBox(height: 16),
-              if (_showMap)
-                _buildOpenStreetMap(l10n)
-              else
-                _buildParkingList(l10n),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

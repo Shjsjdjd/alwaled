@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
+import '../../core/widgets/main_header.dart';
 
 class PlannerScreen extends StatefulWidget {
-  const PlannerScreen({super.key});
+  final VoidCallback onProfileTap;
+
+  const PlannerScreen({
+    super.key,
+    required this.onProfileTap,
+  });
 
   @override
   State<PlannerScreen> createState() => _PlannerScreenState();
@@ -153,185 +159,197 @@ class _PlannerScreenState extends State<PlannerScreen> {
 
     return Scaffold(
       backgroundColor: AppTheme.ivory,
-      appBar: AppBar(
-        backgroundColor: AppTheme.ivory,
-        elevation: 0,
-        title: Text(
-          l10n.plannerTitle,
-          style: const TextStyle(
-            color: AppTheme.primaryGreen,
-            fontWeight: FontWeight.bold,
-            fontSize: 18,
-          ),
-        ),
-        centerTitle: true,
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+      body: SafeArea(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // INTRODUCTION CARD
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(22),
-              decoration: BoxDecoration(
-                color: AppTheme.primaryGreen,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Icon(
-                    Icons.auto_awesome,
-                    color: AppTheme.gold,
-                    size: 32,
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    l10n.plannerHeroTitle,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 21,
-                      fontWeight: FontWeight.bold,
+            MainHeader(
+              onProfileTap: widget.onProfileTap,
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // PAGE TITLE
+                    Text(
+                      l10n.plannerTitle,
+                      style: const TextStyle(
+                        color: AppTheme.primaryGreen,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 24,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    l10n.plannerHeroDescription,
-                    style: const TextStyle(
-                      color: Colors.white70,
-                      height: 1.5,
+
+                    const SizedBox(height: 20),
+
+                    // INTRODUCTION CARD
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(22),
+                      decoration: BoxDecoration(
+                        color: AppTheme.primaryGreen,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(
+                            Icons.auto_awesome,
+                            color: AppTheme.gold,
+                            size: 32,
+                          ),
+                          const SizedBox(height: 14),
+                          Text(
+                            l10n.plannerHeroTitle,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 21,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            l10n.plannerHeroDescription,
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              height: 1.5,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+
+                    const SizedBox(height: 28),
+
+                    _sectionTitle(l10n.whereToGo),
+                    const SizedBox(height: 12),
+
+                    _dropdown(
+                      value: selectedArea,
+                      hint: l10n.chooseDestination,
+                      items: areas.map((area) {
+                        return DropdownMenuItem<String>(
+                          value: area,
+                          child: Text(areaLabel(l10n, area)),
+                        );
+                      }).toList(),
+                      onChanged: (value) {
+                        setState(() => selectedArea = value);
+                      },
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    _sectionTitle(l10n.tripDuration),
+                    const SizedBox(height: 12),
+
+                    _choiceGrid(
+                      options: durations.map((duration) {
+                        return MapEntry(
+                          duration,
+                          durationLabel(l10n, duration),
+                        );
+                      }).toList(),
+                      selected: selectedDuration,
+                      onSelected: (value) {
+                        setState(() => selectedDuration = value);
+                      },
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    _sectionTitle(l10n.tripBudget),
+                    const SizedBox(height: 12),
+
+                    _choiceGrid(
+                      options: budgets.map((budget) {
+                        return MapEntry(
+                          budget,
+                          budgetLabel(l10n, budget),
+                        );
+                      }).toList(),
+                      selected: selectedBudget,
+                      onSelected: (value) {
+                        setState(() => selectedBudget = value);
+                      },
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    _sectionTitle(l10n.tripInterests),
+                    const SizedBox(height: 12),
+
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: interests.map((interest) {
+                        final isSelected =
+                            selectedInterests.contains(interest);
+
+                        return FilterChip(
+                          label: Text(
+                            interestLabel(l10n, interest),
+                          ),
+                          selected: isSelected,
+                          onSelected: (selected) {
+                            setState(() {
+                              if (selected) {
+                                selectedInterests.add(interest);
+                              } else {
+                                selectedInterests.remove(interest);
+                              }
+                            });
+                          },
+                          selectedColor: AppTheme.primaryGreen
+                              .withValues(alpha: 0.15),
+                          checkmarkColor: AppTheme.primaryGreen,
+                          backgroundColor: Colors.white,
+                          labelStyle: TextStyle(
+                            color: isSelected
+                                ? AppTheme.primaryGreen
+                                : AppTheme.textDark,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          side: BorderSide(
+                            color: isSelected
+                                ? AppTheme.primaryGreen
+                                : Colors.grey.shade300,
+                          ),
+                        );
+                      }).toList(),
+                    ),
+
+                    const SizedBox(height: 32),
+
+                    SizedBox(
+                      width: double.infinity,
+                      height: 54,
+                      child: ElevatedButton.icon(
+                        onPressed: generateTrip,
+                        icon: const Icon(Icons.auto_awesome),
+                        label: Text(
+                          l10n.generateTrip,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppTheme.primaryGreen,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 20),
+                  ],
+                ),
               ),
             ),
-
-            const SizedBox(height: 28),
-
-            _sectionTitle(l10n.whereToGo),
-            const SizedBox(height: 12),
-
-            _dropdown(
-              value: selectedArea,
-              hint: l10n.chooseDestination,
-              items: areas.map((area) {
-                return DropdownMenuItem<String>(
-                  value: area,
-                  child: Text(areaLabel(l10n, area)),
-                );
-              }).toList(),
-              onChanged: (value) {
-                setState(() => selectedArea = value);
-              },
-            ),
-
-            const SizedBox(height: 24),
-
-            _sectionTitle(l10n.tripDuration),
-            const SizedBox(height: 12),
-
-            _choiceGrid(
-              options: durations.map((duration) {
-                return MapEntry(
-                  duration,
-                  durationLabel(l10n, duration),
-                );
-              }).toList(),
-              selected: selectedDuration,
-              onSelected: (value) {
-                setState(() => selectedDuration = value);
-              },
-            ),
-
-            const SizedBox(height: 24),
-
-            _sectionTitle(l10n.tripBudget),
-            const SizedBox(height: 12),
-
-            _choiceGrid(
-              options: budgets.map((budget) {
-                return MapEntry(
-                  budget,
-                  budgetLabel(l10n, budget),
-                );
-              }).toList(),
-              selected: selectedBudget,
-              onSelected: (value) {
-                setState(() => selectedBudget = value);
-              },
-            ),
-
-            const SizedBox(height: 24),
-
-            _sectionTitle(l10n.tripInterests),
-            const SizedBox(height: 12),
-
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: interests.map((interest) {
-                final isSelected =
-                    selectedInterests.contains(interest);
-
-                return FilterChip(
-                  label: Text(interestLabel(l10n, interest)),
-                  selected: isSelected,
-                  onSelected: (selected) {
-                    setState(() {
-                      if (selected) {
-                        selectedInterests.add(interest);
-                      } else {
-                        selectedInterests.remove(interest);
-                      }
-                    });
-                  },
-                  selectedColor:
-                      AppTheme.primaryGreen.withValues(alpha: 0.15),
-                  checkmarkColor: AppTheme.primaryGreen,
-                  backgroundColor: Colors.white,
-                  labelStyle: TextStyle(
-                    color: isSelected
-                        ? AppTheme.primaryGreen
-                        : AppTheme.textDark,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  side: BorderSide(
-                    color: isSelected
-                        ? AppTheme.primaryGreen
-                        : Colors.grey.shade300,
-                  ),
-                );
-              }).toList(),
-            ),
-
-            const SizedBox(height: 32),
-
-            SizedBox(
-              width: double.infinity,
-              height: 54,
-              child: ElevatedButton.icon(
-                onPressed: generateTrip,
-                icon: const Icon(Icons.auto_awesome),
-                label: Text(
-                  l10n.generateTrip,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.primaryGreen,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 20),
           ],
         ),
       ),

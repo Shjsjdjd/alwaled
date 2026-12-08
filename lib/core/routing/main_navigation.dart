@@ -43,6 +43,23 @@ class _MainNavigationState extends State<MainNavigation> {
     });
   }
 
+  void _openProfile() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ProfileScreen(
+          onLogout: () {
+            Navigator.pop(context);
+
+            setState(() {
+              _selectedIndex = 0;
+            });
+          },
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -51,18 +68,23 @@ class _MainNavigationState extends State<MainNavigation> {
         Localizations.localeOf(context).languageCode == 'ar';
 
     final screens = [
-      HomeScreen(onNavigate: _selectTab),
-      const AssistantScreen(),
-      const PlannerScreen(),
-      const ParkingScreen(),
-      const ReservationsScreen(),
-ProfileScreen(
-  onLogout: () {
-    setState(() {
-      _selectedIndex = 0;
-    });
-  },
-),    ];
+      HomeScreen(
+        onNavigate: _selectTab,
+        onProfileTap: _openProfile,
+      ),
+      AssistantScreen(
+        onProfileTap: _openProfile,
+      ),
+      PlannerScreen(
+        onProfileTap: _openProfile,
+      ),
+      ParkingScreen(
+        onProfileTap: _openProfile,
+      ),
+      ReservationsScreen(
+        onProfileTap: _openProfile,
+      ),
+    ];
 
     final destinations = [
       NavigationDestination(
@@ -90,11 +112,6 @@ ProfileScreen(
         selectedIcon: const Icon(Icons.confirmation_number),
         label: l10n.reservations,
       ),
-      NavigationDestination(
-        icon: const Icon(Icons.person_outline),
-        selectedIcon: const Icon(Icons.person),
-        label: l10n.profile,
-      ),
     ];
 
     return Scaffold(
@@ -119,43 +136,6 @@ ProfileScreen(
           indicatorColor: const Color(0xFFE5EFE9),
           labelBehavior:
               NavigationDestinationLabelBehavior.alwaysShow,
-        ),
-      ),
-    );
-  }
-}
-
-class PlaceholderScreen extends StatelessWidget {
-  final String title;
-  final IconData icon;
-
-  const PlaceholderScreen({
-    super.key,
-    required this.title,
-    required this.icon,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icon,
-              size: 55,
-              color: const Color(0xFF245548),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              title,
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
         ),
       ),
     );

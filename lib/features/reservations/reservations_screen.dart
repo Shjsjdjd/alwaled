@@ -1,14 +1,21 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/main_header.dart';
 import '../../l10n/app_localizations.dart';
 import 'booking_storage.dart';
 
 class ReservationsScreen extends StatefulWidget {
-  const ReservationsScreen({super.key});
+  final VoidCallback onProfileTap;
+
+  const ReservationsScreen({
+    super.key,
+    required this.onProfileTap,
+  });
 
   @override
-  State<ReservationsScreen> createState() => _ReservationsScreenState();
+  State<ReservationsScreen> createState() =>
+      _ReservationsScreenState();
 }
 
 class _ReservationsScreenState extends State<ReservationsScreen> {
@@ -82,7 +89,8 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
   }
 
   bool _isHotelBooking(Map<String, dynamic> booking) {
-    return booking['bookingType']?.toString().toUpperCase() == 'HOTEL';
+    return booking['bookingType']?.toString().toUpperCase() ==
+        'HOTEL';
   }
 
   bool _isRestaurantBooking(Map<String, dynamic> booking) {
@@ -245,7 +253,6 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
       }
     }
 
-    // Compatibility with older hotel bookings.
     return _detailRow(
       AppLocalizations.of(context)!.roomType,
       booking['roomType']?.toString() ?? '-',
@@ -678,105 +685,135 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
     );
   }
 
+  Widget _buildReservationsContent(AppLocalizations l10n) {
+    return FutureBuilder<List<Map<String, dynamic>>>(
+      future: _bookingsFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(
+            child: CircularProgressIndicator(),
+          );
+        }
+
+        if (snapshot.hasError) {
+          return Center(
+            child: Text(l10n.unableToLoadReservations),
+          );
+        }
+
+        final bookings = snapshot.data ?? [];
+
+        if (bookings.isEmpty) {
+          return RefreshIndicator(
+            onRefresh: _refreshBookings,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              children: [
+                const SizedBox(height: 180),
+                const Icon(
+                  Icons.event_busy,
+                  size: 64,
+                  color: AppTheme.textMuted,
+                ),
+                const SizedBox(height: 16),
+                Center(
+                  child: Text(
+                    l10n.noReservationsYet,
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.textDark,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                    ),
+                    child: Text(
+                      l10n.reservationsWillAppearHere,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: AppTheme.textMuted,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+
+        return RefreshIndicator(
+          onRefresh: _refreshBookings,
+          child: ListView.builder(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            itemCount: bookings.length,
+            itemBuilder: (context, index) {
+              final booking =
+                  bookings[bookings.length - 1 - index];
+
+              if (_isHotelBooking(booking)) {
+                return _buildHotelCard(booking, l10n);
+              }
+
+              if (_isRestaurantBooking(booking)) {
+                return _buildRestaurantCard(booking, l10n);
+              }
+
+              return _buildParkingCard(booking, l10n);
+            },
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
       backgroundColor: AppTheme.ivory,
-      appBar: AppBar(
-        title: Text(l10n.myReservations),
-        backgroundColor: AppTheme.ivory,
-        actions: [
-          IconButton(
-            onPressed: _refreshBookings,
-            icon: const Icon(Icons.refresh),
-          ),
-        ],
-      ),
-      body: FutureBuilder<List<Map<String, dynamic>>>(
-        future: _bookingsFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
-          }
-
-          if (snapshot.hasError) {
-            return Center(
-              child: Text(l10n.unableToLoadReservations),
-            );
-          }
-
-          final bookings = snapshot.data ?? [];
-
-          if (bookings.isEmpty) {
-            return RefreshIndicator(
-              onRefresh: _refreshBookings,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
+      body: SafeArea(
+        child: Column(
+          children: [
+            MainHeader(
+              onProfileTap: widget.onProfileTap,
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 12, 8),
+              child: Row(
                 children: [
-                  const SizedBox(height: 180),
-                  const Icon(
-                    Icons.event_busy,
-                    size: 64,
-                    color: AppTheme.textMuted,
-                  ),
-                  const SizedBox(height: 16),
-                  Center(
+                  Expanded(
                     child: Text(
-                      l10n.noReservationsYet,
+                      l10n.myReservations,
                       style: const TextStyle(
-                        fontSize: 20,
+                        fontSize: 28,
                         fontWeight: FontWeight.bold,
-                        color: AppTheme.textDark,
+                        color: AppTheme.primaryGreen,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Center(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                      ),
-                      child: Text(
-                        l10n.reservationsWillAppearHere,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: AppTheme.textMuted,
-                        ),
-                      ),
+                  IconButton(
+                    onPressed: _refreshBookings,
+                    tooltip: _isArabic ? 'تحديث' : 'Refresh',
+                    icon: const Icon(
+                      Icons.refresh,
+                      color: AppTheme.primaryGreen,
                     ),
                   ),
                 ],
               ),
-            );
-          }
-
-          return RefreshIndicator(
-            onRefresh: _refreshBookings,
-            child: ListView.builder(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(16),
-              itemCount: bookings.length,
-              itemBuilder: (context, index) {
-                final booking =
-                    bookings[bookings.length - 1 - index];
-
-                if (_isHotelBooking(booking)) {
-                  return _buildHotelCard(booking, l10n);
-                }
-
-                if (_isRestaurantBooking(booking)) {
-                  return _buildRestaurantCard(booking, l10n);
-                }
-
-                return _buildParkingCard(booking, l10n);
-              },
             ),
-          );
-        },
+            Expanded(
+              child: _buildReservationsContent(l10n),
+            ),
+          ],
+        ),
       ),
     );
   }

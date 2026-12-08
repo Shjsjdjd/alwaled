@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
+import '../../core/widgets/main_header.dart';
 
 class AssistantScreen extends StatefulWidget {
-  const AssistantScreen({super.key});
+  final VoidCallback onProfileTap;
+
+  const AssistantScreen({
+    super.key,
+    required this.onProfileTap,
+  });
 
   @override
   State<AssistantScreen> createState() => _AssistantScreenState();
@@ -68,9 +74,14 @@ class _AssistantScreenState extends State<AssistantScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // HEADER
+            // SHARED HEADER
+            MainHeader(
+              onProfileTap: widget.onProfileTap,
+            ),
+
+            // ASSISTANT PAGE HEADER
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 22, 20, 12),
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -405,7 +416,8 @@ class _AssistantScreenState extends State<AssistantScreen> {
 
   Widget _buildMessageInput() {
     final l10n = AppLocalizations.of(context)!;
-    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final isArabic =
+        Localizations.localeOf(context).languageCode == 'ar';
 
     return Container(
       margin: const EdgeInsets.fromLTRB(20, 10, 20, 16),
