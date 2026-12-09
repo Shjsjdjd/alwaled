@@ -9,10 +9,19 @@ class HomeScreen extends StatelessWidget {
   final Function(int) onNavigate;
   final VoidCallback onProfileTap;
 
+  final VoidCallback? onParkingTap;
+  final VoidCallback? onRestaurantsTap;
+  final VoidCallback? onHotelsTap;
+  final VoidCallback? onPlacesTap;
+
   const HomeScreen({
     super.key,
     required this.onNavigate,
     required this.onProfileTap,
+    this.onParkingTap,
+    this.onRestaurantsTap,
+    this.onHotelsTap,
+    this.onPlacesTap,
   });
 
   @override
@@ -165,7 +174,7 @@ class HomeScreen extends StatelessWidget {
 
                     const SizedBox(height: 28),
 
-                    // QUICK ACTIONS
+                    // EXPLORE SERVICES
                     Text(
                       l10n.exploreServices,
                       style: const TextStyle(
@@ -181,33 +190,39 @@ class HomeScreen extends StatelessWidget {
                       children: [
                         Expanded(
                           child: _QuickAction(
-                            icon: Icons.auto_awesome,
-                            label: l10n.aiAssistant,
-                            onTap: () => onNavigate(1),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: _QuickAction(
-                            icon: Icons.map_outlined,
-                            label: l10n.aiPlanner,
-                            onTap: () => onNavigate(2),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: _QuickAction(
                             icon: Icons.local_parking,
-                            label: l10n.parking,
-                            onTap: () => onNavigate(3),
+                            label: isArabic ? 'المواقف' : 'Parking',
+                            onTap: onParkingTap,
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: 14),
                         Expanded(
                           child: _QuickAction(
-                            icon: Icons.confirmation_number_outlined,
-                            label: l10n.reservations,
-                            onTap: () => onNavigate(4),
+                            icon: Icons.restaurant_outlined,
+                            label: isArabic ? 'المطاعم' : 'Restaurants',
+                            onTap: onRestaurantsTap,
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 14),
+
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _QuickAction(
+                            icon: Icons.hotel_outlined,
+                            label: isArabic ? 'الفنادق' : 'Hotels',
+                            onTap: onHotelsTap,
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: _QuickAction(
+                            icon: Icons.place_outlined,
+                            label: isArabic ? 'الأماكن' : 'Places',
+                            onTap: onPlacesTap,
                           ),
                         ),
                       ],
@@ -272,49 +287,53 @@ class HomeScreen extends StatelessWidget {
 class _QuickAction extends StatelessWidget {
   final IconData icon;
   final String label;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   const _QuickAction({
     required this.icon,
     required this.label,
-    required this.onTap,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: Column(
-        children: [
-          Container(
-            height: 58,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: AppTheme.border,
-              ),
-            ),
-            child: Icon(
+      child: Container(
+        height: 105,
+        padding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 14,
+        ),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: AppTheme.border,
+          ),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
               icon,
               color: AppTheme.primaryGreen,
-              size: 25,
+              size: 29,
             ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.textDark,
+            const SizedBox(height: 9),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.textDark,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

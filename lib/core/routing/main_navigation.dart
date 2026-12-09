@@ -11,6 +11,10 @@ import '../../features/planner/planner_screen.dart';
 import '../../features/reservations/reservations_screen.dart';
 import '../../features/profile/profile_screen.dart';
 
+import '../../features/hotels/hotels_screen.dart';
+import '../../features/restaurants/restaurants_screen.dart';
+import '../../features/areas/area_details_screen.dart';
+
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
 
@@ -23,7 +27,7 @@ class _MainNavigationState extends State<MainNavigation> {
 
   Future<void> _selectTab(int index) async {
     // Reservations require authentication.
-    if (index == 4 && !AuthService.isLoggedIn.value) {
+    if (index == 3 && !AuthService.isLoggedIn.value) {
       final result = await Navigator.push<bool>(
         context,
         MaterialPageRoute(
@@ -43,6 +47,49 @@ class _MainNavigationState extends State<MainNavigation> {
     });
   }
 
+  // Open Parking.
+  void _openParking() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ParkingScreen(
+          onProfileTap: _openProfile,
+        ),
+      ),
+    );
+  }
+
+  // Open Restaurants.
+  void _openRestaurants() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const RestaurantsScreen(),
+      ),
+    );
+  }
+
+  // Open Hotels.
+  void _openHotels() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const HotelsScreen(),
+      ),
+    );
+  }
+
+  // Open Places.
+  void _openPlaces() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const AreaDetailsScreen(),
+      ),
+    );
+  }
+
+  // Open Profile.
   void _openProfile() {
     Navigator.push(
       context,
@@ -71,14 +118,15 @@ class _MainNavigationState extends State<MainNavigation> {
       HomeScreen(
         onNavigate: _selectTab,
         onProfileTap: _openProfile,
+        onParkingTap: _openParking,
+        onRestaurantsTap: _openRestaurants,
+        onHotelsTap: _openHotels,
+        onPlacesTap: _openPlaces,
       ),
       AssistantScreen(
         onProfileTap: _openProfile,
       ),
       PlannerScreen(
-        onProfileTap: _openProfile,
-      ),
-      ParkingScreen(
         onProfileTap: _openProfile,
       ),
       ReservationsScreen(
@@ -101,11 +149,6 @@ class _MainNavigationState extends State<MainNavigation> {
         icon: const Icon(Icons.map_outlined),
         selectedIcon: const Icon(Icons.map),
         label: l10n.planner,
-      ),
-      NavigationDestination(
-        icon: const Icon(Icons.local_parking_outlined),
-        selectedIcon: const Icon(Icons.local_parking),
-        label: l10n.parking,
       ),
       NavigationDestination(
         icon: const Icon(Icons.confirmation_number_outlined),

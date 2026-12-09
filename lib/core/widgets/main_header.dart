@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
@@ -22,23 +23,81 @@ class MainHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
       child: Row(
         children: [
-          const Icon(
-            Icons.account_balance,
-            color: AppTheme.primaryGreen,
-            size: 27,
-          ),
-          const SizedBox(width: 9),
-          const Expanded(
-            child: Text(
-              'SYRIA DISCOVER',
-              style: TextStyle(
-                color: AppTheme.primaryGreen,
-                fontSize: 17,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 1.1,
+          // Kazdura brand mark.
+          Container(
+            width: 43,
+            height: 43,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  AppTheme.primaryGreen,
+                  Color(0xFF376F5C),
+                ],
               ),
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: [
+                BoxShadow(
+                  color: AppTheme.primaryGreen.withValues(alpha: 0.18),
+                  blurRadius: 9,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: const Icon(
+              Icons.account_balance_outlined,
+              color: AppTheme.gold,
+              size: 25,
             ),
           ),
+
+          const SizedBox(width: 11),
+
+          // Kazdura wordmark and tagline.
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                RichText(
+                  text: const TextSpan(
+                    children: [
+                      TextSpan(
+                        text: 'kaz',
+                        style: TextStyle(
+                          color: AppTheme.primaryGreen,
+                          fontSize: 21,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.8,
+                        ),
+                      ),
+                      TextSpan(
+                        text: 'dura',
+                        style: TextStyle(
+                          color: AppTheme.gold,
+                          fontSize: 21,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.8,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  isArabic ? 'رحلة سورية' : 'A SYRIAN JOURNEY',
+                  style: const TextStyle(
+                    color: AppTheme.textMuted,
+                    fontSize: 8,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
           if (showLanguageButton)
             TextButton(
               onPressed: () {
@@ -54,7 +113,10 @@ class MainHeader extends StatelessWidget {
                 ),
               ),
             ),
+
           const SizedBox(width: 4),
+
+          // Profile button.
           InkWell(
             onTap: onProfileTap,
             borderRadius: BorderRadius.circular(30),

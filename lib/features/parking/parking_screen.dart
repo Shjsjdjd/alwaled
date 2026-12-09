@@ -1,7 +1,7 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
-
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/main_header.dart';
 import '../../l10n/app_localizations.dart';
@@ -138,25 +138,51 @@ class _ParkingScreenState extends State<ParkingScreen> {
     );
   }
 
+  // Header with back button.
   Widget _buildHeader(AppLocalizations l10n) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Text(
-          l10n.findParking,
-          style: const TextStyle(
-            fontSize: 32,
-            fontWeight: FontWeight.bold,
+        IconButton(
+          onPressed: () {
+            Navigator.pop(context);
+          },
+          icon: const Icon(
+            Icons.arrow_back_ios_new,
             color: AppTheme.primaryGreen,
+            size: 22,
+          ),
+          tooltip:
+              MaterialLocalizations.of(context).backButtonTooltip,
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints(
+            minWidth: 40,
+            minHeight: 40,
           ),
         ),
-        const SizedBox(height: 8),
-        Container(
-          width: 32,
-          height: 3,
-          decoration: BoxDecoration(
-            color: AppTheme.gold,
-            borderRadius: BorderRadius.circular(5),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.findParking,
+                style: const TextStyle(
+                  fontSize: 32,
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.primaryGreen,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Container(
+                width: 32,
+                height: 3,
+                decoration: BoxDecoration(
+                  color: AppTheme.gold,
+                  borderRadius: BorderRadius.circular(5),
+                ),
+              ),
+            ],
           ),
         ),
       ],
