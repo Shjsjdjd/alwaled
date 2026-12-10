@@ -207,8 +207,18 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
     return TextField(
       controller: _searchController,
       onChanged: (_) => setState(() {}),
+      style: const TextStyle(
+        color: AppTheme.textDark,
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+      ),
       decoration: InputDecoration(
         hintText: l10n.searchRestaurants,
+        hintStyle: const TextStyle(
+          color: AppTheme.labelSecondary,
+          fontSize: 15,
+          fontWeight: FontWeight.w500,
+        ),
         prefixIcon: const Icon(
           Icons.search,
           color: AppTheme.primaryGreen,
@@ -229,7 +239,7 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
 
   Widget _buildCategoryFilters(AppLocalizations l10n) {
     return SizedBox(
-      height: 42,
+      height: 44,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: _categories.length,
@@ -252,9 +262,10 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
             backgroundColor: Colors.white,
             labelStyle: TextStyle(
               color: selected
-                  ? Colors.white
-                  : AppTheme.textDark,
-              fontWeight: FontWeight.w600,
+                  ? AppTheme.labelSelected
+                  : AppTheme.labelSecondary,
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
             ),
             side: BorderSide(
               color: selected
@@ -323,13 +334,15 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
                         const Icon(
                           Icons.star,
                           color: Colors.amber,
-                          size: 17,
+                          size: 18,
                         ),
                         const SizedBox(width: 4),
                         Text(
                           restaurant.rating.toString(),
                           style: const TextStyle(
+                            color: AppTheme.textDark,
                             fontWeight: FontWeight.bold,
+                            fontSize: 15,
                           ),
                         ),
                       ],
@@ -346,7 +359,7 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
                   Text(
                     restaurant.name,
                     style: const TextStyle(
-                      fontSize: 19,
+                      fontSize: 20,
                       fontWeight: FontWeight.bold,
                       color: AppTheme.textDark,
                     ),
@@ -358,8 +371,9 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
                       restaurant.name,
                     ),
                     style: const TextStyle(
-                      color: AppTheme.textMuted,
-                      fontSize: 13,
+                      color: AppTheme.labelSecondary,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
                       height: 1.5,
                     ),
                   ),
@@ -368,7 +382,7 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
                     children: [
                       const Icon(
                         Icons.location_on_outlined,
-                        size: 17,
+                        size: 19,
                         color: AppTheme.primaryGreen,
                       ),
                       const SizedBox(width: 5),
@@ -379,8 +393,9 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
                             restaurant.name,
                           ),
                           style: const TextStyle(
-                            fontSize: 13,
-                            color: AppTheme.textMuted,
+                            fontSize: 15,
+                            color: AppTheme.labelSecondary,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -391,7 +406,7 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
                     children: [
                       const Icon(
                         Icons.restaurant_menu,
-                        size: 17,
+                        size: 19,
                         color: AppTheme.primaryGreen,
                       ),
                       const SizedBox(width: 5),
@@ -401,8 +416,9 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
                           restaurant.cuisine,
                         ),
                         style: const TextStyle(
-                          fontSize: 13,
-                          color: AppTheme.textMuted,
+                          fontSize: 15,
+                          color: AppTheme.labelSecondary,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       const Spacer(),
@@ -413,7 +429,7 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
                         style: const TextStyle(
                           color: AppTheme.primaryGreen,
                           fontWeight: FontWeight.bold,
-                          fontSize: 14,
+                          fontSize: 15,
                         ),
                       ),
                     ],
@@ -423,15 +439,16 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
                     children: [
                       const Icon(
                         Icons.access_time,
-                        size: 17,
+                        size: 19,
                         color: AppTheme.primaryGreen,
                       ),
                       const SizedBox(width: 5),
                       Text(
                         restaurant.openingHours,
                         style: const TextStyle(
-                          fontSize: 12,
-                          color: AppTheme.textMuted,
+                          fontSize: 14,
+                          color: AppTheme.labelSecondary,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
@@ -459,6 +476,7 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
         title: Text(
           l10n.restaurantsTitle,
           style: const TextStyle(
+            fontSize: 21,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -474,7 +492,7 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
                   Text(
                     l10n.discoverSyrianDining,
                     style: const TextStyle(
-                      fontSize: 23,
+                      fontSize: 24,
                       fontWeight: FontWeight.bold,
                       color: AppTheme.primaryGreen,
                     ),
@@ -483,8 +501,9 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
                   Text(
                     l10n.exploreRestaurantsDescription,
                     style: const TextStyle(
-                      fontSize: 14,
-                      color: AppTheme.textMuted,
+                      fontSize: 15,
+                      color: AppTheme.labelSecondary,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 18),
@@ -500,8 +519,9 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
                       child: Text(
                         l10n.noRestaurantsFound,
                         style: const TextStyle(
-                          color: AppTheme.textMuted,
-                          fontSize: 16,
+                          color: AppTheme.labelSecondary,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     )

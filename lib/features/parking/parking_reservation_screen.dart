@@ -31,7 +31,10 @@ class ParkingReservationScreen extends StatelessWidget {
         elevation: 0,
         title: Text(
           l10n.reservationDetailsTitle,
-          style: const TextStyle(fontWeight: FontWeight.bold),
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 20,
+          ),
         ),
       ),
       body: SafeArea(
@@ -55,7 +58,9 @@ class ParkingReservationScreen extends StatelessWidget {
                 l10n.reviewBookingDescription,
                 style: const TextStyle(
                   fontSize: 14,
-                  color: AppTheme.textMuted,
+                  fontWeight: FontWeight.w500,
+                  color: AppTheme.labelSecondary,
+                  height: 1.5,
                 ),
               ),
 
@@ -94,8 +99,9 @@ class ParkingReservationScreen extends StatelessWidget {
                     Text(
                       location['distance']?.toString() ?? '',
                       style: const TextStyle(
-                        color: AppTheme.textMuted,
+                        color: AppTheme.labelSecondary,
                         fontSize: 14,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
 
@@ -160,7 +166,8 @@ class ParkingReservationScreen extends StatelessWidget {
                         l10n.bookingNotConfirmedMessage,
                         style: const TextStyle(
                           color: AppTheme.textDark,
-                          fontSize: 13,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
                           height: 1.5,
                         ),
                       ),
@@ -225,8 +232,9 @@ class ParkingReservationScreen extends StatelessWidget {
           child: Text(
             label,
             style: const TextStyle(
-              color: AppTheme.textMuted,
+              color: AppTheme.labelSecondary,
               fontSize: 14,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ),

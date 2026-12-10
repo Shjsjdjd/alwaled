@@ -26,6 +26,7 @@ class AreaDetailsScreen extends StatelessWidget {
               title: Text(
                 l10n.damascus,
                 style: const TextStyle(
+                  fontSize: 20,
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
                   shadows: [
@@ -68,7 +69,7 @@ class AreaDetailsScreen extends StatelessWidget {
                   Text(
                     l10n.discoverDamascus,
                     style: const TextStyle(
-                      fontSize: 23,
+                      fontSize: 24,
                       fontWeight: FontWeight.bold,
                       color: AppTheme.textDark,
                     ),
@@ -77,9 +78,9 @@ class AreaDetailsScreen extends StatelessWidget {
                   Text(
                     l10n.damascusOverview,
                     style: const TextStyle(
-                      fontSize: 14,
+                      fontSize: 15,
                       height: 1.6,
-                      color: AppTheme.textMuted,
+                      color: AppTheme.labelSecondary,
                     ),
                   ),
                   const SizedBox(height: 28),
@@ -254,7 +255,7 @@ class AreaDetailsScreen extends StatelessWidget {
     return Text(
       title,
       style: const TextStyle(
-        fontSize: 19,
+        fontSize: 20,
         fontWeight: FontWeight.bold,
         color: AppTheme.textDark,
       ),
@@ -302,8 +303,8 @@ class AreaDetailsScreen extends StatelessWidget {
                   Text(
                     name,
                     style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
                       color: AppTheme.textDark,
                     ),
                   ),
@@ -311,8 +312,10 @@ class AreaDetailsScreen extends StatelessWidget {
                   Text(
                     subtitle,
                     style: const TextStyle(
-                      fontSize: 12,
-                      color: AppTheme.textMuted,
+                      fontSize: 14,
+                      height: 1.4,
+                      fontWeight: FontWeight.w500,
+                      color: AppTheme.labelSecondary,
                     ),
                   ),
                 ],
@@ -323,15 +326,16 @@ class AreaDetailsScreen extends StatelessWidget {
               children: [
                 const Icon(
                   Icons.star,
-                  size: 16,
+                  size: 17,
                   color: AppTheme.gold,
                 ),
                 const SizedBox(width: 3),
                 Text(
                   rating,
                   style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.textDark,
                   ),
                 ),
               ],

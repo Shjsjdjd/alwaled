@@ -31,7 +31,10 @@ class ParkingPaymentScreen extends StatelessWidget {
         elevation: 0,
         title: Text(
           l10n.paymentTitle,
-          style: const TextStyle(fontWeight: FontWeight.bold),
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 20,
+          ),
         ),
       ),
       body: SafeArea(
@@ -54,8 +57,10 @@ class ParkingPaymentScreen extends StatelessWidget {
               Text(
                 l10n.choosePaymentMethod,
                 style: const TextStyle(
-                  color: AppTheme.textMuted,
+                  color: AppTheme.labelSecondary,
                   fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  height: 1.5,
                 ),
               ),
 
@@ -95,8 +100,9 @@ class ParkingPaymentScreen extends StatelessWidget {
                           Text(
                             l10n.supportedCards,
                             style: const TextStyle(
-                              color: AppTheme.textMuted,
-                              fontSize: 12,
+                              color: AppTheme.labelSecondary,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ],
@@ -105,6 +111,7 @@ class ParkingPaymentScreen extends StatelessWidget {
                     const Icon(
                       Icons.check_circle,
                       color: AppTheme.primaryGreen,
+                      size: 24,
                     ),
                   ],
                 ),
@@ -183,8 +190,9 @@ class ParkingPaymentScreen extends StatelessWidget {
                       child: Text(
                         l10n.demoPaymentNotice,
                         style: const TextStyle(
-                          fontSize: 13,
+                          fontSize: 14,
                           height: 1.5,
+                          fontWeight: FontWeight.w500,
                           color: AppTheme.textDark,
                         ),
                       ),
@@ -249,8 +257,12 @@ class ParkingPaymentScreen extends StatelessWidget {
           child: Text(
             label,
             style: TextStyle(
-              color: isTotal ? AppTheme.textDark : AppTheme.textMuted,
-              fontWeight: isTotal ? FontWeight.bold : FontWeight.normal,
+              color: isTotal
+                  ? AppTheme.textDark
+                  : AppTheme.labelSecondary,
+              fontWeight: isTotal
+                  ? FontWeight.bold
+                  : FontWeight.w500,
               fontSize: isTotal ? 16 : 14,
             ),
           ),
@@ -264,8 +276,8 @@ class ParkingPaymentScreen extends StatelessWidget {
             softWrap: true,
             style: TextStyle(
               color: AppTheme.textDark,
-              fontWeight: isTotal ? FontWeight.bold : FontWeight.w600,
-              fontSize: isTotal ? 15 : 14,
+              fontWeight: FontWeight.w600,
+              fontSize: isTotal ? 16 : 14,
             ),
           ),
         ),

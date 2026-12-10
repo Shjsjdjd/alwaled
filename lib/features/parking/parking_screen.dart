@@ -1,7 +1,7 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/main_header.dart';
 import '../../l10n/app_localizations.dart';
@@ -119,8 +119,8 @@ class _ParkingScreenState extends State<ParkingScreen> {
                       l10n.parkingNearDamascus,
                       style: const TextStyle(
                         fontSize: 16,
-                        color: AppTheme.textMuted,
-                        fontWeight: FontWeight.w500,
+                        color: AppTheme.labelSecondary,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -200,12 +200,13 @@ class _ParkingScreenState extends State<ParkingScreen> {
       decoration: InputDecoration(
         hintText: l10n.searchParking,
         hintStyle: const TextStyle(
-          color: AppTheme.textMuted,
+          color: AppTheme.labelHint,
           fontSize: 15,
+          fontWeight: FontWeight.w500,
         ),
         prefixIcon: const Icon(
           Icons.search,
-          color: AppTheme.textMuted,
+          color: AppTheme.labelSecondary,
           size: 27,
         ),
         filled: true,
@@ -274,7 +275,7 @@ class _ParkingScreenState extends State<ParkingScreen> {
               fontWeight: FontWeight.w600,
               color: selected
                   ? Colors.white
-                  : AppTheme.textMuted,
+                  : AppTheme.labelSecondary,
             ),
           ),
         ),
@@ -292,8 +293,9 @@ class _ParkingScreenState extends State<ParkingScreen> {
           child: Text(
             l10n.noParkingFound,
             style: const TextStyle(
-              color: AppTheme.textMuted,
+              color: AppTheme.labelSecondary,
               fontSize: 15,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ),
@@ -339,7 +341,8 @@ class _ParkingScreenState extends State<ParkingScreen> {
             location['distance'],
             style: const TextStyle(
               fontSize: 15,
-              color: AppTheme.textMuted,
+              color: AppTheme.labelSecondary,
+              fontWeight: FontWeight.w500,
             ),
           ),
           const SizedBox(height: 14),
@@ -348,7 +351,7 @@ class _ParkingScreenState extends State<ParkingScreen> {
             style: const TextStyle(
               fontSize: 16,
               color: AppTheme.primaryGreen,
-              fontWeight: FontWeight.w500,
+              fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 18),
@@ -373,7 +376,7 @@ class _ParkingScreenState extends State<ParkingScreen> {
                     fontWeight: FontWeight.w600,
                     color: available
                         ? AppTheme.primaryGreen
-                        : const Color(0xFF96702F),
+                        : const Color(0xFF6B4B16),
                   ),
                 ),
               ),
@@ -426,8 +429,9 @@ class _ParkingScreenState extends State<ParkingScreen> {
           child: Text(
             l10n.noParkingFound,
             style: const TextStyle(
-              color: AppTheme.textMuted,
+              color: AppTheme.labelSecondary,
               fontSize: 15,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ),
@@ -540,7 +544,7 @@ class _ParkingScreenState extends State<ParkingScreen> {
                                 size: isSelected ? 43 : 38,
                                 color: available
                                     ? AppTheme.primaryGreen
-                                    : AppTheme.gold,
+                                    : const Color(0xFF8A641F),
                               ),
                             ),
                           ),
@@ -594,8 +598,9 @@ class _ParkingScreenState extends State<ParkingScreen> {
                   child: Text(
                     'Tap a parking marker to view its details.',
                     style: TextStyle(
-                      color: AppTheme.textMuted,
-                      fontSize: 13,
+                      color: AppTheme.labelSecondary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ),

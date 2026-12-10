@@ -54,7 +54,13 @@ class _LoginScreenState extends State<LoginScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(l10n.loginFailed),
+          content: Text(
+            l10n.loginFailed,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
           backgroundColor: Colors.red,
         ),
       );
@@ -93,7 +99,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     l10n.loginTitle,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      fontSize: 28,
+                      fontSize: 29,
                       fontWeight: FontWeight.bold,
                       color: AppTheme.primaryGreen,
                     ),
@@ -105,8 +111,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     l10n.loginSubtitle,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      fontSize: 15,
-                      color: AppTheme.textMuted,
+                      fontSize: 16,
+                      color: AppTheme.labelSecondary,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
 
@@ -115,7 +122,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   Text(
                     l10n.emailAddress,
                     style: const TextStyle(
-                      fontWeight: FontWeight.w600,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
                       color: AppTheme.textDark,
                     ),
                   ),
@@ -126,6 +134,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
                     textDirection: TextDirection.ltr,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      color: AppTheme.textDark,
+                      fontWeight: FontWeight.w500,
+                    ),
                     decoration: _inputDecoration(
                       l10n.emailAddress,
                       Icons.email_outlined,
@@ -150,7 +163,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   Text(
                     l10n.password,
                     style: const TextStyle(
-                      fontWeight: FontWeight.w600,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
                       color: AppTheme.textDark,
                     ),
                   ),
@@ -160,6 +174,11 @@ class _LoginScreenState extends State<LoginScreen> {
                   TextFormField(
                     controller: _passwordController,
                     obscureText: _hidePassword,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      color: AppTheme.textDark,
+                      fontWeight: FontWeight.w500,
+                    ),
                     decoration: _inputDecoration(
                       l10n.enterPassword,
                       Icons.lock_outline,
@@ -174,7 +193,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           _hidePassword
                               ? Icons.visibility_off
                               : Icons.visibility,
-                          color: AppTheme.textMuted,
+                          color: AppTheme.labelSecondary,
+                          size: 23,
                         ),
                       ),
                     ),
@@ -214,7 +234,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           : Text(
                               l10n.loginButton,
                               style: const TextStyle(
-                                fontSize: 16,
+                                fontSize: 17,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -231,7 +251,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       l10n.continueAsGuest,
                       style: const TextStyle(
                         color: AppTheme.primaryGreen,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
@@ -250,9 +271,19 @@ class _LoginScreenState extends State<LoginScreen> {
   ) {
     return InputDecoration(
       hintText: hint,
+      hintStyle: const TextStyle(
+        color: AppTheme.labelSecondary,
+        fontSize: 15,
+        fontWeight: FontWeight.w500,
+      ),
+      errorStyle: const TextStyle(
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+      ),
       prefixIcon: Icon(
         icon,
-        color: AppTheme.textMuted,
+        color: AppTheme.labelSecondary,
+        size: 22,
       ),
       filled: true,
       fillColor: Colors.white,

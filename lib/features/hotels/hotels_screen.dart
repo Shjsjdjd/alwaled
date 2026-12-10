@@ -32,7 +32,13 @@ class HotelsScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppTheme.ivory,
       appBar: AppBar(
-        title: Text(l10n.recommendedHotels),
+        title: Text(
+          l10n.recommendedHotels,
+          style: const TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         backgroundColor: AppTheme.ivory,
         foregroundColor: AppTheme.textDark,
         elevation: 0,
@@ -53,7 +59,8 @@ class HotelsScreen extends StatelessWidget {
             l10n.recommendedHotels,
             style: const TextStyle(
               fontSize: 14,
-              color: AppTheme.textMuted,
+              color: AppTheme.labelSecondary,
+              fontWeight: FontWeight.w500,
             ),
           ),
           const SizedBox(height: 20),
@@ -106,7 +113,7 @@ class HotelsScreen extends StatelessWidget {
                             Text(
                               hotel['name']!,
                               style: const TextStyle(
-                                fontSize: 15,
+                                fontSize: 16,
                                 fontWeight: FontWeight.bold,
                                 color: AppTheme.textDark,
                               ),
@@ -115,8 +122,9 @@ class HotelsScreen extends StatelessWidget {
                             Text(
                               hotel['subtitle']!,
                               style: const TextStyle(
-                                fontSize: 12,
-                                color: AppTheme.textMuted,
+                                fontSize: 14,
+                                color: AppTheme.labelSecondary,
+                                fontWeight: FontWeight.w500,
                               ),
                             ),
                             const SizedBox(height: 8),
@@ -124,15 +132,16 @@ class HotelsScreen extends StatelessWidget {
                               children: [
                                 const Icon(
                                   Icons.star,
-                                  size: 16,
-                                  color: AppTheme.gold,
+                                  size: 17,
+                                  color: Color(0xFF8A641F),
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
                                   hotel['rating']!,
                                   style: const TextStyle(
-                                    fontSize: 13,
+                                    fontSize: 14,
                                     fontWeight: FontWeight.w600,
+                                    color: AppTheme.textDark,
                                   ),
                                 ),
                               ],
@@ -142,7 +151,8 @@ class HotelsScreen extends StatelessWidget {
                       ),
                       const Icon(
                         Icons.chevron_right,
-                        color: AppTheme.textMuted,
+                        color: AppTheme.labelSecondary,
+                        size: 24,
                       ),
                     ],
                   ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import 'hotel_availability_screen.dart';
@@ -39,7 +40,8 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
 
     final initialDate = isCheckIn
         ? (checkInDate ?? now)
-        : (checkOutDate ?? checkInDate?.add(const Duration(days: 1)) ??
+        : (checkOutDate ??
+            checkInDate?.add(const Duration(days: 1)) ??
             now.add(const Duration(days: 1)));
 
     final firstDate = isCheckIn
@@ -83,41 +85,41 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
     });
   }
 
- void _searchAvailability(AppLocalizations l10n) {
-  if (checkInDate == null) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.selectCheckIn)),
-    );
-    return;
-  }
+  void _searchAvailability(AppLocalizations l10n) {
+    if (checkInDate == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.selectCheckIn)),
+      );
+      return;
+    }
 
-  if (checkOutDate == null) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.selectCheckOut)),
-    );
-    return;
-  }
+    if (checkOutDate == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.selectCheckOut)),
+      );
+      return;
+    }
 
-  if (!checkOutDate!.isAfter(checkInDate!)) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.invalidDateRange)),
-    );
-    return;
-  }
+    if (!checkOutDate!.isAfter(checkInDate!)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.invalidDateRange)),
+      );
+      return;
+    }
 
-  Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (context) => HotelAvailabilityScreen(
-        hotelName: widget.hotelName,
-        checkInDate: checkInDate!,
-        checkOutDate: checkOutDate!,
-        guestCount: guestCount,
-        roomCount: roomCount,
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => HotelAvailabilityScreen(
+          hotelName: widget.hotelName,
+          checkInDate: checkInDate!,
+          checkOutDate: checkOutDate!,
+          guestCount: guestCount,
+          roomCount: roomCount,
+        ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   Widget _buildDateField({
     required String title,
@@ -133,7 +135,9 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppTheme.textMuted.withValues(alpha: 0.2)),
+            border: Border.all(
+              color: AppTheme.labelSecondary.withValues(alpha: 0.25),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -141,8 +145,9 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
               Text(
                 title,
                 style: const TextStyle(
-                  fontSize: 12,
-                  color: AppTheme.textMuted,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.labelSecondary,
                 ),
               ),
               const SizedBox(height: 8),
@@ -150,7 +155,7 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
                 children: [
                   const Icon(
                     Icons.calendar_month_outlined,
-                    size: 17,
+                    size: 18,
                     color: AppTheme.primaryGreen,
                   ),
                   const SizedBox(width: 7),
@@ -187,8 +192,8 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
           Text(
             title,
             style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
               color: AppTheme.textDark,
             ),
           ),
@@ -202,7 +207,7 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
-                    fontSize: 15,
+                    fontSize: 16,
                     color: AppTheme.textDark,
                   ),
                 ),
@@ -230,7 +235,7 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
         ),
         child: Icon(
           icon,
-          size: 17,
+          size: 18,
           color: AppTheme.primaryGreen,
         ),
       ),
@@ -308,7 +313,7 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
                     children: [
                       const Icon(
                         Icons.star,
-                        color: AppTheme.gold,
+                        color: Color(0xFF8A641F),
                         size: 20,
                       ),
                       const SizedBox(width: 5),
@@ -335,9 +340,10 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
                   Text(
                     widget.description,
                     style: const TextStyle(
-                      fontSize: 14,
+                      fontSize: 15,
                       height: 1.6,
-                      color: AppTheme.textMuted,
+                      color: AppTheme.labelSecondary,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -346,21 +352,20 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
                       const Icon(
                         Icons.location_on_outlined,
                         color: AppTheme.primaryGreen,
+                        size: 20,
                       ),
                       const SizedBox(width: 8),
                       Text(
                         l10n.damascus,
                         style: const TextStyle(
-                          fontSize: 14,
-                          color: AppTheme.textDark,
-                          fontWeight: FontWeight.w500,
+                          fontSize: 15,
+                          color: AppTheme.labelSecondary,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 30),
-
-                  // Availability search
                   Text(
                     l10n.hotelAvailability,
                     style: const TextStyle(
@@ -370,7 +375,6 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
                     ),
                   ),
                   const SizedBox(height: 15),
-
                   Row(
                     children: [
                       _buildDateField(
@@ -387,14 +391,13 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
                     ],
                   ),
                   const SizedBox(height: 15),
-
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: AppTheme.textMuted.withValues(alpha: 0.2),
+                        color: AppTheme.labelSecondary.withValues(alpha: 0.25),
                       ),
                     ),
                     child: Column(
@@ -415,7 +418,9 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
                         ),
                         Divider(
                           height: 1,
-                          color: AppTheme.textMuted.withValues(alpha: 0.2),
+                          color: AppTheme.labelSecondary.withValues(
+                            alpha: 0.2,
+                          ),
                         ),
                         _buildCounter(
                           title: l10n.roomCount,
@@ -435,7 +440,6 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
-
                   SizedBox(
                     width: double.infinity,
                     height: 52,

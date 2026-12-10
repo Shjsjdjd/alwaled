@@ -104,8 +104,9 @@ class _AssistantScreenState extends State<AssistantScreen> {
                     Text(
                       l10n.assistantSubtitle,
                       style: const TextStyle(
-                        fontSize: 13,
-                        color: AppTheme.textMuted,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: AppTheme.labelSecondary,
                       ),
                     ),
                   ],
@@ -181,9 +182,10 @@ class _AssistantScreenState extends State<AssistantScreen> {
             l10n.assistantDescription,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontSize: 13,
+              fontSize: 14,
               height: 1.5,
-              color: AppTheme.textMuted,
+              fontWeight: FontWeight.w500,
+              color: AppTheme.labelSecondary,
             ),
           ),
 
@@ -212,7 +214,8 @@ class _AssistantScreenState extends State<AssistantScreen> {
                     child: Text(
                       suggestion,
                       style: const TextStyle(
-                        fontSize: 13,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
                         color: AppTheme.textDark,
                       ),
                     ),
@@ -251,7 +254,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                 child: Text(
                   message['text'],
                   style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: 14,
                     color: Colors.white,
                   ),
                 ),
@@ -286,7 +289,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                       child: Text(
                         message['text'],
                         style: const TextStyle(
-                          fontSize: 13,
+                          fontSize: 14,
                           color: AppTheme.textDark,
                         ),
                       ),
@@ -322,8 +325,9 @@ class _AssistantScreenState extends State<AssistantScreen> {
                   l10n.sampleConversationNotice,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontSize: 11,
-                    color: AppTheme.textMuted,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: AppTheme.labelSecondary,
                   ),
                 ),
               ),
@@ -380,7 +384,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: 14,
                     fontWeight: FontWeight.bold,
                     color: AppTheme.textDark,
                   ),
@@ -391,8 +395,9 @@ class _AssistantScreenState extends State<AssistantScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 11,
-                    color: AppTheme.textMuted,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: AppTheme.labelSecondary,
                   ),
                 ),
               ],
@@ -442,7 +447,8 @@ class _AssistantScreenState extends State<AssistantScreen> {
                 hintText: l10n.askAboutSyria,
                 hintStyle: const TextStyle(
                   fontSize: 14,
-                  color: AppTheme.textMuted,
+                  fontWeight: FontWeight.w500,
+                  color: AppTheme.labelHint,
                 ),
                 border: InputBorder.none,
                 contentPadding: const EdgeInsetsDirectional.only(

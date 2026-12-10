@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
@@ -84,14 +83,14 @@ class MainHeader extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(height: 1),
+                const SizedBox(height: 2),
                 Text(
                   isArabic ? 'رحلة سورية' : 'A SYRIAN JOURNEY',
                   style: const TextStyle(
-                    color: AppTheme.textMuted,
-                    fontSize: 8,
+                    color: AppTheme.labelSecondary,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: 1.5,
+                    letterSpacing: 1.0,
                   ),
                 ),
               ],
@@ -109,6 +108,7 @@ class MainHeader extends StatelessWidget {
                 isArabic ? 'EN' : 'عربي',
                 style: const TextStyle(
                   color: AppTheme.primaryGreen,
+                  fontSize: 15,
                   fontWeight: FontWeight.bold,
                 ),
               ),

@@ -201,7 +201,9 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
             child: Text(
               label,
               style: const TextStyle(
-                color: AppTheme.textMuted,
+                color: AppTheme.labelSecondary,
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
               ),
             ),
           ),
@@ -213,6 +215,7 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
               textAlign: TextAlign.end,
               softWrap: true,
               style: TextStyle(
+                fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: valueColor ?? AppTheme.textDark,
               ),
@@ -339,14 +342,14 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                   ? l10n.cancelledStatus
                   : l10n.confirmedStatus,
               valueColor:
-                  cancelled ? Colors.red : AppTheme.primaryGreen,
+                  cancelled ? Colors.red.shade800 : AppTheme.primaryGreen,
             ),
             _detailRow(
               _isArabic ? 'حالة الدفع' : 'Payment Status',
               paymentStatus,
               valueColor: rawPaymentStatus == 'Paid'
                   ? AppTheme.primaryGreen
-                  : Colors.orange.shade800,
+                  : Colors.orange.shade900,
             ),
             _detailRow(
               l10n.paymentMethod,
@@ -388,9 +391,10 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                 padding: const EdgeInsets.only(top: 12),
                 child: Text(
                   l10n.reservationCancelledNotice,
-                  style: const TextStyle(
-                    color: Colors.red,
+                  style: TextStyle(
+                    color: Colors.red.shade800,
                     fontWeight: FontWeight.w600,
+                    fontSize: 14,
                   ),
                 ),
               ),
@@ -473,7 +477,7 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
               l10n.statusLabel,
               displayStatus,
               valueColor:
-                  cancelled ? Colors.red : AppTheme.primaryGreen,
+                  cancelled ? Colors.red.shade800 : AppTheme.primaryGreen,
             ),
             if (cancelled)
               _detailRow(
@@ -514,8 +518,8 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                   ),
                   label: Text(l10n.cancelReservation),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.red,
-                    side: const BorderSide(color: Colors.red),
+                    foregroundColor: Colors.red.shade800,
+                    side: BorderSide(color: Colors.red.shade800),
                     padding: const EdgeInsets.symmetric(
                       vertical: 12,
                     ),
@@ -528,9 +532,10 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                 padding: const EdgeInsets.only(top: 12),
                 child: Text(
                   l10n.reservationCancelledNotice,
-                  style: const TextStyle(
-                    color: Colors.red,
+                  style: TextStyle(
+                    color: Colors.red.shade800,
                     fontWeight: FontWeight.w600,
+                    fontSize: 14,
                   ),
                 ),
               ),
@@ -617,7 +622,7 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                   ? l10n.cancelledStatus
                   : l10n.confirmedStatus,
               valueColor:
-                  cancelled ? Colors.red : AppTheme.primaryGreen,
+                  cancelled ? Colors.red.shade800 : AppTheme.primaryGreen,
             ),
             _detailRow(
               _isArabic ? 'حالة الدفع' : 'Payment Status',
@@ -659,8 +664,8 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                   ),
                   label: Text(l10n.cancelReservation),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.red,
-                    side: const BorderSide(color: Colors.red),
+                    foregroundColor: Colors.red.shade800,
+                    side: BorderSide(color: Colors.red.shade800),
                     padding: const EdgeInsets.symmetric(
                       vertical: 12,
                     ),
@@ -673,9 +678,10 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                 padding: const EdgeInsets.only(top: 12),
                 child: Text(
                   l10n.reservationCancelledNotice,
-                  style: const TextStyle(
-                    color: Colors.red,
+                  style: TextStyle(
+                    color: Colors.red.shade800,
                     fontWeight: FontWeight.w600,
+                    fontSize: 14,
                   ),
                 ),
               ),
@@ -697,7 +703,14 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
 
         if (snapshot.hasError) {
           return Center(
-            child: Text(l10n.unableToLoadReservations),
+            child: Text(
+              l10n.unableToLoadReservations,
+              style: const TextStyle(
+                color: AppTheme.labelSecondary,
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
           );
         }
 
@@ -713,7 +726,7 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                 const Icon(
                   Icons.event_busy,
                   size: 64,
-                  color: AppTheme.textMuted,
+                  color: AppTheme.labelSecondary,
                 ),
                 const SizedBox(height: 16),
                 Center(
@@ -736,7 +749,9 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                       l10n.reservationsWillAppearHere,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        color: AppTheme.textMuted,
+                        color: AppTheme.labelSecondary,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ),

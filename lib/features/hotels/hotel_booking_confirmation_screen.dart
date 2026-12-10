@@ -39,8 +39,9 @@ class HotelBookingConfirmationScreen extends StatelessWidget {
             child: Text(
               label,
               style: const TextStyle(
-                fontSize: 13,
-                color: AppTheme.textMuted,
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: AppTheme.labelSecondary,
               ),
             ),
           ),
@@ -50,7 +51,7 @@ class HotelBookingConfirmationScreen extends StatelessWidget {
               value,
               textAlign: TextAlign.end,
               style: const TextStyle(
-                fontSize: 13,
+                fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: AppTheme.textDark,
               ),
@@ -76,7 +77,10 @@ class HotelBookingConfirmationScreen extends StatelessWidget {
         automaticallyImplyLeading: false,
         title: const Text(
           'Booking Confirmed',
-          style: TextStyle(fontWeight: FontWeight.bold),
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
       body: SafeArea(
@@ -119,9 +123,10 @@ class HotelBookingConfirmationScreen extends StatelessWidget {
               'Your hotel booking has been confirmed and saved successfully.',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 14,
+                fontSize: 15,
                 height: 1.5,
-                color: AppTheme.textMuted,
+                fontWeight: FontWeight.w500,
+                color: AppTheme.labelSecondary,
               ),
             ),
 
@@ -144,7 +149,7 @@ class HotelBookingConfirmationScreen extends StatelessWidget {
                   Text(
                     'Booking Confirmed',
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: 17,
                       fontWeight: FontWeight.bold,
                       color: AppTheme.textDark,
                     ),
@@ -155,8 +160,9 @@ class HotelBookingConfirmationScreen extends StatelessWidget {
                     'You can view your booking in My Reservations.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       height: 1.5,
+                      fontWeight: FontWeight.w500,
                       color: AppTheme.textDark,
                     ),
                   ),
@@ -209,10 +215,10 @@ class HotelBookingConfirmationScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  const Text(
                     'Selected Rooms',
-                    style: const TextStyle(
-                      fontSize: 15,
+                    style: TextStyle(
+                      fontSize: 17,
                       fontWeight: FontWeight.bold,
                       color: AppTheme.primaryGreen,
                     ),
@@ -232,7 +238,7 @@ class HotelBookingConfirmationScreen extends StatelessWidget {
                           Text(
                             'Room ${index + 1}: ${room.roomType}',
                             style: const TextStyle(
-                              fontSize: 14,
+                              fontSize: 15,
                               fontWeight: FontWeight.w600,
                               color: AppTheme.textDark,
                             ),
@@ -241,8 +247,9 @@ class HotelBookingConfirmationScreen extends StatelessWidget {
                           Text(
                             '\$${room.nightlyPrice.toStringAsFixed(2)} per night',
                             style: const TextStyle(
-                              fontSize: 13,
-                              color: AppTheme.textMuted,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: AppTheme.labelSecondary,
                             ),
                           ),
                         ],

@@ -48,8 +48,9 @@ class HotelBookingReviewScreen extends StatelessWidget {
             child: Text(
               label,
               style: const TextStyle(
-                fontSize: 14,
-                color: AppTheme.textMuted,
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.labelSecondary,
               ),
             ),
           ),
@@ -59,7 +60,7 @@ class HotelBookingReviewScreen extends StatelessWidget {
               value,
               textAlign: TextAlign.end,
               style: const TextStyle(
-                fontSize: 14,
+                fontSize: 15,
                 fontWeight: FontWeight.w600,
                 color: AppTheme.textDark,
               ),
@@ -82,7 +83,10 @@ class HotelBookingReviewScreen extends StatelessWidget {
         elevation: 0,
         title: Text(
           l10n.continueBooking,
-          style: const TextStyle(fontWeight: FontWeight.bold),
+          style: const TextStyle(
+            fontSize: 21,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
       body: SafeArea(
@@ -102,7 +106,7 @@ class HotelBookingReviewScreen extends StatelessWidget {
                     hotelName,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      fontSize: 22,
+                      fontSize: 23,
                       fontWeight: FontWeight.bold,
                       color: AppTheme.textDark,
                     ),
@@ -112,8 +116,9 @@ class HotelBookingReviewScreen extends StatelessWidget {
                     l10n.hotelAvailability,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      fontSize: 14,
-                      color: AppTheme.textMuted,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.labelSecondary,
                     ),
                   ),
                   const SizedBox(height: 28),
@@ -166,13 +171,12 @@ class HotelBookingReviewScreen extends StatelessWidget {
                         const Text(
                           'Selected Rooms',
                           style: TextStyle(
-                            fontSize: 18,
+                            fontSize: 19,
                             fontWeight: FontWeight.bold,
                             color: AppTheme.textDark,
                           ),
                         ),
                         const SizedBox(height: 12),
-
                         ...List.generate(selectedRooms.length, (index) {
                           final room = selectedRooms[index];
 
@@ -207,39 +211,34 @@ class HotelBookingReviewScreen extends StatelessWidget {
                         const Text(
                           'Price Breakdown',
                           style: TextStyle(
-                            fontSize: 18,
+                            fontSize: 19,
                             fontWeight: FontWeight.bold,
                             color: AppTheme.textDark,
                           ),
                         ),
                         const SizedBox(height: 18),
-
                         _detailRow(
                           'Combined nightly price',
                           '\$${totalNightlyPrice.toStringAsFixed(2)}',
                         ),
                         const Divider(height: 1),
-
                         _detailRow(
                           'Number of nights',
                           '$numberOfNights',
                         ),
                         const Divider(height: 1),
-
                         _detailRow(
                           'Number of rooms',
                           '${selectedRooms.length}',
                         ),
-
                         const Divider(height: 20),
-
                         Row(
                           children: [
                             const Expanded(
                               child: Text(
                                 'Total Amount',
                                 style: TextStyle(
-                                  fontSize: 16,
+                                  fontSize: 17,
                                   fontWeight: FontWeight.bold,
                                   color: AppTheme.textDark,
                                 ),
@@ -248,7 +247,7 @@ class HotelBookingReviewScreen extends StatelessWidget {
                             Text(
                               '\$${totalPrice.toStringAsFixed(2)}',
                               style: const TextStyle(
-                                fontSize: 21,
+                                fontSize: 22,
                                 fontWeight: FontWeight.bold,
                                 color: AppTheme.primaryGreen,
                               ),
@@ -271,8 +270,9 @@ class HotelBookingReviewScreen extends StatelessWidget {
                       'Demo prices are temporary and will be replaced '
                       'with actual hotel room prices after backend integration.',
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: 15,
                         height: 1.5,
+                        fontWeight: FontWeight.w600,
                         color: AppTheme.textDark,
                       ),
                     ),
@@ -309,6 +309,8 @@ class HotelBookingReviewScreen extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryGreen,
                     foregroundColor: Colors.white,
+                    disabledBackgroundColor: AppTheme.labelDisabled,
+                    disabledForegroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -317,7 +319,7 @@ class HotelBookingReviewScreen extends StatelessWidget {
                     'Continue to Payment',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      fontSize: 15,
+                      fontSize: 17,
                     ),
                   ),
                 ),

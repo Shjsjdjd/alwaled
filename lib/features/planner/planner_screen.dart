@@ -212,7 +212,9 @@ class _PlannerScreenState extends State<PlannerScreen> {
                           Text(
                             l10n.plannerHeroDescription,
                             style: const TextStyle(
-                              color: Colors.white70,
+                              color: Colors.white,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
                               height: 1.5,
                             ),
                           ),
@@ -231,7 +233,14 @@ class _PlannerScreenState extends State<PlannerScreen> {
                       items: areas.map((area) {
                         return DropdownMenuItem<String>(
                           value: area,
-                          child: Text(areaLabel(l10n, area)),
+                          child: Text(
+                            areaLabel(l10n, area),
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: AppTheme.textDark,
+                            ),
+                          ),
                         );
                       }).toList(),
                       onChanged: (value) {
@@ -301,11 +310,12 @@ class _PlannerScreenState extends State<PlannerScreen> {
                               }
                             });
                           },
-                          selectedColor: AppTheme.primaryGreen
-                              .withValues(alpha: 0.15),
+                          selectedColor:
+                              AppTheme.primaryGreen.withValues(alpha: 0.15),
                           checkmarkColor: AppTheme.primaryGreen,
                           backgroundColor: Colors.white,
                           labelStyle: TextStyle(
+                            fontSize: 14,
                             color: isSelected
                                 ? AppTheme.primaryGreen
                                 : AppTheme.textDark,
@@ -383,10 +393,22 @@ class _PlannerScreenState extends State<PlannerScreen> {
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           value: value,
-          hint: Text(hint),
+          hint: Text(
+            hint,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: AppTheme.labelHint,
+            ),
+          ),
           isExpanded: true,
           items: items,
           onChanged: onChanged,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+            color: AppTheme.textDark,
+          ),
         ),
       ),
     );
@@ -410,6 +432,7 @@ class _PlannerScreenState extends State<PlannerScreen> {
           selectedColor: AppTheme.primaryGreen,
           backgroundColor: Colors.white,
           labelStyle: TextStyle(
+            fontSize: 14,
             color: isSelected ? Colors.white : AppTheme.textDark,
             fontWeight: FontWeight.w600,
           ),
@@ -602,6 +625,8 @@ class TripResultScreen extends StatelessWidget {
                     l10n.itineraryPlaceholder,
                     style: const TextStyle(
                       color: AppTheme.textDark,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
                       height: 1.5,
                     ),
                   ),
@@ -629,8 +654,9 @@ class TripResultScreen extends StatelessWidget {
           Text(
             title,
             style: const TextStyle(
-              color: AppTheme.textMuted,
-              fontSize: 13,
+              color: AppTheme.labelSecondary,
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
             ),
           ),
 

@@ -80,6 +80,7 @@ class RestaurantDetailsScreen extends StatelessWidget {
         title: Text(
           isArabic ? 'تفاصيل المطعم' : 'Restaurant Details',
           style: const TextStyle(
+            fontSize: 21,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -117,7 +118,7 @@ class RestaurantDetailsScreen extends StatelessWidget {
                         child: Text(
                           restaurantName,
                           style: const TextStyle(
-                            fontSize: 25,
+                            fontSize: 26,
                             fontWeight: FontWeight.bold,
                             color: AppTheme.primaryGreen,
                           ),
@@ -126,13 +127,15 @@ class RestaurantDetailsScreen extends StatelessWidget {
                       const Icon(
                         Icons.star,
                         color: Colors.amber,
+                        size: 22,
                       ),
                       const SizedBox(width: 4),
                       Text(
                         rating.toStringAsFixed(1),
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
-                          fontSize: 16,
+                          fontSize: 17,
+                          color: AppTheme.textDark,
                         ),
                       ),
                     ],
@@ -141,8 +144,9 @@ class RestaurantDetailsScreen extends StatelessWidget {
                   Text(
                     cuisine,
                     style: const TextStyle(
-                      color: AppTheme.textMuted,
-                      fontSize: 15,
+                      color: AppTheme.labelSecondary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -151,7 +155,8 @@ class RestaurantDetailsScreen extends StatelessWidget {
                     textAlign: TextAlign.start,
                     style: const TextStyle(
                       color: AppTheme.textDark,
-                      fontSize: 15,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
                       height: 1.6,
                     ),
                   ),
@@ -213,7 +218,7 @@ class RestaurantDetailsScreen extends StatelessWidget {
                       child: Text(
                         isArabic ? 'احجز طاولة' : 'Reserve a Table',
                         style: const TextStyle(
-                          fontSize: 16,
+                          fontSize: 17,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -239,7 +244,7 @@ class RestaurantDetailsScreen extends StatelessWidget {
         Icon(
           icon,
           color: AppTheme.primaryGreen,
-          size: 22,
+          size: 23,
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -251,7 +256,7 @@ class RestaurantDetailsScreen extends StatelessWidget {
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   color: AppTheme.textDark,
-                  fontSize: 14,
+                  fontSize: 16,
                 ),
               ),
               const SizedBox(height: 5),
@@ -259,8 +264,9 @@ class RestaurantDetailsScreen extends StatelessWidget {
                 value,
                 textAlign: TextAlign.start,
                 style: const TextStyle(
-                  color: AppTheme.textMuted,
-                  fontSize: 14,
+                  color: AppTheme.labelSecondary,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ],

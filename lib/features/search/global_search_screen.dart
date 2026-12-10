@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import '../../core/theme/app_theme.dart';
 import '../areas/area_details_screen.dart';
 import '../hotels/hotels_screen.dart';
@@ -75,7 +74,6 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
         icon: Icons.storefront_outlined,
         onTap: () => _open(const AreaDetailsScreen()),
       ),
-
       _SearchItem(
         name: 'Beit Zaman Hotel',
         arabicName: 'فندق بيت زمان',
@@ -100,7 +98,6 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
         icon: Icons.hotel_outlined,
         onTap: () => _open(const HotelsScreen()),
       ),
-
       _SearchItem(
         name: 'Naranj Restaurant',
         arabicName: 'مطعم نارنج',
@@ -133,7 +130,6 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
         icon: Icons.restaurant_outlined,
         onTap: () => _open(const RestaurantsScreen()),
       ),
-
       _SearchItem(
         name: 'Old City Parking A',
         arabicName: 'موقف المدينة القديمة A',
@@ -150,7 +146,6 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
         icon: Icons.local_parking_outlined,
         onTap: () => widget.onNavigate(3),
       ),
-
       _SearchItem(
         name: 'Trip Planner',
         arabicName: 'مخطط الرحلات',
@@ -225,7 +220,10 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
         elevation: 0,
         title: Text(
           _isArabic ? 'البحث' : 'Search',
-          style: const TextStyle(fontWeight: FontWeight.bold),
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            color: AppTheme.textDark,
+          ),
         ),
       ),
       body: SafeArea(
@@ -242,13 +240,21 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                   hintText: _isArabic
                       ? 'ابحث عن وجهة أو فندق أو مطعم أو خدمة...'
                       : 'Search destinations, hotels, restaurants...',
+                  hintStyle: const TextStyle(
+                    color: AppTheme.labelHint,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                  ),
                   prefixIcon: const Icon(
                     Icons.search,
                     color: AppTheme.primaryGreen,
                   ),
                   suffixIcon: _searchController.text.isNotEmpty
                       ? IconButton(
-                          icon: const Icon(Icons.close),
+                          icon: const Icon(
+                            Icons.close,
+                            color: AppTheme.labelSecondary,
+                          ),
                           onPressed: () {
                             _searchController.clear();
                             setState(() {});
@@ -263,11 +269,15 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide(color: AppTheme.border),
+                    borderSide: const BorderSide(
+                      color: AppTheme.border,
+                    ),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide(color: AppTheme.border),
+                    borderSide: const BorderSide(
+                      color: AppTheme.border,
+                    ),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
@@ -286,10 +296,10 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
+                          const Icon(
                             Icons.search_off,
                             size: 52,
-                            color: AppTheme.textMuted,
+                            color: AppTheme.labelSecondary,
                           ),
                           const SizedBox(height: 12),
                           Text(
@@ -298,7 +308,8 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                                 : 'No results found',
                             style: const TextStyle(
                               fontSize: 16,
-                              color: AppTheme.textMuted,
+                              fontWeight: FontWeight.w500,
+                              color: AppTheme.labelSecondary,
                             ),
                           ),
                         ],
@@ -362,8 +373,9 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                                               ? item.arabicCategory
                                               : item.category,
                                           style: const TextStyle(
-                                            fontSize: 12,
-                                            color: AppTheme.textMuted,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w500,
+                                            color: AppTheme.labelSecondary,
                                           ),
                                         ),
                                       ],

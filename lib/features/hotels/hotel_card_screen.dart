@@ -193,10 +193,33 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
         maxLength: maxLength,
         obscureText: obscureText,
         validator: validator,
+        style: const TextStyle(
+          fontSize: 15,
+          color: AppTheme.textDark,
+          fontWeight: FontWeight.w500,
+        ),
         decoration: InputDecoration(
           labelText: label,
           hintText: hint,
           counterText: '',
+          labelStyle: const TextStyle(
+            color: AppTheme.labelSecondary,
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+          ),
+          floatingLabelStyle: const TextStyle(
+            color: AppTheme.primaryGreen,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
+          hintStyle: const TextStyle(
+            color: AppTheme.labelHint,
+            fontSize: 14,
+          ),
+          errorStyle: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+          ),
           filled: true,
           fillColor: Colors.white,
           border: OutlineInputBorder(
@@ -230,7 +253,10 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
         elevation: 0,
         title: Text(
           l10n.paymentTitle,
-          style: const TextStyle(fontWeight: FontWeight.bold),
+          style: const TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
       body: SafeArea(
@@ -260,7 +286,8 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
                   'Enter your card information to complete your hotel booking.',
                   style: TextStyle(
                     fontSize: 14,
-                    color: AppTheme.textMuted,
+                    fontWeight: FontWeight.w500,
+                    color: AppTheme.labelSecondary,
                     height: 1.5,
                   ),
                 ),
@@ -280,8 +307,9 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
                       const Text(
                         'Booking Total',
                         style: TextStyle(
-                          color: AppTheme.textMuted,
+                          color: AppTheme.labelSecondary,
                           fontSize: 14,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -318,8 +346,9 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
                                 child: Text(
                                   'Room ${index + 1}: ${room.roomType}',
                                   style: const TextStyle(
-                                    color: AppTheme.textMuted,
-                                    fontSize: 13,
+                                    color: AppTheme.labelSecondary,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
                                   ),
                                 ),
                               ),
@@ -327,7 +356,7 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
                                 '\$${room.nightlyPrice.toStringAsFixed(2)}/night',
                                 style: const TextStyle(
                                   color: AppTheme.textDark,
-                                  fontSize: 13,
+                                  fontSize: 14,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -340,24 +369,27 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
                       Text(
                         '${widget.selectedRooms.length} room(s) • $_numberOfNights night(s)',
                         style: const TextStyle(
-                          color: AppTheme.textMuted,
-                          fontSize: 13,
+                          color: AppTheme.labelSecondary,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                       const SizedBox(height: 5),
                       Text(
                         '${_formatDate(widget.checkInDate)} - ${_formatDate(widget.checkOutDate)}',
                         style: const TextStyle(
-                          color: AppTheme.textMuted,
-                          fontSize: 13,
+                          color: AppTheme.labelSecondary,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                       const SizedBox(height: 5),
                       Text(
                         '${widget.guestCount} guest(s)',
                         style: const TextStyle(
-                          color: AppTheme.textMuted,
-                          fontSize: 13,
+                          color: AppTheme.labelSecondary,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ],
@@ -423,14 +455,16 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
                       Icon(
                         Icons.info_outline,
                         color: AppTheme.primaryGreen,
+                        size: 22,
                       ),
                       SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           'Demo payment only. No real card transaction will be processed.',
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: 14,
                             height: 1.5,
+                            fontWeight: FontWeight.w500,
                             color: AppTheme.textDark,
                           ),
                         ),
@@ -449,8 +483,8 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.primaryGreen,
                       foregroundColor: Colors.white,
-                      disabledBackgroundColor:
-                          AppTheme.primaryGreen.withValues(alpha: 0.5),
+                      disabledBackgroundColor: AppTheme.labelDisabled,
+                      disabledForegroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(30),
                       ),

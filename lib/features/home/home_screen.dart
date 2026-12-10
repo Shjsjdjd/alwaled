@@ -86,8 +86,9 @@ class HomeScreen extends StatelessWidget {
                                     ? 'ابحث عن وجهة أو فندق أو مطعم...'
                                     : 'Search destinations, hotels, restaurants...',
                                 style: const TextStyle(
-                                  color: AppTheme.textMuted,
+                                  color: AppTheme.labelSecondary,
                                   fontSize: 14,
+                                  fontWeight: FontWeight.w500,
                                 ),
                               ),
                             ),
@@ -146,6 +147,7 @@ class HomeScreen extends StatelessWidget {
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 14,
+                                fontWeight: FontWeight.w500,
                               ),
                             ),
                             const SizedBox(height: 16),
@@ -327,7 +329,7 @@ class _QuickAction extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                fontSize: 13,
+                fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: AppTheme.textDark,
               ),
@@ -393,8 +395,9 @@ class _DestinationCard extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                fontSize: 11,
-                color: AppTheme.textMuted,
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: AppTheme.labelSecondary,
               ),
             ),
           ],

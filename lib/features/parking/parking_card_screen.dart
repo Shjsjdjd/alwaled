@@ -94,7 +94,8 @@ class _ParkingCardScreenState extends State<ParkingCardScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-content: Text(l10n.bookingFailed),          backgroundColor: Colors.red,
+          content: Text(l10n.bookingFailed),
+          backgroundColor: Colors.red.shade800,
           duration: const Duration(seconds: 6),
         ),
       );
@@ -113,7 +114,10 @@ content: Text(l10n.bookingFailed),          backgroundColor: Colors.red,
         elevation: 0,
         title: Text(
           l10n.cardDetailsTitle,
-          style: const TextStyle(fontWeight: FontWeight.bold),
+          style: const TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
       body: SafeArea(
@@ -139,7 +143,8 @@ content: Text(l10n.bookingFailed),          backgroundColor: Colors.red,
                   l10n.enterDemoCardDetails,
                   style: const TextStyle(
                     fontSize: 14,
-                    color: AppTheme.textMuted,
+                    fontWeight: FontWeight.w500,
+                    color: AppTheme.labelSecondary,
                   ),
                 ),
 
@@ -336,6 +341,7 @@ content: Text(l10n.bookingFailed),          backgroundColor: Colors.red,
                                   _hideCvv
                                       ? Icons.visibility_off
                                       : Icons.visibility,
+                                  color: AppTheme.labelSecondary,
                                 ),
                                 onPressed: () {
                                   setState(() {
@@ -377,8 +383,9 @@ content: Text(l10n.bookingFailed),          backgroundColor: Colors.red,
                         child: Text(
                           l10n.demoCardNotice,
                           style: const TextStyle(
-                            fontSize: 12,
+                            fontSize: 14,
                             height: 1.5,
+                            fontWeight: FontWeight.w500,
                             color: AppTheme.textDark,
                           ),
                         ),
@@ -402,8 +409,9 @@ content: Text(l10n.bookingFailed),          backgroundColor: Colors.red,
                         child: Text(
                           l10n.totalAmount,
                           style: const TextStyle(
-                            color: AppTheme.textMuted,
+                            color: AppTheme.labelSecondary,
                             fontSize: 14,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -436,7 +444,8 @@ content: Text(l10n.bookingFailed),          backgroundColor: Colors.red,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.primaryGreen,
                       foregroundColor: Colors.white,
-                      disabledBackgroundColor: AppTheme.textMuted,
+                      disabledBackgroundColor: AppTheme.labelSecondary,
+                      disabledForegroundColor: Colors.white,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(30),
@@ -476,7 +485,7 @@ content: Text(l10n.bookingFailed),          backgroundColor: Colors.red,
         style: const TextStyle(
           color: AppTheme.textDark,
           fontWeight: FontWeight.w600,
-          fontSize: 14,
+          fontSize: 15,
         ),
       ),
     );
@@ -488,9 +497,14 @@ content: Text(l10n.bookingFailed),          backgroundColor: Colors.red,
   }) {
     return InputDecoration(
       hintText: hint,
+      hintStyle: const TextStyle(
+        color: AppTheme.labelHint,
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
+      ),
       prefixIcon: Icon(
         icon,
-        color: AppTheme.textMuted,
+        color: AppTheme.labelSecondary,
         size: 21,
       ),
       filled: true,

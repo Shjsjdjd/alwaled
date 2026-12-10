@@ -134,6 +134,7 @@ class _HotelAvailabilityScreenState
         title: Text(
           l10n.availableRooms,
           style: const TextStyle(
+            fontSize: 20,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -153,9 +154,7 @@ class _HotelAvailabilityScreenState
                       color: AppTheme.textDark,
                     ),
                   ),
-
                   const SizedBox(height: 16),
-
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
@@ -190,9 +189,7 @@ class _HotelAvailabilityScreenState
                       ],
                     ),
                   ),
-
                   const SizedBox(height: 24),
-
                   Text(
                     l10n.availableRooms,
                     style: const TextStyle(
@@ -201,9 +198,7 @@ class _HotelAvailabilityScreenState
                       color: AppTheme.textDark,
                     ),
                   ),
-
                   const SizedBox(height: 8),
-
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
@@ -223,18 +218,17 @@ class _HotelAvailabilityScreenState
                           child: Text(
                             l10n.demoAvailability,
                             style: const TextStyle(
-                              fontSize: 12,
+                              fontSize: 14,
                               height: 1.5,
-                              color: AppTheme.textDark,
+                              color: AppTheme.labelSecondary,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ),
                       ],
                     ),
                   ),
-
                   const SizedBox(height: 22),
-
                   ...List.generate(widget.roomCount, (roomIndex) {
                     return Container(
                       margin: const EdgeInsets.only(bottom: 20),
@@ -254,6 +248,7 @@ class _HotelAvailabilityScreenState
                               const Icon(
                                 Icons.bed_outlined,
                                 color: AppTheme.primaryGreen,
+                                size: 22,
                               ),
                               const SizedBox(width: 10),
                               Text(
@@ -273,19 +268,16 @@ class _HotelAvailabilityScreenState
                                 ),
                             ],
                           ),
-
                           const SizedBox(height: 14),
-
                           const Text(
                             'Select room type',
                             style: TextStyle(
-                              fontSize: 13,
-                              color: AppTheme.textMuted,
+                              fontSize: 14,
+                              color: AppTheme.labelSecondary,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
-
                           const SizedBox(height: 12),
-
                           ...List.generate(roomTypes.length, (typeIndex) {
                             final isSelected =
                                 selectedRoomIndices[roomIndex] == typeIndex;
@@ -322,7 +314,6 @@ class _HotelAvailabilityScreenState
                                       size: 25,
                                     ),
                                     const SizedBox(width: 12),
-
                                     Expanded(
                                       child: Column(
                                         crossAxisAlignment:
@@ -331,7 +322,7 @@ class _HotelAvailabilityScreenState
                                           Text(
                                             roomTypes[typeIndex],
                                             style: const TextStyle(
-                                              fontSize: 14,
+                                              fontSize: 15,
                                               fontWeight: FontWeight.w600,
                                               color: AppTheme.textDark,
                                             ),
@@ -340,7 +331,7 @@ class _HotelAvailabilityScreenState
                                           Text(
                                             '\$${roomPrices[typeIndex].toStringAsFixed(2)} / night',
                                             style: const TextStyle(
-                                              fontSize: 12,
+                                              fontSize: 14,
                                               fontWeight: FontWeight.w600,
                                               color: AppTheme.primaryGreen,
                                             ),
@@ -348,14 +339,14 @@ class _HotelAvailabilityScreenState
                                         ],
                                       ),
                                     ),
-
                                     Icon(
                                       isSelected
                                           ? Icons.radio_button_checked
                                           : Icons.radio_button_off,
                                       color: isSelected
                                           ? AppTheme.primaryGreen
-                                          : AppTheme.textMuted,
+                                          : AppTheme.labelSecondary,
+                                      size: 22,
                                     ),
                                   ],
                                 ),
@@ -366,9 +357,7 @@ class _HotelAvailabilityScreenState
                       ),
                     );
                   }),
-
                   const SizedBox(height: 5),
-
                   if (_allRoomsSelected)
                     Container(
                       padding: const EdgeInsets.all(14),
@@ -382,7 +371,7 @@ class _HotelAvailabilityScreenState
                           const Text(
                             'Selected Rooms Summary',
                             style: TextStyle(
-                              fontSize: 15,
+                              fontSize: 16,
                               fontWeight: FontWeight.bold,
                               color: AppTheme.primaryGreen,
                             ),
@@ -405,15 +394,16 @@ class _HotelAvailabilityScreenState
                                       'Room ${index + 1}: '
                                       '${roomTypes[selectedIndex]}',
                                       style: const TextStyle(
-                                        fontSize: 13,
-                                        color: AppTheme.textDark,
+                                        fontSize: 14,
+                                        color: AppTheme.labelSecondary,
+                                        fontWeight: FontWeight.w500,
                                       ),
                                     ),
                                   ),
                                   Text(
                                     '\$${roomPrices[selectedIndex].toStringAsFixed(2)}',
                                     style: const TextStyle(
-                                      fontSize: 13,
+                                      fontSize: 14,
                                       fontWeight: FontWeight.w600,
                                       color: AppTheme.primaryGreen,
                                     ),
@@ -428,7 +418,6 @@ class _HotelAvailabilityScreenState
                 ],
               ),
             ),
-
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
               child: SizedBox(
@@ -440,8 +429,9 @@ class _HotelAvailabilityScreenState
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryGreen,
                     disabledBackgroundColor:
-                        AppTheme.primaryGreen.withValues(alpha: 0.35),
+                        AppTheme.labelDisabled,
                     foregroundColor: Colors.white,
+                    disabledForegroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -467,7 +457,7 @@ class _HotelAvailabilityScreenState
       children: [
         Icon(
           icon,
-          size: 19,
+          size: 20,
           color: AppTheme.primaryGreen,
         ),
         const SizedBox(width: 10),
@@ -475,15 +465,16 @@ class _HotelAvailabilityScreenState
           child: Text(
             label,
             style: const TextStyle(
-              fontSize: 13,
-              color: AppTheme.textMuted,
+              fontSize: 14,
+              color: AppTheme.labelSecondary,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ),
         Text(
           value,
           style: const TextStyle(
-            fontSize: 13,
+            fontSize: 14,
             fontWeight: FontWeight.w600,
             color: AppTheme.textDark,
           ),

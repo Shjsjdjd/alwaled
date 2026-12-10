@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../core/auth/auth_service.dart';
 import '../../core/auth/auth_entry_screen.dart';
@@ -166,8 +167,9 @@ class _MainNavigationState extends State<MainNavigation> {
         data: NavigationBarThemeData(
           labelTextStyle: WidgetStatePropertyAll(
             TextStyle(
-              fontSize: isArabic ? 10 : 12,
-              fontWeight: FontWeight.w500,
+              fontSize: isArabic ? 13 : 14,
+              fontWeight: FontWeight.w600,
+              color: AppTheme.labelSecondary,
             ),
           ),
         ),

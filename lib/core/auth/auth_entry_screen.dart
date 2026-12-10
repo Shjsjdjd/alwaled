@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
@@ -65,7 +64,7 @@ class AuthEntryScreen extends StatelessWidget {
                   l10n.guestWelcome,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontSize: 27,
+                    fontSize: 28,
                     fontWeight: FontWeight.bold,
                     color: AppTheme.primaryGreen,
                   ),
@@ -77,9 +76,10 @@ class AuthEntryScreen extends StatelessWidget {
                   l10n.guestProfileDescription,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontSize: 15,
+                    fontSize: 16,
                     height: 1.5,
-                    color: AppTheme.textMuted,
+                    color: AppTheme.labelSecondary,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
 
@@ -100,7 +100,7 @@ class AuthEntryScreen extends StatelessWidget {
                     child: Text(
                       l10n.loginButton,
                       style: const TextStyle(
-                        fontSize: 16,
+                        fontSize: 17,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -125,7 +125,7 @@ class AuthEntryScreen extends StatelessWidget {
                     child: Text(
                       l10n.registerButton,
                       style: const TextStyle(
-                        fontSize: 16,
+                        fontSize: 17,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -139,7 +139,8 @@ class AuthEntryScreen extends StatelessWidget {
                   child: Text(
                     l10n.continueAsGuest,
                     style: const TextStyle(
-                      color: AppTheme.textMuted,
+                      color: AppTheme.labelSecondary,
+                      fontSize: 15,
                       fontWeight: FontWeight.w600,
                     ),
                   ),

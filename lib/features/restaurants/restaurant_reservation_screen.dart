@@ -177,7 +177,7 @@ class _RestaurantReservationScreenState
                   isArabic ? 'تم تأكيد الحجز' : 'Reservation Confirmed',
                   style: const TextStyle(
                     color: AppTheme.primaryGreen,
-                    fontSize: 20,
+                    fontSize: 21,
                     fontWeight: FontWeight.bold,
                   ),
                   textAlign: TextAlign.center,
@@ -190,6 +190,8 @@ class _RestaurantReservationScreenState
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     color: AppTheme.textDark,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
                     height: 1.5,
                   ),
                 ),
@@ -197,8 +199,9 @@ class _RestaurantReservationScreenState
                 Text(
                   isArabic ? 'رقم الحجز' : 'Booking Reference',
                   style: const TextStyle(
-                    color: AppTheme.textMuted,
-                    fontSize: 13,
+                    color: AppTheme.labelSecondary,
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
                 const SizedBox(height: 5),
@@ -207,7 +210,7 @@ class _RestaurantReservationScreenState
                   style: const TextStyle(
                     color: AppTheme.primaryGreen,
                     fontWeight: FontWeight.bold,
-                    fontSize: 16,
+                    fontSize: 17,
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -225,7 +228,13 @@ class _RestaurantReservationScreenState
                       backgroundColor: AppTheme.primaryGreen,
                       foregroundColor: Colors.white,
                     ),
-                    child: Text(isArabic ? 'تم' : 'Done'),
+                    child: Text(
+                      isArabic ? 'تم' : 'Done',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -281,7 +290,10 @@ class _RestaurantReservationScreenState
         elevation: 0,
         title: Text(
           _reservationTitle,
-          style: const TextStyle(fontWeight: FontWeight.bold),
+          style: const TextStyle(
+            fontSize: 21,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
       body: SafeArea(
@@ -294,7 +306,7 @@ class _RestaurantReservationScreenState
                   Text(
                     widget.restaurantName,
                     style: const TextStyle(
-                      fontSize: 23,
+                      fontSize: 24,
                       fontWeight: FontWeight.bold,
                       color: AppTheme.primaryGreen,
                     ),
@@ -305,8 +317,10 @@ class _RestaurantReservationScreenState
                         ? 'اختر التاريخ والوقت وعدد الأشخاص المناسب لك.'
                         : 'Choose your preferred date, time, and party size.',
                     style: const TextStyle(
-                      color: AppTheme.textMuted,
-                      fontSize: 14,
+                      color: AppTheme.labelSecondary,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      height: 1.5,
                     ),
                   ),
                   const SizedBox(height: 28),
@@ -353,7 +367,7 @@ class _RestaurantReservationScreenState
                         const Icon(
                           Icons.people_outline,
                           color: AppTheme.primaryGreen,
-                          size: 24,
+                          size: 25,
                         ),
                         const SizedBox(width: 14),
                         Expanded(
@@ -361,7 +375,8 @@ class _RestaurantReservationScreenState
                             isArabic ? 'الضيوف' : 'Guests',
                             style: const TextStyle(
                               color: AppTheme.textDark,
-                              fontWeight: FontWeight.w600,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
                         ),
@@ -379,7 +394,7 @@ class _RestaurantReservationScreenState
                         Text(
                           '$numberOfPeople',
                           style: const TextStyle(
-                            fontSize: 17,
+                            fontSize: 18,
                             fontWeight: FontWeight.bold,
                             color: AppTheme.textDark,
                           ),
@@ -413,6 +428,7 @@ class _RestaurantReservationScreenState
                         const Icon(
                           Icons.info_outline,
                           color: AppTheme.primaryGreen,
+                          size: 23,
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -422,7 +438,8 @@ class _RestaurantReservationScreenState
                                 : 'This is a demonstration reservation. No payment is required.',
                             style: const TextStyle(
                               color: AppTheme.textDark,
-                              fontSize: 13,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
                               height: 1.5,
                             ),
                           ),
@@ -444,8 +461,8 @@ class _RestaurantReservationScreenState
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryGreen,
                     foregroundColor: Colors.white,
-                    disabledBackgroundColor:
-                        AppTheme.primaryGreen.withValues(alpha: 0.4),
+                    disabledBackgroundColor: AppTheme.labelSecondary,
+                    disabledForegroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
@@ -462,7 +479,7 @@ class _RestaurantReservationScreenState
                       : Text(
                           isArabic ? 'تأكيد الحجز' : 'Confirm Reservation',
                           style: const TextStyle(
-                            fontSize: 16,
+                            fontSize: 17,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -479,7 +496,7 @@ class _RestaurantReservationScreenState
     return Text(
       title,
       style: const TextStyle(
-        fontSize: 16,
+        fontSize: 17,
         fontWeight: FontWeight.bold,
         color: AppTheme.textDark,
       ),
@@ -505,7 +522,7 @@ class _RestaurantReservationScreenState
             Icon(
               icon,
               color: AppTheme.primaryGreen,
-              size: 23,
+              size: 24,
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -513,13 +530,15 @@ class _RestaurantReservationScreenState
                 value,
                 style: const TextStyle(
                   color: AppTheme.textDark,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
             ),
             const Icon(
               Icons.keyboard_arrow_down,
-              color: AppTheme.textMuted,
+              color: AppTheme.labelSecondary,
+              size: 25,
             ),
           ],
         ),

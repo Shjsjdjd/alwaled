@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -6,6 +5,7 @@ import '../../core/localization/app_language.dart';
 import '../../core/currency/app_currency.dart';
 import '../../core/auth/auth_service.dart';
 import '../../core/auth/auth_entry_screen.dart';
+import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -21,11 +21,11 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  static const Color primaryGreen = Color(0xFF245548);
-  static const Color gold = Color(0xFFD4AF78);
-  static const Color backgroundColor = Color(0xFFF8F4EB);
-  static const Color textColor = Color(0xFF242820);
-  static const Color mutedColor = Color(0xFF77766E);
+  static const Color primaryGreen = AppTheme.primaryGreen;
+  static const Color gold = AppTheme.gold;
+  static const Color backgroundColor = AppTheme.ivory;
+  static const Color textColor = AppTheme.textDark;
+  static const Color mutedColor = AppTheme.labelSecondary;
 
   String _name = '';
   String _email = '';
@@ -317,6 +317,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             style: const TextStyle(
               fontSize: 14,
               height: 1.5,
+              fontWeight: FontWeight.w500,
               color: mutedColor,
             ),
           ),
@@ -348,7 +349,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             l10n.continueExploringAsGuest,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontSize: 12,
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
               color: mutedColor,
             ),
           ),
@@ -391,7 +393,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 _email,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  fontSize: 13,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
                   color: mutedColor,
                 ),
               ),
@@ -510,7 +513,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 title,
                 style: const TextStyle(
                   fontSize: 15,
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w600,
                   color: textColor,
                 ),
               ),
@@ -594,8 +597,19 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
           children: [
             TextFormField(
               controller: nameController,
+              style: const TextStyle(
+                color: AppTheme.textDark,
+                fontSize: 15,
+              ),
               decoration: InputDecoration(
                 labelText: l10n.fullName,
+                labelStyle: const TextStyle(
+                  color: AppTheme.primaryGreen,
+                  fontWeight: FontWeight.w500,
+                ),
+                hintStyle: const TextStyle(
+                  color: AppTheme.labelHint,
+                ),
                 border: const OutlineInputBorder(),
               ),
               validator: (value) {
@@ -609,8 +623,19 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
             TextFormField(
               controller: emailController,
               keyboardType: TextInputType.emailAddress,
+              style: const TextStyle(
+                color: AppTheme.textDark,
+                fontSize: 15,
+              ),
               decoration: InputDecoration(
                 labelText: l10n.emailAddress,
+                labelStyle: const TextStyle(
+                  color: AppTheme.primaryGreen,
+                  fontWeight: FontWeight.w500,
+                ),
+                hintStyle: const TextStyle(
+                  color: AppTheme.labelHint,
+                ),
                 border: const OutlineInputBorder(),
               ),
               validator: (value) {
@@ -634,7 +659,7 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF245548),
+            backgroundColor: AppTheme.primaryGreen,
             foregroundColor: Colors.white,
           ),
           onPressed: () {

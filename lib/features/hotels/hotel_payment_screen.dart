@@ -53,9 +53,9 @@ class HotelPaymentScreen extends StatelessWidget {
               style: TextStyle(
                 color: isTotal
                     ? AppTheme.textDark
-                    : AppTheme.textMuted,
+                    : AppTheme.labelSecondary,
                 fontWeight:
-                    isTotal ? FontWeight.bold : FontWeight.normal,
+                    isTotal ? FontWeight.bold : FontWeight.w500,
                 fontSize: isTotal ? 16 : 14,
               ),
             ),
@@ -90,7 +90,10 @@ class HotelPaymentScreen extends StatelessWidget {
         elevation: 0,
         title: Text(
           l10n.paymentTitle,
-          style: const TextStyle(fontWeight: FontWeight.bold),
+          style: const TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
       body: SafeArea(
@@ -111,8 +114,9 @@ class HotelPaymentScreen extends StatelessWidget {
               Text(
                 l10n.choosePaymentMethod,
                 style: const TextStyle(
-                  color: AppTheme.textMuted,
+                  color: AppTheme.labelSecondary,
                   fontSize: 14,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
               const SizedBox(height: 25),
@@ -152,8 +156,9 @@ class HotelPaymentScreen extends StatelessWidget {
                           Text(
                             l10n.supportedCards,
                             style: const TextStyle(
-                              color: AppTheme.textMuted,
-                              fontSize: 12,
+                              color: AppTheme.labelSecondary,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ],
@@ -162,6 +167,7 @@ class HotelPaymentScreen extends StatelessWidget {
                     const Icon(
                       Icons.check_circle,
                       color: AppTheme.primaryGreen,
+                      size: 24,
                     ),
                   ],
                 ),
@@ -197,13 +203,9 @@ class HotelPaymentScreen extends StatelessWidget {
                     ...List.generate(selectedRooms.length, (index) {
                       final room = selectedRooms[index];
 
-                      return Column(
-                        children: [
-                          _summaryRow(
-                            'Room ${index + 1} - ${room.roomType}',
-                            '\$${room.nightlyPrice.toStringAsFixed(2)} / night',
-                          ),
-                        ],
+                      return _summaryRow(
+                        'Room ${index + 1} - ${room.roomType}',
+                        '\$${room.nightlyPrice.toStringAsFixed(2)} / night',
                       );
                     }),
 
@@ -260,14 +262,16 @@ class HotelPaymentScreen extends StatelessWidget {
                     const Icon(
                       Icons.info_outline,
                       color: AppTheme.primaryGreen,
+                      size: 22,
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         l10n.demoPaymentNotice,
                         style: const TextStyle(
-                          fontSize: 13,
+                          fontSize: 14,
                           height: 1.5,
+                          fontWeight: FontWeight.w500,
                           color: AppTheme.textDark,
                         ),
                       ),
@@ -303,6 +307,8 @@ class HotelPaymentScreen extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryGreen,
                     foregroundColor: Colors.white,
+                    disabledBackgroundColor: AppTheme.labelDisabled,
+                    disabledForegroundColor: Colors.white,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(30),

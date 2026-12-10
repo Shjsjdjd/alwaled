@@ -98,7 +98,10 @@ class _ParkingDetailsScreenState extends State<ParkingDetailsScreen> {
         elevation: 0,
         title: Text(
           l10n.parkingDetails,
-          style: const TextStyle(fontWeight: FontWeight.bold),
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 20,
+          ),
         ),
       ),
       body: SafeArea(
@@ -138,6 +141,7 @@ class _ParkingDetailsScreenState extends State<ParkingDetailsScreen> {
                     backgroundColor: AppTheme.primaryGreen,
                     foregroundColor: Colors.white,
                     disabledBackgroundColor: Colors.grey.shade400,
+                    disabledForegroundColor: Colors.white,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(30),
@@ -181,7 +185,7 @@ class _ParkingDetailsScreenState extends State<ParkingDetailsScreen> {
               color: const Color(0xFFEAE3D2),
               borderRadius: BorderRadius.circular(16),
             ),
-            child: Icon(
+            child: const Icon(
               Icons.local_parking,
               size: 55,
               color: AppTheme.primaryGreen,
@@ -190,7 +194,7 @@ class _ParkingDetailsScreenState extends State<ParkingDetailsScreen> {
           const SizedBox(height: 20),
           Text(
             location['name'],
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
               color: AppTheme.textDark,
@@ -199,18 +203,19 @@ class _ParkingDetailsScreenState extends State<ParkingDetailsScreen> {
           const SizedBox(height: 10),
           Row(
             children: [
-              Icon(
+              const Icon(
                 Icons.location_on_outlined,
-                color: AppTheme.textMuted,
+                color: AppTheme.labelSecondary,
                 size: 19,
               ),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   location['distance'],
-                  style: TextStyle(
-                    color: AppTheme.textMuted,
+                  style: const TextStyle(
+                    color: AppTheme.labelSecondary,
                     fontSize: 14,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
@@ -219,18 +224,19 @@ class _ParkingDetailsScreenState extends State<ParkingDetailsScreen> {
           const SizedBox(height: 16),
           Text(
             location['price'],
-            style: TextStyle(
+            style: const TextStyle(
               color: AppTheme.primaryGreen,
-              fontSize: 17,
+              fontSize: 18,
               fontWeight: FontWeight.bold,
             ),
           ),
           const SizedBox(height: 12),
           Text(
             '${l10n.statusLabel}: ${location['status']}',
-            style: TextStyle(
-              color: AppTheme.textMuted,
-              fontWeight: FontWeight.w500,
+            style: const TextStyle(
+              color: AppTheme.labelSecondary,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
@@ -241,7 +247,7 @@ class _ParkingDetailsScreenState extends State<ParkingDetailsScreen> {
   Widget _buildSectionTitle(String title) {
     return Text(
       title,
-      style: TextStyle(
+      style: const TextStyle(
         fontSize: 20,
         fontWeight: FontWeight.bold,
         color: AppTheme.primaryGreen,
@@ -263,7 +269,7 @@ class _ParkingDetailsScreenState extends State<ParkingDetailsScreen> {
         ),
         child: Row(
           children: [
-            Icon(
+            const Icon(
               Icons.calendar_month_outlined,
               color: AppTheme.primaryGreen,
               size: 25,
@@ -272,16 +278,16 @@ class _ParkingDetailsScreenState extends State<ParkingDetailsScreen> {
             Expanded(
               child: Text(
                 formattedDate,
-                style: TextStyle(
+                style: const TextStyle(
                   color: AppTheme.textDark,
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ),
-            Icon(
+            const Icon(
               Icons.keyboard_arrow_down,
-              color: AppTheme.textMuted,
+              color: AppTheme.labelSecondary,
             ),
           ],
         ),
@@ -327,7 +333,7 @@ class _ParkingDetailsScreenState extends State<ParkingDetailsScreen> {
               slot,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 12,
+                fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: isSelected
                     ? Colors.white
@@ -380,11 +386,14 @@ class _ParkingDetailsScreenState extends State<ParkingDetailsScreen> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: TextStyle(
-            color: AppTheme.textMuted,
-            fontSize: 13,
+        Expanded(
+          child: Text(
+            label,
+            style: const TextStyle(
+              color: AppTheme.labelSecondary,
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
         const SizedBox(width: 12),
@@ -392,9 +401,9 @@ class _ParkingDetailsScreenState extends State<ParkingDetailsScreen> {
           child: Text(
             value,
             textAlign: TextAlign.end,
-            style: TextStyle(
+            style: const TextStyle(
               color: AppTheme.textDark,
-              fontSize: 13,
+              fontSize: 14,
               fontWeight: FontWeight.w600,
             ),
           ),

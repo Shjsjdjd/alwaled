@@ -1,12 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
-
-const Color _primaryGreen = Color(0xFF245548);
-const Color _background = Color(0xFFF8F4EB);
-const Color _textDark = Color(0xFF242820);
-const Color _textGray = Color(0xFF77766E);
 
 class ParkingConfirmationScreen extends StatelessWidget {
   final Map<String, dynamic> location;
@@ -32,10 +28,16 @@ class ParkingConfirmationScreen extends StatelessWidget {
     final price = location['price']?.toString() ?? '';
 
     return Scaffold(
-      backgroundColor: _background,
+      backgroundColor: AppTheme.ivory,
       appBar: AppBar(
-        title: Text(l10n.bookingConfirmation),
-        backgroundColor: _primaryGreen,
+        title: Text(
+          l10n.bookingConfirmation,
+          style: const TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        backgroundColor: AppTheme.primaryGreen,
         foregroundColor: Colors.white,
         elevation: 0,
         automaticallyImplyLeading: false,
@@ -51,12 +53,12 @@ class ParkingConfirmationScreen extends StatelessWidget {
                 width: 76,
                 height: 76,
                 decoration: BoxDecoration(
-                  color: _primaryGreen.withValues(alpha: 0.12),
+                  color: AppTheme.primaryGreen.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.check_circle,
-                  color: _primaryGreen,
+                  color: AppTheme.primaryGreen,
                   size: 52,
                 ),
               ),
@@ -67,7 +69,7 @@ class ParkingConfirmationScreen extends StatelessWidget {
                 l10n.bookingConfirmed,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  color: _textDark,
+                  color: AppTheme.textDark,
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
                 ),
@@ -79,8 +81,9 @@ class ParkingConfirmationScreen extends StatelessWidget {
                 l10n.bookingSuccessMessage,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  color: _textGray,
+                  color: AppTheme.labelSecondary,
                   fontSize: 14,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
 
@@ -93,7 +96,7 @@ class ParkingConfirmationScreen extends StatelessWidget {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(
-                    color: _primaryGreen.withValues(alpha: 0.15),
+                    color: AppTheme.primaryGreen.withValues(alpha: 0.15),
                   ),
                 ),
                 child: Column(
@@ -101,7 +104,7 @@ class ParkingConfirmationScreen extends StatelessWidget {
                     Text(
                       l10n.parkingQrCode,
                       style: const TextStyle(
-                        color: _textDark,
+                        color: AppTheme.textDark,
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
@@ -113,8 +116,9 @@ class ParkingConfirmationScreen extends StatelessWidget {
                       l10n.showQrCodeMessage,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        color: _textGray,
-                        fontSize: 13,
+                        color: AppTheme.labelSecondary,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
 
@@ -132,8 +136,9 @@ class ParkingConfirmationScreen extends StatelessWidget {
                     Text(
                       l10n.bookingReference,
                       style: const TextStyle(
-                        color: _textGray,
-                        fontSize: 12,
+                        color: AppTheme.labelSecondary,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
 
@@ -143,7 +148,7 @@ class ParkingConfirmationScreen extends StatelessWidget {
                       bookingReference,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        color: _primaryGreen,
+                        color: AppTheme.primaryGreen,
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 1,
@@ -168,7 +173,7 @@ class ParkingConfirmationScreen extends StatelessWidget {
                     Text(
                       l10n.bookingSummary,
                       style: const TextStyle(
-                        color: _textDark,
+                        color: AppTheme.textDark,
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
                       ),
@@ -224,7 +229,7 @@ class ParkingConfirmationScreen extends StatelessWidget {
                     );
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: _primaryGreen,
+                    backgroundColor: AppTheme.primaryGreen,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
@@ -258,8 +263,9 @@ class ParkingConfirmationScreen extends StatelessWidget {
           child: Text(
             label,
             style: const TextStyle(
-              color: _textGray,
-              fontSize: 13,
+              color: AppTheme.labelSecondary,
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ),
@@ -271,8 +277,8 @@ class ParkingConfirmationScreen extends StatelessWidget {
             textAlign: TextAlign.end,
             softWrap: true,
             style: const TextStyle(
-              color: _textDark,
-              fontSize: 13,
+              color: AppTheme.textDark,
+              fontSize: 14,
               fontWeight: FontWeight.w600,
             ),
           ),

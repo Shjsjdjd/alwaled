@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import 'auth_service.dart';
@@ -59,7 +60,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(l10n.emailAlreadyRegistered),
+          content: Text(
+            l10n.emailAlreadyRegistered,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
           backgroundColor: Colors.red,
         ),
       );
@@ -98,7 +105,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     l10n.registerTitle,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      fontSize: 28,
+                      fontSize: 29,
                       fontWeight: FontWeight.bold,
                       color: AppTheme.primaryGreen,
                     ),
@@ -110,8 +117,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     l10n.registerSubtitle,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      fontSize: 14,
-                      color: AppTheme.textMuted,
+                      fontSize: 16,
+                      color: AppTheme.labelSecondary,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
 
@@ -122,6 +130,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   TextFormField(
                     controller: _nameController,
                     textCapitalization: TextCapitalization.words,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      color: AppTheme.textDark,
+                      fontWeight: FontWeight.w500,
+                    ),
                     decoration: _inputDecoration(
                       l10n.enterYourName,
                       Icons.person_outline,
@@ -142,6 +155,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
                     textDirection: TextDirection.ltr,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      color: AppTheme.textDark,
+                      fontWeight: FontWeight.w500,
+                    ),
                     decoration: _inputDecoration(
                       l10n.emailAddress,
                       Icons.email_outlined,
@@ -168,6 +186,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   TextFormField(
                     controller: _passwordController,
                     obscureText: _hidePassword,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      color: AppTheme.textDark,
+                      fontWeight: FontWeight.w500,
+                    ),
                     decoration: _inputDecoration(
                       l10n.password,
                       Icons.lock_outline,
@@ -182,7 +205,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           _hidePassword
                               ? Icons.visibility_off
                               : Icons.visibility,
-                          color: AppTheme.textMuted,
+                          color: AppTheme.labelSecondary,
+                          size: 23,
                         ),
                       ),
                     ),
@@ -201,6 +225,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   TextFormField(
                     controller: _confirmPasswordController,
                     obscureText: _hideConfirmPassword,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      color: AppTheme.textDark,
+                      fontWeight: FontWeight.w500,
+                    ),
                     decoration: _inputDecoration(
                       l10n.confirmPassword,
                       Icons.lock_outline,
@@ -216,7 +245,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           _hideConfirmPassword
                               ? Icons.visibility_off
                               : Icons.visibility,
-                          color: AppTheme.textMuted,
+                          color: AppTheme.labelSecondary,
+                          size: 23,
                         ),
                       ),
                     ),
@@ -260,7 +290,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           : Text(
                               l10n.registerButton,
                               style: const TextStyle(
-                                fontSize: 16,
+                                fontSize: 17,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -277,7 +307,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       l10n.loginButton,
                       style: const TextStyle(
                         color: AppTheme.primaryGreen,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
@@ -296,7 +327,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
       child: Text(
         text,
         style: const TextStyle(
-          fontWeight: FontWeight.w600,
+          fontSize: 16,
+          fontWeight: FontWeight.bold,
           color: AppTheme.textDark,
         ),
       ),
@@ -309,9 +341,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
   ) {
     return InputDecoration(
       hintText: hint,
+      hintStyle: const TextStyle(
+        color: AppTheme.labelSecondary,
+        fontSize: 15,
+        fontWeight: FontWeight.w500,
+      ),
+      errorStyle: const TextStyle(
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+      ),
       prefixIcon: Icon(
         icon,
-        color: AppTheme.textMuted,
+        color: AppTheme.labelSecondary,
+        size: 22,
       ),
       filled: true,
       fillColor: Colors.white,
