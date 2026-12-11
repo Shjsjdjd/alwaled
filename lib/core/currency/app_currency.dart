@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -5,7 +6,6 @@ class AppCurrency {
   static const List<String> supportedCurrencies = [
     'USD',
     'SYP',
-    'EUR',
   ];
 
   static final ValueNotifier<String> currency =
@@ -19,6 +19,10 @@ class AppCurrency {
     currency.value = supportedCurrencies.contains(savedCurrency)
         ? savedCurrency
         : 'USD';
+
+    if (!supportedCurrencies.contains(savedCurrency)) {
+      await prefs.setString('app_currency', 'USD');
+    }
   }
 
   static Future<void> changeCurrency(String currencyCode) async {

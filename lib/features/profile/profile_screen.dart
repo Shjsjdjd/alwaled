@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -5,7 +6,7 @@ import '../../core/localization/app_language.dart';
 import '../../core/currency/app_currency.dart';
 import '../../core/auth/auth_service.dart';
 import '../../core/auth/auth_entry_screen.dart';
-import '../../core/theme/app_theme.dart';
+import '../../core/theme/app_theme.dart'; 
 import '../../l10n/app_localizations.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -197,10 +198,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       title: Text(l10n.currencySypName),
                       value: 'SYP',
                     ),
-                    RadioListTile<String>(
-                      title: Text(l10n.currencyEurName),
-                      value: 'EUR',
-                    ),
                   ],
                 ),
               );
@@ -215,8 +212,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     switch (code) {
       case 'SYP':
         return l10n.currencySypName;
-      case 'EUR':
-        return l10n.currencyEurName;
       default:
         return l10n.currencyUsdName;
     }
@@ -453,13 +448,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     '${l10n.currency}: ${_currencyName(currency, l10n)}',
                 onTap: _showCurrencyDialog,
               );
-            },
-          ),
-          _buildDivider(),
-          _buildOption(
-            title: l10n.settings,
-            onTap: () {
-              _showMessage(l10n.settingsNotImplemented);
             },
           ),
         ],
