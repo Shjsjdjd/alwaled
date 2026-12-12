@@ -12,7 +12,6 @@ class HotelCardScreen extends StatefulWidget {
   final double totalPrice;
   final DateTime checkInDate;
   final DateTime checkOutDate;
-  final int guestCount;
 
   const HotelCardScreen({
     super.key,
@@ -21,7 +20,6 @@ class HotelCardScreen extends StatefulWidget {
     required this.totalPrice,
     required this.checkInDate,
     required this.checkOutDate,
-    required this.guestCount,
   });
 
   @override
@@ -137,7 +135,6 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
         selectedRooms: widget.selectedRooms,
         checkInDate: widget.checkInDate,
         checkOutDate: widget.checkOutDate,
-        guestCount: widget.guestCount,
         totalPrice: widget.totalPrice,
       );
 
@@ -151,7 +148,6 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
             selectedRooms: widget.selectedRooms,
             checkInDate: widget.checkInDate,
             checkOutDate: widget.checkOutDate,
-            guestCount: widget.guestCount,
             bookingReference: bookingReference,
             totalPrice: widget.totalPrice,
           ),
@@ -377,15 +373,6 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
                       const SizedBox(height: 5),
                       Text(
                         '${_formatDate(widget.checkInDate)} - ${_formatDate(widget.checkOutDate)}',
-                        style: const TextStyle(
-                          color: AppTheme.labelSecondary,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      const SizedBox(height: 5),
-                      Text(
-                        '${widget.guestCount} guest(s)',
                         style: const TextStyle(
                           color: AppTheme.labelSecondary,
                           fontSize: 14,

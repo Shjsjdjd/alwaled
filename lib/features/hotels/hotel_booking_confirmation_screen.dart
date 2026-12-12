@@ -9,7 +9,6 @@ class HotelBookingConfirmationScreen extends StatelessWidget {
   final List<HotelRoomSelection> selectedRooms;
   final DateTime checkInDate;
   final DateTime checkOutDate;
-  final int guestCount;
   final String bookingReference;
   final double totalPrice;
 
@@ -19,7 +18,6 @@ class HotelBookingConfirmationScreen extends StatelessWidget {
     required this.selectedRooms,
     required this.checkInDate,
     required this.checkOutDate,
-    required this.guestCount,
     required this.bookingReference,
     required this.totalPrice,
   });
@@ -270,8 +268,6 @@ class HotelBookingConfirmationScreen extends StatelessWidget {
                   ),
                   const Divider(height: 1),
                   _detailRow('Number of nights', '$numberOfNights'),
-                  const Divider(height: 1),
-                  _detailRow(l10n.guestCount, '$guestCount'),
                   const Divider(height: 1),
                   _detailRow(
                     l10n.roomCount,

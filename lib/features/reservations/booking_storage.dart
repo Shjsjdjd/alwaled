@@ -25,7 +25,6 @@ class BookingStorage {
     required List<HotelRoomSelection> selectedRooms,
     required DateTime checkInDate,
     required DateTime checkOutDate,
-    required int guestCount,
     required double totalPrice,
   }) async {
     if (selectedRooms.isEmpty) {
@@ -50,19 +49,14 @@ class BookingStorage {
       'bookingType': 'HOTEL',
       'bookingReference': bookingReference,
       'hotelName': hotelName,
-
-      // Individual room selections.
       'selectedRooms': selectedRooms
           .map((room) => room.toMap())
           .toList(),
-
-      // Summary fields.
       'roomType': selectedRooms
           .map((room) => room.roomType)
           .join(', '),
       'checkInDate': checkInDate.toIso8601String(),
       'checkOutDate': checkOutDate.toIso8601String(),
-      'guestCount': guestCount,
       'roomCount': selectedRooms.length,
       'numberOfNights': numberOfNights,
       'nightlyPrice': totalNightlyPrice,

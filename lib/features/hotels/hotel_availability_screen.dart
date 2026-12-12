@@ -11,7 +11,6 @@ class HotelAvailabilityScreen extends StatefulWidget {
   final String hotelName;
   final DateTime checkInDate;
   final DateTime checkOutDate;
-  final int guestCount;
   final int roomCount;
 
   const HotelAvailabilityScreen({
@@ -19,7 +18,6 @@ class HotelAvailabilityScreen extends StatefulWidget {
     required this.hotelName,
     required this.checkInDate,
     required this.checkOutDate,
-    required this.guestCount,
     required this.roomCount,
   });
 
@@ -96,7 +94,6 @@ class _HotelAvailabilityScreenState
           selectedRooms: selectedRooms,
           checkInDate: widget.checkInDate,
           checkOutDate: widget.checkOutDate,
-          guestCount: widget.guestCount,
           roomCount: widget.roomCount,
         ),
       ),
@@ -173,12 +170,6 @@ class _HotelAvailabilityScreenState
                           Icons.logout,
                           l10n.checkOutDate,
                           _formatDate(widget.checkOutDate),
-                        ),
-                        const SizedBox(height: 14),
-                        _summaryRow(
-                          Icons.people_outline,
-                          l10n.guestCount,
-                          '${widget.guestCount}',
                         ),
                         const SizedBox(height: 14),
                         _summaryRow(
@@ -424,12 +415,10 @@ class _HotelAvailabilityScreenState
                 width: double.infinity,
                 height: 52,
                 child: ElevatedButton(
-                  onPressed:
-                      _allRoomsSelected ? _continueBooking : null,
+                  onPressed: _allRoomsSelected ? _continueBooking : null,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryGreen,
-                    disabledBackgroundColor:
-                        AppTheme.labelDisabled,
+                    disabledBackgroundColor: AppTheme.labelDisabled,
                     foregroundColor: Colors.white,
                     disabledForegroundColor: Colors.white,
                     shape: RoundedRectangleBorder(

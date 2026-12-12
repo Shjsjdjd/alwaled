@@ -10,7 +10,6 @@ class HotelBookingReviewScreen extends StatelessWidget {
   final List<HotelRoomSelection> selectedRooms;
   final DateTime checkInDate;
   final DateTime checkOutDate;
-  final int guestCount;
   final int roomCount;
 
   const HotelBookingReviewScreen({
@@ -19,7 +18,6 @@ class HotelBookingReviewScreen extends StatelessWidget {
     required this.selectedRooms,
     required this.checkInDate,
     required this.checkOutDate,
-    required this.guestCount,
     required this.roomCount,
   });
 
@@ -140,11 +138,6 @@ class HotelBookingReviewScreen extends StatelessWidget {
                         _detailRow(
                           l10n.checkOutDate,
                           _formatDate(checkOutDate),
-                        ),
-                        const Divider(height: 1),
-                        _detailRow(
-                          l10n.guestCount,
-                          '$guestCount',
                         ),
                         const Divider(height: 1),
                         _detailRow(
@@ -300,7 +293,6 @@ class HotelBookingReviewScreen extends StatelessWidget {
                                 totalPrice: totalPrice,
                                 checkInDate: checkInDate,
                                 checkOutDate: checkOutDate,
-                                guestCount: guestCount,
                                 roomCount: selectedRooms.length,
                               ),
                             ),

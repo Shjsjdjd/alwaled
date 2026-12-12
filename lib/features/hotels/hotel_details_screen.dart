@@ -24,7 +24,6 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
   DateTime? checkInDate;
   DateTime? checkOutDate;
 
-  int guestCount = 2;
   int roomCount = 1;
 
   String _formatDate(DateTime? date) {
@@ -51,7 +50,9 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
 
     final selected = await showDatePicker(
       context: context,
-      initialDate: initialDate.isBefore(firstDate) ? firstDate : initialDate,
+      initialDate: initialDate.isBefore(firstDate)
+          ? firstDate
+          : initialDate,
       firstDate: firstDate,
       lastDate: DateTime(now.year + 2),
       builder: (context, child) {
@@ -114,7 +115,6 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
           hotelName: widget.hotelName,
           checkInDate: checkInDate!,
           checkOutDate: checkOutDate!,
-          guestCount: guestCount,
           roomCount: roomCount,
         ),
       ),
@@ -400,43 +400,19 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
                         color: AppTheme.labelSecondary.withValues(alpha: 0.25),
                       ),
                     ),
-                    child: Column(
-                      children: [
-                        _buildCounter(
-                          title: l10n.guestCount,
-                          value: guestCount,
-                          onDecrease: () {
-                            if (guestCount > 1) {
-                              setState(() => guestCount--);
-                            }
-                          },
-                          onIncrease: () {
-                            if (guestCount < 20) {
-                              setState(() => guestCount++);
-                            }
-                          },
-                        ),
-                        Divider(
-                          height: 1,
-                          color: AppTheme.labelSecondary.withValues(
-                            alpha: 0.2,
-                          ),
-                        ),
-                        _buildCounter(
-                          title: l10n.roomCount,
-                          value: roomCount,
-                          onDecrease: () {
-                            if (roomCount > 1) {
-                              setState(() => roomCount--);
-                            }
-                          },
-                          onIncrease: () {
-                            if (roomCount < 10) {
-                              setState(() => roomCount++);
-                            }
-                          },
-                        ),
-                      ],
+                    child: _buildCounter(
+                      title: l10n.roomCount,
+                      value: roomCount,
+                      onDecrease: () {
+                        if (roomCount > 1) {
+                          setState(() => roomCount--);
+                        }
+                      },
+                      onIncrease: () {
+                        if (roomCount < 10) {
+                          setState(() => roomCount++);
+                        }
+                      },
                     ),
                   ),
                   const SizedBox(height: 20),

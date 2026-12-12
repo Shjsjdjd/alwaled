@@ -11,7 +11,6 @@ class HotelPaymentScreen extends StatelessWidget {
   final double totalPrice;
   final DateTime checkInDate;
   final DateTime checkOutDate;
-  final int guestCount;
   final int roomCount;
 
   const HotelPaymentScreen({
@@ -21,7 +20,6 @@ class HotelPaymentScreen extends StatelessWidget {
     required this.totalPrice,
     required this.checkInDate,
     required this.checkOutDate,
-    required this.guestCount,
     required this.roomCount,
   });
 
@@ -121,7 +119,6 @@ class HotelPaymentScreen extends StatelessWidget {
               ),
               const SizedBox(height: 25),
 
-              // Card payment method.
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
@@ -185,7 +182,6 @@ class HotelPaymentScreen extends StatelessWidget {
               ),
               const SizedBox(height: 14),
 
-              // Booking summary.
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(18),
@@ -220,10 +216,6 @@ class HotelPaymentScreen extends StatelessWidget {
                       _formatDate(checkOutDate),
                     ),
                     _summaryRow(
-                      l10n.guestCount,
-                      '$guestCount',
-                    ),
-                    _summaryRow(
                       l10n.roomCount,
                       '${selectedRooms.length}',
                     ),
@@ -249,7 +241,6 @@ class HotelPaymentScreen extends StatelessWidget {
 
               const SizedBox(height: 22),
 
-              // Demo payment notice.
               Container(
                 padding: const EdgeInsets.all(15),
                 decoration: BoxDecoration(
@@ -299,7 +290,6 @@ class HotelPaymentScreen extends StatelessWidget {
                                 totalPrice: totalPrice,
                                 checkInDate: checkInDate,
                                 checkOutDate: checkOutDate,
-                                guestCount: guestCount,
                               ),
                             ),
                           );
