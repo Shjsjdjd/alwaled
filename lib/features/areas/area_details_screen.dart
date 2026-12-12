@@ -1,9 +1,12 @@
+
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../hotels/hotels_screen.dart';
+import '../restaurants/restaurants_screen.dart';
 import '../restaurants/restaurant_details_screen.dart';
+import 'places_screen.dart';
 
 class AreaDetailsScreen extends StatelessWidget {
   const AreaDetailsScreen({super.key});
@@ -11,7 +14,8 @@ class AreaDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final isArabic =
+        Localizations.localeOf(context).languageCode == 'ar';
 
     return Scaffold(
       backgroundColor: AppTheme.ivory,
@@ -60,6 +64,7 @@ class AreaDetailsScreen extends StatelessWidget {
               ),
             ),
           ),
+
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.all(20),
@@ -83,9 +88,15 @@ class AreaDetailsScreen extends StatelessWidget {
                       color: AppTheme.labelSecondary,
                     ),
                   ),
+
                   const SizedBox(height: 28),
 
-                  _buildSectionTitle(l10n.topAttractions),
+                  // PLACES
+                  _buildSectionHeader(
+                    context,
+                    l10n.topAttractions,
+                    () => _openPlaces(context),
+                  ),
                   const SizedBox(height: 14),
 
                   _buildPlaceCard(
@@ -109,7 +120,12 @@ class AreaDetailsScreen extends StatelessWidget {
 
                   const SizedBox(height: 28),
 
-                  _buildSectionTitle(l10n.recommendedHotels),
+                  // HOTELS
+                  _buildSectionHeader(
+                    context,
+                    l10n.recommendedHotels,
+                    () => _openHotels(context),
+                  ),
                   const SizedBox(height: 14),
 
                   _buildPlaceCard(
@@ -130,7 +146,9 @@ class AreaDetailsScreen extends StatelessWidget {
                   ),
                   _buildPlaceCard(
                     icon: Icons.hotel_outlined,
-                    name: isArabic ? 'فندق المدينة القديمة' : 'Old City Hotel',
+                    name: isArabic
+                        ? 'فندق المدينة القديمة'
+                        : 'Old City Hotel',
                     subtitle: l10n.oldCityHotelSubtitle,
                     rating: '4.4',
                     onTap: () => _openHotels(context),
@@ -138,7 +156,12 @@ class AreaDetailsScreen extends StatelessWidget {
 
                   const SizedBox(height: 28),
 
-                  _buildSectionTitle(l10n.recommendedRestaurants),
+                  // RESTAURANTS
+                  _buildSectionHeader(
+                    context,
+                    l10n.recommendedRestaurants,
+                    () => _openRestaurants(context),
+                  ),
                   const SizedBox(height: 14),
 
                   _buildPlaceCard(
@@ -214,11 +237,67 @@ class AreaDetailsScreen extends StatelessWidget {
     );
   }
 
+  // SECTION HEADER WITH VIEW ALL BUTTON
+  Widget _buildSectionHeader(
+    BuildContext context,
+    String title,
+    VoidCallback onViewAll,
+  ) {
+    final isArabic =
+        Localizations.localeOf(context).languageCode == 'ar';
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Expanded(
+          child: Text(
+            title,
+            style: const TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: AppTheme.textDark,
+            ),
+          ),
+        ),
+        TextButton(
+          onPressed: onViewAll,
+          child: Text(
+            isArabic ? 'عرض الكل' : 'View All',
+            style: const TextStyle(
+              color: AppTheme.primaryGreen,
+              fontWeight: FontWeight.bold,
+              fontSize: 14,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // NAVIGATION
   void _openHotels(BuildContext context) {
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => const HotelsScreen(),
+      ),
+    );
+  }
+
+  void _openRestaurants(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const RestaurantsScreen(),
+      ),
+    );
+  }
+
+  void _openPlaces(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const PlacesScreen(),
       ),
     );
   }
@@ -251,17 +330,7 @@ class AreaDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSectionTitle(String title) {
-    return Text(
-      title,
-      style: const TextStyle(
-        fontSize: 20,
-        fontWeight: FontWeight.bold,
-        color: AppTheme.textDark,
-      ),
-    );
-  }
-
+  // PLACE CARD
   Widget _buildPlaceCard({
     required IconData icon,
     required String name,
