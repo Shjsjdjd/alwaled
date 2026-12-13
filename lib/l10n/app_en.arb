@@ -285,5 +285,13 @@
 "addressOldDamascus": "Old Damascus, Damascus",
 "addressDamascusSample": "Damascus (sample location)",
 "addressDamascusCenter": "Damascus City Center",
-"addressDamascus": "Damascus"
+"addressDamascus": "Damascus",
+"palmyraSite": "Palmyra Archaeological Site",
+"palmyraSiteSubtitle": "An ancient archaeological complex in the Syrian desert",
+"aleppoCitadel": "Aleppo Citadel",
+"aleppoCitadelSubtitle": "A historic fortress overlooking the city of Aleppo",
+"krakDesChevaliers": "Krak des Chevaliers",
+"krakDesChevaliersSubtitle": "A remarkable medieval castle in western Syria",
+"bosraAncientCity": "Ancient City of Bosra",
+"bosraAncientCitySubtitle": "A historic Roman city known for its remarkable theatre"
 }

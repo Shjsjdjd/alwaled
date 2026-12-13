@@ -837,4 +837,29 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get addressDamascus => 'دمشق';
+
+  @override
+  String get palmyraSite => 'موقع تدمر الأثري';
+
+  @override
+  String get palmyraSiteSubtitle => 'مجمع أثري قديم في قلب البادية السورية';
+
+  @override
+  String get aleppoCitadel => 'قلعة حلب';
+
+  @override
+  String get aleppoCitadelSubtitle => 'قلعة تاريخية تطل على مدينة حلب';
+
+  @override
+  String get krakDesChevaliers => 'قلعة الحصن';
+
+  @override
+  String get krakDesChevaliersSubtitle => 'قلعة تاريخية بارزة في غرب سوريا';
+
+  @override
+  String get bosraAncientCity => 'مدينة بصرى القديمة';
+
+  @override
+  String get bosraAncientCitySubtitle =>
+      'مدينة رومانية تاريخية تشتهر بمسرحها الأثري';
 }

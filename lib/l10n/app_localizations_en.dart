@@ -844,4 +844,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addressDamascus => 'Damascus';
+
+  @override
+  String get palmyraSite => 'Palmyra Archaeological Site';
+
+  @override
+  String get palmyraSiteSubtitle =>
+      'An ancient archaeological complex in the Syrian desert';
+
+  @override
+  String get aleppoCitadel => 'Aleppo Citadel';
+
+  @override
+  String get aleppoCitadelSubtitle =>
+      'A historic fortress overlooking the city of Aleppo';
+
+  @override
+  String get krakDesChevaliers => 'Krak des Chevaliers';
+
+  @override
+  String get krakDesChevaliersSubtitle =>
+      'A remarkable medieval castle in western Syria';
+
+  @override
+  String get bosraAncientCity => 'Ancient City of Bosra';
+
+  @override
+  String get bosraAncientCitySubtitle =>
+      'A historic Roman city known for its remarkable theatre';
 }

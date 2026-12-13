@@ -14,7 +14,7 @@ import '../../features/profile/profile_screen.dart';
 
 import '../../features/hotels/hotels_screen.dart';
 import '../../features/restaurants/restaurants_screen.dart';
-import '../../features/areas/area_details_screen.dart';
+import '../../features/areas/places_screen.dart';
 
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
@@ -25,6 +25,7 @@ class MainNavigation extends StatefulWidget {
 
 class _MainNavigationState extends State<MainNavigation> {
   int _selectedIndex = 0;
+  int _reservationsRefreshToken = 0;
 
   Future<void> _selectTab(int index) async {
     // Reservations require authentication.
@@ -44,6 +45,11 @@ class _MainNavigationState extends State<MainNavigation> {
     }
 
     setState(() {
+      // Refresh Reservations every time its tab is tapped.
+      if (index == 3) {
+        _reservationsRefreshToken++;
+      }
+
       _selectedIndex = index;
     });
   }
@@ -85,7 +91,7 @@ class _MainNavigationState extends State<MainNavigation> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => const AreaDetailsScreen(),
+        builder: (_) => const PlacesScreen(),
       ),
     );
   }
@@ -111,52 +117,53 @@ class _MainNavigationState extends State<MainNavigation> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+final isArabic =
+    Localizations.localeOf(context).languageCode == 'ar';
 
-    final isArabic =
-        Localizations.localeOf(context).languageCode == 'ar';
+final screens = [
+  HomeScreen(
+    onNavigate: _selectTab,
+    onProfileTap: _openProfile,
+    onParkingTap: _openParking,
+    onRestaurantsTap: _openRestaurants,
+    onHotelsTap: _openHotels,
+    onPlacesTap: _openPlaces,
+  ),
+  AssistantScreen(
+    onProfileTap: _openProfile,
+  ),
+  PlannerScreen(
+    onProfileTap: _openProfile,
+  ),
+  ReservationsScreen(
+    key: ValueKey(_reservationsRefreshToken),
+    onProfileTap: _openProfile,
+    refreshTrigger: _reservationsRefreshToken,
+  ),
+];
 
-    final screens = [
-      HomeScreen(
-        onNavigate: _selectTab,
-        onProfileTap: _openProfile,
-        onParkingTap: _openParking,
-        onRestaurantsTap: _openRestaurants,
-        onHotelsTap: _openHotels,
-        onPlacesTap: _openPlaces,
-      ),
-      AssistantScreen(
-        onProfileTap: _openProfile,
-      ),
-      PlannerScreen(
-        onProfileTap: _openProfile,
-      ),
-      ReservationsScreen(
-        onProfileTap: _openProfile,
-      ),
-    ];
-
-    final destinations = [
-      NavigationDestination(
-        icon: const Icon(Icons.home_outlined),
-        selectedIcon: const Icon(Icons.home),
-        label: l10n.home,
-      ),
-      NavigationDestination(
-        icon: const Icon(Icons.auto_awesome_outlined),
-        selectedIcon: const Icon(Icons.auto_awesome),
-        label: l10n.assistant,
-      ),
-      NavigationDestination(
-        icon: const Icon(Icons.map_outlined),
-        selectedIcon: const Icon(Icons.map),
-        label: l10n.planner,
-      ),
-      NavigationDestination(
-        icon: const Icon(Icons.confirmation_number_outlined),
-        selectedIcon: const Icon(Icons.confirmation_number),
-        label: l10n.reservations,
-      ),
-    ];
+final destinations = [
+  NavigationDestination(
+    icon: const Icon(Icons.home_outlined),
+    selectedIcon: const Icon(Icons.home),
+    label: l10n.home,
+  ),
+  NavigationDestination(
+    icon: const Icon(Icons.auto_awesome_outlined),
+    selectedIcon: const Icon(Icons.auto_awesome),
+    label: l10n.assistant,
+  ),
+  NavigationDestination(
+    icon: const Icon(Icons.map_outlined),
+    selectedIcon: const Icon(Icons.map),
+    label: l10n.planner,
+  ),
+  NavigationDestination(
+    icon: const Icon(Icons.confirmation_number_outlined),
+    selectedIcon: const Icon(Icons.confirmation_number),
+    label: l10n.reservations,
+  ),
+];
 
     return Scaffold(
       body: IndexedStack(

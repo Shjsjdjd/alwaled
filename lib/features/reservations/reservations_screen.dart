@@ -7,10 +7,12 @@ import 'booking_storage.dart';
 
 class ReservationsScreen extends StatefulWidget {
   final VoidCallback onProfileTap;
+  final int refreshTrigger;
 
   const ReservationsScreen({
     super.key,
     required this.onProfileTap,
+    this.refreshTrigger = 0,
   });
 
   @override
@@ -28,6 +30,15 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
   void initState() {
     super.initState();
     _loadBookings();
+  }
+
+  @override
+  void didUpdateWidget(covariant ReservationsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.refreshTrigger != widget.refreshTrigger) {
+      _loadBookings();
+    }
   }
 
   void _loadBookings() {

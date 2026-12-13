@@ -284,5 +284,13 @@
 "addressOldDamascus": "دمشق القديمة، دمشق",
 "addressDamascusSample": "دمشق (موقع تجريبي)",
 "addressDamascusCenter": "وسط مدينة دمشق",
-"addressDamascus": "دمشق"
+"addressDamascus": "دمشق",
+"palmyraSite": "موقع تدمر الأثري",
+"palmyraSiteSubtitle": "مجمع أثري قديم في قلب البادية السورية",
+"aleppoCitadel": "قلعة حلب",
+"aleppoCitadelSubtitle": "قلعة تاريخية تطل على مدينة حلب",
+"krakDesChevaliers": "قلعة الحصن",
+"krakDesChevaliersSubtitle": "قلعة تاريخية بارزة في غرب سوريا",
+"bosraAncientCity": "مدينة بصرى القديمة",
+"bosraAncientCitySubtitle": "مدينة رومانية تاريخية تشتهر بمسرحها الأثري"
 }

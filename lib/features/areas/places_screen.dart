@@ -14,22 +14,46 @@ class PlacesScreen extends StatelessWidget {
 
     final places = [
       {
-        'name': isArabic ? 'الجامع الأموي' : 'Umayyad Mosque',
+        'name': l10n.umayyadMosque,
         'subtitle': l10n.umayyadMosqueSubtitle,
         'rating': '4.9',
         'icon': Icons.mosque_outlined,
       },
       {
-        'name': isArabic ? 'قصر العظم' : 'Azm Palace',
+        'name': l10n.azmPalace,
         'subtitle': l10n.azmPalaceSubtitle,
         'rating': '4.7',
         'icon': Icons.account_balance_outlined,
       },
       {
-        'name': isArabic ? 'سوق الحميدية' : 'Al-Hamidiyya Souq',
+        'name': l10n.hamidiyyaSouq,
         'subtitle': l10n.hamidiyyaSouqSubtitle,
         'rating': '4.8',
         'icon': Icons.storefront_outlined,
+      },
+      {
+        'name': l10n.palmyraSite,
+        'subtitle': l10n.palmyraSiteSubtitle,
+        'rating': '4.9',
+        'icon': Icons.account_balance_outlined,
+      },
+      {
+        'name': l10n.aleppoCitadel,
+        'subtitle': l10n.aleppoCitadelSubtitle,
+        'rating': '4.8',
+        'icon': Icons.castle_outlined,
+      },
+      {
+        'name': l10n.krakDesChevaliers,
+        'subtitle': l10n.krakDesChevaliersSubtitle,
+        'rating': '4.9',
+        'icon': Icons.castle_outlined,
+      },
+      {
+        'name': l10n.bosraAncientCity,
+        'subtitle': l10n.bosraAncientCitySubtitle,
+        'rating': '4.7',
+        'icon': Icons.account_balance_outlined,
       },
     ];
 
@@ -51,9 +75,7 @@ class PlacesScreen extends StatelessWidget {
         padding: const EdgeInsets.all(20),
         children: [
           Text(
-            isArabic
-                ? 'اكتشف معالم دمشق'
-                : 'Explore Damascus',
+            isArabic ? 'اكتشف معالم سوريا' : 'Explore Syria',
             style: const TextStyle(
               fontSize: 25,
               fontWeight: FontWeight.bold,
@@ -63,8 +85,8 @@ class PlacesScreen extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             isArabic
-                ? 'استكشف أبرز المعالم التاريخية والثقافية في دمشق.'
-                : 'Discover the historical and cultural landmarks of Damascus.',
+                ? 'اكتشف أبرز المواقع الأثرية والمعالم التاريخية والثقافية في مختلف أنحاء سوريا.'
+                : 'Discover Syria’s remarkable archaeological sites, historic landmarks, and cultural attractions.',
             style: const TextStyle(
               fontSize: 15,
               height: 1.5,
@@ -72,7 +94,6 @@ class PlacesScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
-
           ...places.map((place) {
             return Container(
               margin: const EdgeInsets.only(bottom: 14),
@@ -100,8 +121,7 @@ class PlacesScreen extends StatelessWidget {
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
-                      crossAxisAlignment:
-                          CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           place['name'] as String,

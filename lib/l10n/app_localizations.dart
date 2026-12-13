@@ -1699,6 +1699,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Damascus'**
   String get addressDamascus;
+
+  /// No description provided for @palmyraSite.
+  ///
+  /// In en, this message translates to:
+  /// **'Palmyra Archaeological Site'**
+  String get palmyraSite;
+
+  /// No description provided for @palmyraSiteSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'An ancient archaeological complex in the Syrian desert'**
+  String get palmyraSiteSubtitle;
+
+  /// No description provided for @aleppoCitadel.
+  ///
+  /// In en, this message translates to:
+  /// **'Aleppo Citadel'**
+  String get aleppoCitadel;
+
+  /// No description provided for @aleppoCitadelSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A historic fortress overlooking the city of Aleppo'**
+  String get aleppoCitadelSubtitle;
+
+  /// No description provided for @krakDesChevaliers.
+  ///
+  /// In en, this message translates to:
+  /// **'Krak des Chevaliers'**
+  String get krakDesChevaliers;
+
+  /// No description provided for @krakDesChevaliersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A remarkable medieval castle in western Syria'**
+  String get krakDesChevaliersSubtitle;
+
+  /// No description provided for @bosraAncientCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Ancient City of Bosra'**
+  String get bosraAncientCity;
+
+  /// No description provided for @bosraAncientCitySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A historic Roman city known for its remarkable theatre'**
+  String get bosraAncientCitySubtitle;
 }
 
 class _AppLocalizationsDelegate
