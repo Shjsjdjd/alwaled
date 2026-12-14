@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -138,7 +139,6 @@ class _ParkingScreenState extends State<ParkingScreen> {
     );
   }
 
-  // Header with back button.
   Widget _buildHeader(AppLocalizations l10n) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -305,7 +305,7 @@ class _ParkingScreenState extends State<ParkingScreen> {
     return Column(
       children: locations.map((location) {
         return Padding(
-          padding: const EdgeInsets.only(bottom: 14),
+          padding: const EdgeInsets.only(bottom: 16),
           child: _buildParkingCard(location),
         );
       }).toList(),
@@ -317,102 +317,155 @@ class _ParkingScreenState extends State<ParkingScreen> {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: const Color(0xFFE8E6DE),
+          color: AppTheme.border,
         ),
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            location['name'],
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: AppTheme.textDark,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            location['distance'],
-            style: const TextStyle(
-              fontSize: 15,
-              color: AppTheme.labelSecondary,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            location['price'],
-            style: const TextStyle(
-              fontSize: 16,
-              color: AppTheme.primaryGreen,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 18),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: available
-                      ? const Color(0xFFDDE6E2)
-                      : const Color(0xFFF7F2E9),
-                  borderRadius: BorderRadius.circular(25),
-                ),
-                child: Text(
-                  location['status'],
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: available
-                        ? AppTheme.primaryGreen
-                        : const Color(0xFF6B4B16),
-                  ),
-                ),
-              ),
-              ElevatedButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) =>
-                          ParkingDetailsScreen(
-                        location: location,
+          // Visual header
+          SizedBox(
+            height: 165,
+            width: double.infinity,
+            child: Stack(
+              children: [
+                Container(
+                  width: double.infinity,
+                  height: double.infinity,
+                  color: AppTheme.surfaceOlive,
+                  child: Center(
+                    child: Container(
+                      width: 88,
+                      height: 88,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.75),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.local_parking_rounded,
+                        size: 48,
+                        color: AppTheme.primaryGreen,
                       ),
                     ),
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.primaryGreen,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 13,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
                   ),
                 ),
-                child: Text(
-                  AppLocalizations.of(context)!.viewDetails,
+
+                // Availability badge
+                Positioned(
+                  top: 14,
+                  right: 14,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: available
+                          ? const Color(0xFFDDE6E2)
+                          : const Color(0xFFF7F2E9),
+                      borderRadius: BorderRadius.circular(25),
+                    ),
+                    child: Text(
+                      location['status'],
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: available
+                            ? AppTheme.primaryGreen
+                            : const Color(0xFF6B4B16),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Parking information
+          Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  location['name'],
                   style: const TextStyle(
-                    fontSize: 15,
+                    fontSize: 19,
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.textDark,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.location_on_outlined,
+                      size: 19,
+                      color: AppTheme.labelSecondary,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        location['distance'],
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: AppTheme.labelSecondary,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  location['price'],
+                  style: const TextStyle(
+                    fontSize: 16,
+                    color: AppTheme.primaryGreen,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 18),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => ParkingDetailsScreen(
+                            location: location,
+                          ),
+                        ),
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.primaryGreen,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 15,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                    ),
+                    child: Text(
+                      AppLocalizations.of(context)!.viewDetails,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -583,7 +636,7 @@ class _ParkingScreenState extends State<ParkingScreen> {
               color: Colors.white,
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
-                color: const Color(0xFFE8E6DE),
+                color: AppTheme.border,
               ),
             ),
             child: const Row(
