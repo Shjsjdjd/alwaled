@@ -55,22 +55,31 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     if (result == AuthResult.success) {
       Navigator.pop(context, true);
-    } else if (result == AuthResult.emailAlreadyRegistered) {
-      final l10n = AppLocalizations.of(context)!;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            l10n.emailAlreadyRegistered,
-            style: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          backgroundColor: Colors.red,
-        ),
-      );
+      return;
     }
+
+    final l10n = AppLocalizations.of(context)!;
+
+    String message;
+
+    if (result == AuthResult.emailAlreadyRegistered) {
+      message = l10n.emailAlreadyRegistered;
+    } else {
+      message = 'Registration failed. Please check your connection and try again.';
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          message,
+          style: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        backgroundColor: Colors.red,
+      ),
+    );
   }
 
   @override
@@ -98,9 +107,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     size: 75,
                     color: AppTheme.primaryGreen,
                   ),
-
                   const SizedBox(height: 18),
-
                   Text(
                     l10n.registerTitle,
                     textAlign: TextAlign.center,
@@ -110,9 +117,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       color: AppTheme.primaryGreen,
                     ),
                   ),
-
                   const SizedBox(height: 10),
-
                   Text(
                     l10n.registerSubtitle,
                     textAlign: TextAlign.center,
@@ -122,11 +127,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-
                   const SizedBox(height: 30),
 
                   _label(l10n.fullName),
-
                   TextFormField(
                     controller: _nameController,
                     textCapitalization: TextCapitalization.words,
@@ -150,7 +153,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   const SizedBox(height: 20),
 
                   _label(l10n.emailAddress),
-
                   TextFormField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
@@ -182,7 +184,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   const SizedBox(height: 20),
 
                   _label(l10n.password),
-
                   TextFormField(
                     controller: _passwordController,
                     obscureText: _hidePassword,
@@ -211,7 +212,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                     ),
                     validator: (value) {
-                      if (value == null || value.length < 6) {
+                      if (value == null || value.length < 8) {
                         return l10n.passwordTooShort;
                       }
                       return null;
@@ -221,7 +222,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   const SizedBox(height: 20),
 
                   _label(l10n.confirmPassword),
-
                   TextFormField(
                     controller: _confirmPasswordController,
                     obscureText: _hideConfirmPassword,

@@ -49,22 +49,27 @@ class _LoginScreenState extends State<LoginScreen> {
 
     if (result == AuthResult.success) {
       Navigator.pop(context, true);
-    } else {
-      final l10n = AppLocalizations.of(context)!;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            l10n.loginFailed,
-            style: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          backgroundColor: Colors.red,
-        ),
-      );
+      return;
     }
+
+    final l10n = AppLocalizations.of(context)!;
+
+    final message = result == AuthResult.invalidCredentials
+        ? l10n.loginFailed
+        : 'Unable to connect to the server. Please try again.';
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          message,
+          style: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        backgroundColor: Colors.red,
+      ),
+    );
   }
 
   @override
@@ -92,9 +97,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     size: 85,
                     color: AppTheme.primaryGreen,
                   ),
-
                   const SizedBox(height: 20),
-
                   Text(
                     l10n.loginTitle,
                     textAlign: TextAlign.center,
@@ -104,9 +107,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       color: AppTheme.primaryGreen,
                     ),
                   ),
-
                   const SizedBox(height: 10),
-
                   Text(
                     l10n.loginSubtitle,
                     textAlign: TextAlign.center,
@@ -116,7 +117,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-
                   const SizedBox(height: 35),
 
                   Text(
@@ -127,9 +127,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       color: AppTheme.textDark,
                     ),
                   ),
-
                   const SizedBox(height: 9),
-
                   TextFormField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
@@ -168,9 +166,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       color: AppTheme.textDark,
                     ),
                   ),
-
                   const SizedBox(height: 9),
-
                   TextFormField(
                     controller: _passwordController,
                     obscureText: _hidePassword,
