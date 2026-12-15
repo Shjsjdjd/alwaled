@@ -1,8 +1,8 @@
-
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/main_header.dart';
+import '../../core/services/hotel_api_service.dart';
 import '../../l10n/app_localizations.dart';
 import 'hotel_details_screen.dart';
 
@@ -22,8 +22,19 @@ class _HotelsScreenState extends State<HotelsScreen> {
   final TextEditingController _searchController =
       TextEditingController();
 
+  List<Map<String, dynamic>> _hotels = [];
+
+  bool _isLoading = true;
+  String? _errorMessage;
+
   bool get _isArabic =>
       Localizations.localeOf(context).languageCode == 'ar';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadHotels();
+  }
 
   @override
   void dispose() {
@@ -31,46 +42,94 @@ class _HotelsScreenState extends State<HotelsScreen> {
     super.dispose();
   }
 
-  List<Map<String, String>> _getHotels(
-    AppLocalizations l10n,
-  ) {
-    return [
-      {
-        'name': 'Beit Zaman Hotel',
-        'subtitle': l10n.beitZamanSubtitle,
-        'rating': '4.6',
-      },
-      {
-        'name': 'Damascus Rose Hotel',
-        'subtitle': l10n.damascusRoseSubtitle,
-        'rating': '4.5',
-      },
-      {
-        'name': 'Old City Hotel',
-        'subtitle': l10n.oldCityHotelSubtitle,
-        'rating': '4.4',
-      },
-    ];
+  Future<void> _loadHotels() async {
+    if (mounted) {
+      setState(() {
+        _isLoading = true;
+        _errorMessage = null;
+      });
+    }
+
+    try {
+      final hotels = await HotelApiService.fetchHotels();
+
+      if (!mounted) return;
+
+      setState(() {
+        _hotels = hotels;
+        _isLoading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        _errorMessage = error.toString().replaceFirst('Exception: ', '');
+        _isLoading = false;
+      });
+    }
   }
 
-  List<Map<String, String>> _getFilteredHotels(
-    AppLocalizations l10n,
-  ) {
-    final hotels = _getHotels(l10n);
+  List<Map<String, dynamic>> get _filteredHotels {
     final query = _searchController.text.trim().toLowerCase();
 
-    if (query.isEmpty) return hotels;
+    if (query.isEmpty) return _hotels;
 
-    return hotels.where((hotel) {
-      return hotel['name']!.toLowerCase().contains(query) ||
-          hotel['subtitle']!.toLowerCase().contains(query);
+    return _hotels.where((hotel) {
+      final name = hotel['name']?.toString().toLowerCase() ?? '';
+      final description =
+          hotel['description']?.toString().toLowerCase() ?? '';
+      final area = hotel['Area']?.toString().toLowerCase() ?? '';
+
+      return name.contains(query) ||
+          description.contains(query) ||
+          area.contains(query);
     }).toList();
+  }
+
+  String _hotelName(Map<String, dynamic> hotel) {
+    return hotel['name']?.toString() ?? 'Hotel';
+  }
+
+  String _hotelDescription(Map<String, dynamic> hotel) {
+    final description = hotel['description']?.toString();
+
+    if (description == null || description.trim().isEmpty) {
+      return _isArabic
+          ? 'استكشف هذا الفندق وتعرّف على خيارات الإقامة المتاحة.'
+          : 'Explore this hotel and discover its available accommodation options.';
+    }
+
+    return description;
+  }
+
+  String _hotelRating(Map<String, dynamic> hotel) {
+    final rating = hotel['rating'];
+
+    if (rating == null) return '—';
+
+    if (rating is num) {
+      return rating.toStringAsFixed(1);
+    }
+
+    return rating.toString();
+  }
+
+  String _hotelCity(Map<String, dynamic> hotel) {
+    return hotel['City']?.toString() ?? 'Damascus';
+  }
+
+  int? _hotelId(Map<String, dynamic> hotel) {
+    final id = hotel['id'];
+
+    if (id is num) return id.toInt();
+
+    return int.tryParse(id?.toString() ?? '');
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final hotels = _getFilteredHotels(l10n);
+    final hotels = _filteredHotels;
 
     return Scaffold(
       backgroundColor: AppTheme.ivory,
@@ -90,9 +149,7 @@ class _HotelsScreenState extends State<HotelsScreen> {
                     Row(
                       children: [
                         IconButton(
-                          onPressed: () {
-                            Navigator.pop(context);
-                          },
+                          onPressed: () => Navigator.pop(context),
                           icon: Icon(
                             _isArabic
                                 ? Icons.arrow_forward_ios
@@ -136,23 +193,25 @@ class _HotelsScreenState extends State<HotelsScreen> {
                           ? 'الفنادق المتاحة في دمشق'
                           : 'Hotels in Damascus',
                       style: const TextStyle(
-                        fontSize: 16,
+                        fontSize: 17,
                         color: AppTheme.labelSecondary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: 16),
-                    if (hotels.isEmpty)
+
+                    if (_isLoading)
+                      _buildLoadingState()
+                    else if (_errorMessage != null)
+                      _buildErrorState()
+                    else if (hotels.isEmpty)
                       _buildEmptyState()
                     else
-                      ...hotels.map((hotel) {
-                        return _buildHotelCard(
-                          context: context,
-                          name: hotel['name']!,
-                          subtitle: hotel['subtitle']!,
-                          rating: hotel['rating']!,
-                        );
-                      }),
+                      ...hotels.map(
+                        (hotel) => _buildHotelCard(
+                          hotel: hotel,
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -221,11 +280,14 @@ class _HotelsScreenState extends State<HotelsScreen> {
   }
 
   Widget _buildHotelCard({
-    required BuildContext context,
-    required String name,
-    required String subtitle,
-    required String rating,
+    required Map<String, dynamic> hotel,
   }) {
+    final name = _hotelName(hotel);
+    final description = _hotelDescription(hotel);
+    final rating = _hotelRating(hotel);
+    final city = _hotelCity(hotel);
+    final hotelId = _hotelId(hotel);
+
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 18),
@@ -303,7 +365,9 @@ class _HotelsScreenState extends State<HotelsScreen> {
                 ),
                 const SizedBox(height: 7),
                 Text(
-                  subtitle,
+                  description,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: AppTheme.labelSecondary,
                     fontSize: 15,
@@ -322,7 +386,7 @@ class _HotelsScreenState extends State<HotelsScreen> {
                     const SizedBox(width: 5),
                     Expanded(
                       child: Text(
-                        AppLocalizations.of(context)!.damascus,
+                        city,
                         style: const TextStyle(
                           fontSize: 15,
                           color: AppTheme.labelSecondary,
@@ -337,21 +401,25 @@ class _HotelsScreenState extends State<HotelsScreen> {
                   width: double.infinity,
                   height: 48,
                   child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => HotelDetailsScreen(
-                            hotelName: name,
-                            description: subtitle,
-                            rating: rating,
-                          ),
-                        ),
-                      );
-                    },
+                    onPressed: hotelId == null
+                        ? null
+                        : () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => HotelDetailsScreen(
+                                  hotelId: hotelId,
+                                  hotelName: name,
+                                  description: description,
+                                  rating: rating,
+                                ),
+                              ),
+                            );
+                          },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.primaryGreen,
                       foregroundColor: Colors.white,
+                      disabledBackgroundColor: AppTheme.labelDisabled,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(30),
@@ -370,6 +438,65 @@ class _HotelsScreenState extends State<HotelsScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildLoadingState() {
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: 55),
+      child: Center(
+        child: CircularProgressIndicator(
+          color: AppTheme.primaryGreen,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildErrorState() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 40),
+        child: Column(
+          children: [
+            const Icon(
+              Icons.cloud_off_outlined,
+              size: 48,
+              color: AppTheme.labelSecondary,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              _isArabic
+                  ? 'تعذّر تحميل الفنادق'
+                  : 'Unable to load hotels',
+              style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.bold,
+                color: AppTheme.textDark,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              _errorMessage ?? '',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppTheme.labelSecondary,
+              ),
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: _loadHotels,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppTheme.primaryGreen,
+                foregroundColor: Colors.white,
+              ),
+              child: Text(
+                _isArabic ? 'إعادة المحاولة' : 'Try Again',
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

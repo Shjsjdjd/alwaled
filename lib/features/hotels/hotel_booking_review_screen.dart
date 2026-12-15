@@ -6,6 +6,7 @@ import 'hotel_room_selection.dart';
 import 'hotel_payment_screen.dart';
 
 class HotelBookingReviewScreen extends StatelessWidget {
+  final int hotelId;
   final String hotelName;
   final List<HotelRoomSelection> selectedRooms;
   final DateTime checkInDate;
@@ -14,6 +15,7 @@ class HotelBookingReviewScreen extends StatelessWidget {
 
   const HotelBookingReviewScreen({
     super.key,
+    required this.hotelId,
     required this.hotelName,
     required this.selectedRooms,
     required this.checkInDate,
@@ -229,7 +231,7 @@ class HotelBookingReviewScreen extends StatelessWidget {
                           children: [
                             const Expanded(
                               child: Text(
-                                'Total Amount',
+                                'Estimated Total',
                                 style: TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.bold,
@@ -260,8 +262,9 @@ class HotelBookingReviewScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: const Text(
-                      'Demo prices are temporary and will be replaced '
-                      'with actual hotel room prices after backend integration.',
+                      'This amount is an estimate based on the listed room '
+                      'prices. The server calculates and confirms the final '
+                      'booking amount before payment.',
                       style: TextStyle(
                         fontSize: 15,
                         height: 1.5,
@@ -288,6 +291,7 @@ class HotelBookingReviewScreen extends StatelessWidget {
                             context,
                             MaterialPageRoute(
                               builder: (context) => HotelPaymentScreen(
+                                hotelId: hotelId,
                                 hotelName: hotelName,
                                 selectedRooms: selectedRooms,
                                 totalPrice: totalPrice,

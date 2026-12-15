@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
@@ -5,12 +6,14 @@ import '../../l10n/app_localizations.dart';
 import 'hotel_availability_screen.dart';
 
 class HotelDetailsScreen extends StatefulWidget {
+  final int hotelId;
   final String hotelName;
   final String description;
   final String rating;
 
   const HotelDetailsScreen({
     super.key,
+    required this.hotelId,
     required this.hotelName,
     required this.description,
     required this.rating,
@@ -112,6 +115,7 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
       context,
       MaterialPageRoute(
         builder: (context) => HotelAvailabilityScreen(
+          hotelId: widget.hotelId,
           hotelName: widget.hotelName,
           checkInDate: checkInDate!,
           checkOutDate: checkOutDate!,

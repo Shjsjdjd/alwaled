@@ -131,8 +131,7 @@ class AuthService {
         final decoded = jsonDecode(response.body);
         final errors = decoded['errors'];
 
-        if (errors != null &&
-            errors['email'] != null) {
+        if (errors != null && errors['email'] != null) {
           return AuthResult.emailAlreadyRegistered;
         }
       }
@@ -177,7 +176,8 @@ class AuthService {
         return AuthResult.success;
       }
 
-      if (response.statusCode == 401) {
+      if (response.statusCode == 401 ||
+          response.statusCode == 422) {
         return AuthResult.invalidCredentials;
       }
 

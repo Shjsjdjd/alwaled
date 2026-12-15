@@ -6,6 +6,7 @@ import 'hotel_room_selection.dart';
 import 'hotel_card_screen.dart';
 
 class HotelPaymentScreen extends StatelessWidget {
+  final int hotelId;
   final String hotelName;
   final List<HotelRoomSelection> selectedRooms;
   final double totalPrice;
@@ -15,6 +16,7 @@ class HotelPaymentScreen extends StatelessWidget {
 
   const HotelPaymentScreen({
     super.key,
+    required this.hotelId,
     required this.hotelName,
     required this.selectedRooms,
     required this.totalPrice,
@@ -193,7 +195,6 @@ class HotelPaymentScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     _summaryRow('Hotel', hotelName),
-
                     const Divider(height: 20),
 
                     ...List.generate(selectedRooms.length, (index) {
@@ -231,7 +232,7 @@ class HotelPaymentScreen extends StatelessWidget {
                     const Divider(height: 28),
 
                     _summaryRow(
-                      l10n.totalLabel,
+                      'Estimated total',
                       '\$${totalPrice.toStringAsFixed(2)}',
                       isTotal: true,
                     ),
@@ -247,19 +248,21 @@ class HotelPaymentScreen extends StatelessWidget {
                   color: const Color(0xFFEAE3D2),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Row(
+                child: const Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(
-                      Icons.info_outline,
+                    Icon(
+                      Icons.lock_outline,
                       color: AppTheme.primaryGreen,
                       size: 22,
                     ),
-                    const SizedBox(width: 10),
+                    SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        l10n.demoPaymentNotice,
-                        style: const TextStyle(
+                        'Payments are processed securely through Stripe. '
+                        'The final amount is calculated by the server '
+                        'before payment.',
+                        style: TextStyle(
                           fontSize: 14,
                           height: 1.5,
                           fontWeight: FontWeight.w500,
@@ -285,6 +288,7 @@ class HotelPaymentScreen extends StatelessWidget {
                             context,
                             MaterialPageRoute(
                               builder: (context) => HotelCardScreen(
+                                hotelId: hotelId,
                                 hotelName: hotelName,
                                 selectedRooms: selectedRooms,
                                 totalPrice: totalPrice,
