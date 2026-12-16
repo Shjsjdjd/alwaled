@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_stripe/flutter_stripe.dart';
 
@@ -82,8 +81,17 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
       _isProcessing = true;
     });
 
+    String currentStage = 'Starting payment';
+
+    debugPrint('========== KAZDURA PAYMENT START ==========');
+
     try {
-      // Step 1: Create the pending hotel booking.
+      // STEP 1: Create hotel booking.
+
+      currentStage = 'Creating hotel booking';
+
+      debugPrint('[PAYMENT] $currentStage');
+
       final bookingResponse =
           await HotelApiService.createHotelBooking(
         hotelId: widget.hotelId,
@@ -91,6 +99,10 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
         checkOutDate: widget.checkOutDate,
         selectedRooms: widget.selectedRooms,
       );
+
+      debugPrint('[PAYMENT] Booking response received.');
+      debugPrint('[PAYMENT] Booking response keys: '
+          '${bookingResponse.keys.toList()}');
 
       final booking = _extractBooking(bookingResponse);
 
@@ -118,11 +130,23 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
         );
       }
 
-      // Step 2: Request a Stripe PaymentIntent.
+      debugPrint('[PAYMENT] Booking ID: $bookingId');
+      debugPrint('[PAYMENT] Server total: $serverTotal');
+
+      // STEP 2: Create Stripe PaymentIntent.
+
+      currentStage = 'Creating Stripe PaymentIntent';
+
+      debugPrint('[PAYMENT] $currentStage');
+
       final paymentResponse =
           await HotelApiService.createPaymentIntent(
         bookingId: bookingId,
       );
+
+      debugPrint('[PAYMENT] PaymentIntent response received.');
+      debugPrint('[PAYMENT] Payment response keys: '
+          '${paymentResponse.keys.toList()}');
 
       final clientSecret =
           paymentResponse['client_secret']?.toString();
@@ -143,11 +167,28 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
         );
       }
 
-      // Step 3: Configure Stripe.
+      debugPrint('[PAYMENT] Payment ID: $paymentId');
+      debugPrint('[PAYMENT] Client secret received: true');
+      debugPrint('[PAYMENT] Publishable key received: true');
+
+      // STEP 3: Configure Stripe.
+
+      currentStage = 'Configuring Stripe';
+
+      debugPrint('[PAYMENT] $currentStage');
+
       Stripe.publishableKey = publishableKey;
+
       await Stripe.instance.applySettings();
 
-      // Step 4: Initialize Stripe PaymentSheet.
+      debugPrint('[PAYMENT] Stripe settings applied.');
+
+      // STEP 4: Initialize PaymentSheet.
+
+      currentStage = 'Initializing Stripe PaymentSheet';
+
+      debugPrint('[PAYMENT] $currentStage');
+
       await Stripe.instance.initPaymentSheet(
         paymentSheetParameters: SetupPaymentSheetParameters(
           paymentIntentClientSecret: clientSecret,
@@ -156,14 +197,31 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
         ),
       );
 
-      // Step 5: Present Stripe's secure payment interface.
+      debugPrint('[PAYMENT] PaymentSheet initialized.');
+
+      // STEP 5: Present PaymentSheet.
+
+      currentStage = 'Presenting Stripe PaymentSheet';
+
+      debugPrint('[PAYMENT] $currentStage');
+
       await Stripe.instance.presentPaymentSheet();
 
-      // Step 6: Verify payment through Laravel.
+      debugPrint('[PAYMENT] PaymentSheet completed.');
+
+      // STEP 6: Verify payment through Laravel.
+
+      currentStage = 'Verifying payment with Laravel';
+
+      debugPrint('[PAYMENT] $currentStage');
+
       final verificationResponse =
           await HotelApiService.verifyPayment(
         paymentId: paymentId,
       );
+
+      debugPrint('[PAYMENT] Verification response keys: '
+          '${verificationResponse.keys.toList()}');
 
       final payment = verificationResponse['payment'];
 
@@ -173,15 +231,23 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
               ?.toString()
               .toUpperCase();
 
+      debugPrint('[PAYMENT] Verified payment status: $paymentStatus');
+
       if (paymentStatus != 'SUCCESS') {
         throw Exception(
-          'Payment has not been confirmed by the server.',
+          'Payment has not been confirmed by the server. '
+          'Current status: ${paymentStatus ?? 'Unknown'}',
         );
       }
 
       if (!mounted) return;
 
-      // Step 7: Show confirmation only after successful verification.
+      // STEP 7: Show confirmation.
+
+      currentStage = 'Opening booking confirmation';
+
+      debugPrint('[PAYMENT] $currentStage');
+
       Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(
@@ -196,20 +262,40 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
         ),
         (route) => route.isFirst,
       );
-    } on StripeException catch (error) {
+
+      debugPrint('========== PAYMENT SUCCESS ==========');
+    } on StripeException catch (error, stackTrace) {
+      debugPrint('========== STRIPE EXCEPTION ==========');
+      debugPrint('[PAYMENT] Failed stage: $currentStage');
+      debugPrint('[STRIPE] Exception: $error');
+      debugPrint('[STRIPE] Error details: ${error.error}');
+      debugPrint('[STRIPE] Error code: ${error.error.code}');
+      debugPrint(
+        '[STRIPE] Localized message: '
+        '${error.error.localizedMessage}',
+      );
+      debugPrint('[STRIPE] Stack trace: $stackTrace');
+
       if (!mounted) return;
 
       final message = error.error.localizedMessage ??
           'The payment was cancelled or could not be completed.';
 
       _showMessage(message);
-    } catch (error) {
+    } catch (error, stackTrace) {
+      debugPrint('========== PAYMENT EXCEPTION ==========');
+      debugPrint('[PAYMENT] Failed stage: $currentStage');
+      debugPrint('[PAYMENT] Error: $error');
+      debugPrint('[PAYMENT] Stack trace: $stackTrace');
+
       if (!mounted) return;
 
       _showMessage(
         error.toString().replaceFirst('Exception: ', ''),
       );
     } finally {
+      debugPrint('[PAYMENT] Processing finished.');
+
       if (mounted) {
         setState(() {
           _isProcessing = false;

@@ -1,5 +1,7 @@
+
 import 'package:flutter/material.dart';
 
+import '../../core/services/hotel_api_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/main_header.dart';
 import '../../l10n/app_localizations.dart';
@@ -41,8 +43,130 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
     }
   }
 
+  // Load local restaurant and parking bookings,
+  // and hotel bookings from Laravel.
   void _loadBookings() {
-    _bookingsFuture = BookingStorage.getBookings();
+    _bookingsFuture = _fetchAllBookings();
+  }
+
+  Future<List<Map<String, dynamic>>> _fetchAllBookings() async {
+    final localBookings = await BookingStorage.getBookings();
+
+    try {
+      final hotelBookings =
+          await HotelApiService.fetchMyHotelBookings();
+
+      final formattedHotelBookings = hotelBookings
+          .map(_formatHotelBooking)
+          .toList();
+
+      return [
+        ...localBookings,
+        ...formattedHotelBookings,
+      ];
+    } catch (error) {
+      debugPrint('Failed to retrieve hotel bookings: $error');
+
+      // Keep local reservations visible if the hotel API fails.
+      return localBookings;
+    }
+  }
+
+  // Convert Laravel hotel booking data into the format
+  // already used by the Reservations interface.
+  Map<String, dynamic> _formatHotelBooking(
+    Map<String, dynamic> booking,
+  ) {
+    final rawRooms = booking['rooms'];
+    final selectedRooms = <Map<String, dynamic>>[];
+
+    if (rawRooms is List) {
+      for (final item in rawRooms) {
+        if (item is! Map) continue;
+
+        final room = Map<String, dynamic>.from(item);
+
+        final quantity = room['quantity'] is num
+            ? (room['quantity'] as num).toInt()
+            : 1;
+
+        for (int i = 0; i < quantity; i++) {
+          selectedRooms.add({
+            'roomType': room['room_type']?.toString() ?? '-',
+            'nightlyPrice':
+                (room['price_per_night'] as num?)?.toDouble() ?? 0.0,
+          });
+        }
+      }
+    }
+
+    final payment = booking['payment'] is Map
+        ? Map<String, dynamic>.from(booking['payment'])
+        : <String, dynamic>{};
+
+    final rawStatus =
+        booking['status']?.toString().toLowerCase() ?? '';
+
+    final rawPaymentStatus =
+        (payment['status'] ?? booking['payment_status'])
+            ?.toString()
+            .toLowerCase();
+
+    final displayStatus = rawStatus == 'cancelled'
+        ? 'Cancelled'
+        : 'Confirmed';
+
+    String displayPaymentStatus;
+
+    switch (rawPaymentStatus) {
+      case 'success':
+        displayPaymentStatus = 'Paid';
+        break;
+      case 'pending':
+        displayPaymentStatus = 'Pending';
+        break;
+      case 'failed':
+        displayPaymentStatus = 'Failed';
+        break;
+      case 'refunded':
+        displayPaymentStatus = 'Refunded';
+        break;
+      default:
+        displayPaymentStatus = 'Unknown';
+    }
+
+    final roomCount = booking['room_count'] is num
+        ? (booking['room_count'] as num).toInt()
+        : selectedRooms.length;
+
+    return {
+      'bookingType': 'HOTEL',
+      'bookingReference':
+          booking['booking_reference']?.toString() ??
+              'HOTEL-${booking['id']}',
+      'hotelName': booking['hotel']?.toString() ?? '-',
+      'selectedRooms': selectedRooms,
+      'roomType': selectedRooms
+          .map((room) => room['roomType'])
+          .join(', '),
+      'checkInDate': booking['check_in']?.toString() ?? '',
+      'checkOutDate': booking['check_out']?.toString() ?? '',
+      'roomCount': roomCount,
+      'guestCount': '-',
+      'totalPrice':
+          (booking['total_price'] as num?)?.toDouble() ?? 0.0,
+      'currency': booking['currency']?.toString() ?? 'USD',
+      'status': displayStatus,
+      'paymentStatus': displayPaymentStatus,
+      'paymentMethod':
+          payment['payment_method']?.toString() ??
+              booking['payment_method']?.toString() ??
+              '-',
+      'transactionId':
+          payment['transaction_id']?.toString() ??
+              booking['transaction_id']?.toString(),
+      'createdAt': booking['created_at']?.toString() ?? '',
+    };
   }
 
   Future<void> _refreshBookings() async {
@@ -84,6 +208,12 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
         return 'مدفوع';
       case 'Not Required':
         return 'غير مطلوب';
+      case 'Pending':
+        return 'قيد الانتظار';
+      case 'Failed':
+        return 'فشل الدفع';
+      case 'Refunded':
+        return 'تم استرداد المبلغ';
       case 'Unknown':
         return 'غير معروف';
       default:
@@ -92,7 +222,9 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
   }
 
   String _paymentMethodLabel(String method) {
-    if (_isArabic && method == 'Credit / Debit Card') {
+    if (!_isArabic) return method;
+
+    if (method == 'Credit / Debit Card' || method == 'card') {
       return 'بطاقة ائتمان / خصم';
     }
 
@@ -360,7 +492,11 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
               paymentStatus,
               valueColor: rawPaymentStatus == 'Paid'
                   ? AppTheme.primaryGreen
-                  : Colors.orange.shade900,
+                  : rawPaymentStatus == 'Failed'
+                      ? Colors.red.shade800
+                      : rawPaymentStatus == 'Refunded'
+                          ? Colors.blue.shade800
+                          : Colors.orange.shade900,
             ),
             _detailRow(
               l10n.paymentMethod,

@@ -1,3 +1,4 @@
+
 import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -163,6 +164,25 @@ class HotelApiService {
         .timeout(_timeout);
 
     return _handleResponse(response);
+  }
+
+  // Fetch the authenticated user's hotel bookings from Laravel.
+  static Future<List<Map<String, dynamic>>> fetchMyHotelBookings() async {
+    final response = await http
+        .get(
+          Uri.parse(
+            '$_baseUrl/User/Bookings/Hotel/My_Bookings',
+          ),
+          headers: await _authenticatedHeaders(),
+        )
+        .timeout(_timeout);
+
+    final data = _handleResponse(response);
+
+    return _extractList(
+      data,
+      ['Hotel Bookings', 'hotel_bookings'],
+    );
   }
 
   // Handle Laravel responses and errors.
