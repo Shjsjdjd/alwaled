@@ -1,3 +1,4 @@
+
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -20,7 +21,7 @@ class AuthService {
   static String? currentUserEmail;
   static String? currentUserName;
 
-  static const String _baseUrl = 'http://10.0.2.2:8000/api';
+  static const String _baseUrl = 'http://127.0.0.1:8000/api';
   static const String _tokenKey = 'auth_token';
 
   static const FlutterSecureStorage _secureStorage =
@@ -35,6 +36,7 @@ class AuthService {
         'Content-Type': 'application/json',
       };
 
+  // LOAD EXISTING SESSION
   static Future<void> loadSession() async {
     final token = await _secureStorage.read(key: _tokenKey);
 
@@ -46,17 +48,25 @@ class AuthService {
     }
 
     try {
+      final uri = Uri.parse('$_baseUrl/User/auth/me');
+
+      debugPrint('[AUTH] Checking session: $uri');
+
       final response = await http.get(
-        Uri.parse('$_baseUrl/User/auth/me'),
+        uri,
         headers: {
           ..._headers,
           'Authorization': 'Bearer $token',
         },
       ).timeout(const Duration(seconds: 15));
 
+      debugPrint('[AUTH] Session status: ${response.statusCode}');
+      debugPrint('[AUTH] Session response: ${response.body}');
+
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body);
-        final user = decoded['data']['user'];
+        final data = decoded['data'];
+        final user = data['user'];
 
         final name = user['full_name']?.toString() ?? '';
         final email = user['email']?.toString() ?? '';
@@ -76,8 +86,10 @@ class AuthService {
       } else {
         await _clearSession();
       }
-    } catch (_) {
-      // Keep the saved token if the server is temporarily unavailable.
+    } catch (e, stackTrace) {
+      debugPrint('[AUTH] Session exception: $e');
+      debugPrint('[AUTH] Stack trace: $stackTrace');
+
       final prefs = await SharedPreferences.getInstance();
 
       currentUserName = prefs.getString(_nameKey);
@@ -87,14 +99,19 @@ class AuthService {
     }
   }
 
+  // REGISTER
   static Future<AuthResult> register({
     required String name,
     required String email,
     required String password,
   }) async {
+    final uri = Uri.parse('$_baseUrl/User/auth/register');
+
     try {
+      debugPrint('[AUTH] Register URL: $uri');
+
       final response = await http.post(
-        Uri.parse('$_baseUrl/User/auth/register'),
+        uri,
         headers: _headers,
         body: jsonEncode({
           'full_name': name.trim(),
@@ -105,6 +122,9 @@ class AuthService {
         }),
       ).timeout(const Duration(seconds: 15));
 
+      debugPrint('[AUTH] Register status: ${response.statusCode}');
+      debugPrint('[AUTH] Register response: ${response.body}');
+
       if (response.statusCode == 201 ||
           response.statusCode == 200) {
         final decoded = jsonDecode(response.body);
@@ -113,6 +133,7 @@ class AuthService {
         final token = data['token']?.toString();
 
         if (token == null || token.isEmpty) {
+          debugPrint('[AUTH] Registration response has no token.');
           return AuthResult.serverError;
         }
 
@@ -137,24 +158,37 @@ class AuthService {
       }
 
       return AuthResult.serverError;
-    } catch (_) {
+    } catch (e, stackTrace) {
+      debugPrint('[AUTH] Registration exception: $e');
+      debugPrint('[AUTH] Stack trace: $stackTrace');
+
       return AuthResult.serverError;
     }
   }
 
+  // LOGIN
   static Future<AuthResult> login({
     required String email,
     required String password,
   }) async {
+    final uri = Uri.parse('$_baseUrl/User/auth/login');
+
     try {
+      debugPrint('========== LOGIN DEBUG ==========');
+      debugPrint('[AUTH] Login URL: $uri');
+      debugPrint('[AUTH] Sending login request...');
+
       final response = await http.post(
-        Uri.parse('$_baseUrl/User/auth/login'),
+        uri,
         headers: _headers,
         body: jsonEncode({
           'email': email.trim().toLowerCase(),
           'password': password,
         }),
       ).timeout(const Duration(seconds: 15));
+
+      debugPrint('[AUTH] Login status: ${response.statusCode}');
+      debugPrint('[AUTH] Login response: ${response.body}');
 
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body);
@@ -163,6 +197,7 @@ class AuthService {
         final token = data['token']?.toString();
 
         if (token == null || token.isEmpty) {
+          debugPrint('[AUTH] Login succeeded but token is missing.');
           return AuthResult.serverError;
         }
 
@@ -173,20 +208,31 @@ class AuthService {
               email.trim().toLowerCase(),
         );
 
+        debugPrint('[AUTH] Login successful.');
+        debugPrint('========== LOGIN COMPLETE ==========');
+
         return AuthResult.success;
       }
 
       if (response.statusCode == 401 ||
           response.statusCode == 422) {
+        debugPrint('[AUTH] Invalid credentials.');
         return AuthResult.invalidCredentials;
       }
 
+      debugPrint('[AUTH] Unexpected login response.');
+
       return AuthResult.serverError;
-    } catch (_) {
+    } catch (e, stackTrace) {
+      debugPrint('[AUTH] LOGIN EXCEPTION: $e');
+      debugPrint('[AUTH] Stack trace: $stackTrace');
+      debugPrint('========== LOGIN FAILED ==========');
+
       return AuthResult.serverError;
     }
   }
 
+  // SAVE SESSION
   static Future<void> _saveSession({
     required String token,
     required String name,
@@ -209,28 +255,38 @@ class AuthService {
     currentUserEmail = email;
 
     isLoggedIn.value = true;
+
+    debugPrint('[AUTH] Session saved.');
   }
 
+  // LOGOUT
   static Future<void> logout() async {
     final token = await _secureStorage.read(key: _tokenKey);
 
     if (token != null && token.isNotEmpty) {
       try {
-        await http.post(
-          Uri.parse('$_baseUrl/User/auth/logout'),
+        final uri = Uri.parse('$_baseUrl/User/auth/logout');
+
+        debugPrint('[AUTH] Logout URL: $uri');
+
+        final response = await http.post(
+          uri,
           headers: {
             ..._headers,
             'Authorization': 'Bearer $token',
           },
         ).timeout(const Duration(seconds: 10));
-      } catch (_) {
-        // Clear the local session even if the server is unavailable.
+
+        debugPrint('[AUTH] Logout status: ${response.statusCode}');
+      } catch (e) {
+        debugPrint('[AUTH] Logout exception: $e');
       }
     }
 
     await _clearSession();
   }
 
+  // CLEAR SESSION
   static Future<void> _clearSession() async {
     final prefs = await SharedPreferences.getInstance();
 
@@ -241,5 +297,7 @@ class AuthService {
     currentUserEmail = null;
 
     isLoggedIn.value = false;
+
+    debugPrint('[AUTH] Local session cleared.');
   }
 }
