@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
@@ -10,6 +10,7 @@ class HotelDetailsScreen extends StatefulWidget {
   final String hotelName;
   final String description;
   final String rating;
+  final String? imageUrl;
 
   const HotelDetailsScreen({
     super.key,
@@ -17,6 +18,7 @@ class HotelDetailsScreen extends StatefulWidget {
     required this.hotelName,
     required this.description,
     required this.rating,
+    this.imageUrl,
   });
 
   @override
@@ -53,9 +55,7 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
 
     final selected = await showDatePicker(
       context: context,
-      initialDate: initialDate.isBefore(firstDate)
-          ? firstDate
-          : initialDate,
+      initialDate: initialDate.isBefore(firstDate) ? firstDate : initialDate,
       firstDate: firstDate,
       lastDate: DateTime(now.year + 2),
       builder: (context, child) {
@@ -79,8 +79,7 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
       if (isCheckIn) {
         checkInDate = selected;
 
-        if (checkOutDate != null &&
-            !checkOutDate!.isAfter(selected)) {
+        if (checkOutDate != null && !checkOutDate!.isAfter(selected)) {
           checkOutDate = null;
         }
       } else {
@@ -122,6 +121,45 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
           roomCount: roomCount,
         ),
       ),
+    );
+  }
+
+  Widget _hotelImagePlaceholder() {
+    return Container(
+      color: AppTheme.primaryGreen,
+      width: double.infinity,
+      height: double.infinity,
+      child: const Center(
+        child: Icon(
+          Icons.hotel,
+          size: 90,
+          color: Colors.white70,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHotelImage() {
+    final imageUrl = widget.imageUrl;
+
+    if (imageUrl == null || imageUrl.trim().isEmpty) {
+      return _hotelImagePlaceholder();
+    }
+
+    return CachedNetworkImage(
+      imageUrl: imageUrl,
+      cacheKey: imageUrl,
+      fit: BoxFit.cover,
+      width: double.infinity,
+      height: double.infinity,
+      memCacheWidth: 1400,
+      maxWidthDiskCache: 1400,
+      fadeInDuration: const Duration(milliseconds: 150),
+      placeholder: (context, url) => _hotelImagePlaceholder(),
+      errorWidget: (context, url, error) {
+        debugPrint('Hotel details image failed: $url | $error');
+        return _hotelImagePlaceholder();
+      },
     );
   }
 
@@ -274,14 +312,7 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
               background: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Container(
-                    color: AppTheme.primaryGreen,
-                    child: const Icon(
-                      Icons.hotel,
-                      size: 90,
-                      color: Colors.white70,
-                    ),
-                  ),
+                  _buildHotelImage(),
                   DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(

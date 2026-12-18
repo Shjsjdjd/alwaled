@@ -1,13 +1,13 @@
-
 import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
 import '../../features/hotels/hotel_room_selection.dart';
+import '../localization/app_language.dart';
 
 class HotelApiService {
-static const String _baseUrl = 'http://127.0.0.1:8000/api';
+  static const String _baseUrl = 'http://10.0.2.2:8000/api';
   static const Duration _timeout = Duration(seconds: 20);
 
   static const FlutterSecureStorage _storage =
@@ -15,11 +15,22 @@ static const String _baseUrl = 'http://127.0.0.1:8000/api';
 
   static const String _tokenKey = 'auth_token';
 
-  static const Map<String, String> _publicHeaders = {
-    'Accept': 'application/json',
-    'Content-Type': 'application/json',
-  };
+  // Always use the language currently selected in the app.
+  static Map<String, String> get _headers {
+    final languageCode =
+        AppLanguage.locale.value.languageCode.toLowerCase();
 
+    final language =
+        ['en', 'ar'].contains(languageCode) ? languageCode : 'en';
+
+    return {
+      'Accept': 'application/json',
+      'Content-Type': 'application/json',
+      'Accept-Language': language,
+    };
+  }
+
+  // Headers for authenticated requests.
   static Future<Map<String, String>> _authenticatedHeaders() async {
     final token = await _storage.read(key: _tokenKey);
 
@@ -28,7 +39,7 @@ static const String _baseUrl = 'http://127.0.0.1:8000/api';
     }
 
     return {
-      ..._publicHeaders,
+      ..._headers,
       'Authorization': 'Bearer $token',
     };
   }
@@ -40,7 +51,7 @@ static const String _baseUrl = 'http://127.0.0.1:8000/api';
     final response = await http
         .post(
           Uri.parse('$_baseUrl/User/hotels/All'),
-          headers: _publicHeaders,
+          headers: _headers,
           body: jsonEncode(filters),
         )
         .timeout(_timeout);
@@ -55,7 +66,7 @@ static const String _baseUrl = 'http://127.0.0.1:8000/api';
     final response = await http
         .get(
           Uri.parse('$_baseUrl/User/hotels/$hotelId'),
-          headers: _publicHeaders,
+          headers: _headers,
         )
         .timeout(_timeout);
 
@@ -76,7 +87,7 @@ static const String _baseUrl = 'http://127.0.0.1:8000/api';
     final response = await http
         .get(
           Uri.parse('$_baseUrl/User/hotels/RoomTypes/All/$hotelId'),
-          headers: _publicHeaders,
+          headers: _headers,
         )
         .timeout(_timeout);
 
@@ -152,7 +163,7 @@ static const String _baseUrl = 'http://127.0.0.1:8000/api';
     return _handleResponse(response);
   }
 
-  // Verify the payment through Laravel after Stripe completes.
+  // Verify payment through Laravel after Stripe completes.
   static Future<Map<String, dynamic>> verifyPayment({
     required int paymentId,
   }) async {
@@ -166,13 +177,11 @@ static const String _baseUrl = 'http://127.0.0.1:8000/api';
     return _handleResponse(response);
   }
 
-  // Fetch the authenticated user's hotel bookings from Laravel.
+  // Fetch the authenticated user's hotel bookings.
   static Future<List<Map<String, dynamic>>> fetchMyHotelBookings() async {
     final response = await http
         .get(
-          Uri.parse(
-            '$_baseUrl/User/Bookings/Hotel/My_Bookings',
-          ),
+          Uri.parse('$_baseUrl/User/Bookings/Hotel/My_Bookings'),
           headers: await _authenticatedHeaders(),
         )
         .timeout(_timeout);

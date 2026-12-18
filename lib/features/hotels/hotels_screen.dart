@@ -1,4 +1,6 @@
+
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/main_header.dart';
@@ -9,31 +11,35 @@ import 'hotel_details_screen.dart';
 class HotelsScreen extends StatefulWidget {
   final VoidCallback? onProfileTap;
 
-  const HotelsScreen({
-    super.key,
-    this.onProfileTap,
-  });
+  const HotelsScreen({super.key, this.onProfileTap});
 
   @override
   State<HotelsScreen> createState() => _HotelsScreenState();
 }
 
 class _HotelsScreenState extends State<HotelsScreen> {
-  final TextEditingController _searchController =
-      TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
 
   List<Map<String, dynamic>> _hotels = [];
 
   bool _isLoading = true;
   String? _errorMessage;
 
-  bool get _isArabic =>
-      Localizations.localeOf(context).languageCode == 'ar';
+  String? _loadedLanguageCode;
+  int _requestId = 0;
+
+  bool get _isArabic => Localizations.localeOf(context).languageCode == 'ar';
 
   @override
-  void initState() {
-    super.initState();
-    _loadHotels();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    final languageCode = Localizations.localeOf(context).languageCode;
+
+    if (_loadedLanguageCode != languageCode) {
+      _loadedLanguageCode = languageCode;
+      _loadHotels();
+    }
   }
 
   @override
@@ -43,6 +49,8 @@ class _HotelsScreenState extends State<HotelsScreen> {
   }
 
   Future<void> _loadHotels() async {
+    final currentRequestId = ++_requestId;
+
     if (mounted) {
       setState(() {
         _isLoading = true;
@@ -53,19 +61,49 @@ class _HotelsScreenState extends State<HotelsScreen> {
     try {
       final hotels = await HotelApiService.fetchHotels();
 
-      if (!mounted) return;
+      if (!mounted || currentRequestId != _requestId) return;
 
       setState(() {
         _hotels = hotels;
         _isLoading = false;
       });
+
+      // Preload images after the hotel list has rendered.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _preloadHotelImages(hotels);
+      });
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted || currentRequestId != _requestId) return;
 
       setState(() {
         _errorMessage = error.toString().replaceFirst('Exception: ', '');
         _isLoading = false;
       });
+    }
+  }
+
+  Future<void> _preloadHotelImages(
+    List<Map<String, dynamic>> hotels,
+  ) async {
+    for (final hotel in hotels) {
+      if (!mounted) return;
+
+      final url = _hotelImageUrl(hotel);
+
+      if (url == null) continue;
+
+      try {
+        await precacheImage(
+          CachedNetworkImageProvider(
+            url,
+            cacheKey: url,
+          ),
+          context,
+        );
+      } catch (error) {
+        debugPrint('Hotel image preload failed: $url | $error');
+      }
     }
   }
 
@@ -115,7 +153,7 @@ class _HotelsScreenState extends State<HotelsScreen> {
   }
 
   String _hotelCity(Map<String, dynamic> hotel) {
-    return hotel['City']?.toString() ?? 'Damascus';
+    return hotel['City']?.toString() ?? (_isArabic ? 'دمشق' : 'Damascus');
   }
 
   int? _hotelId(Map<String, dynamic> hotel) {
@@ -124,6 +162,87 @@ class _HotelsScreenState extends State<HotelsScreen> {
     if (id is num) return id.toInt();
 
     return int.tryParse(id?.toString() ?? '');
+  }
+
+  // Creates a smaller mobile-friendly image URL.
+  // The same URL is passed to the details screen for cache reuse.
+  String? _hotelImageUrl(Map<String, dynamic> hotel) {
+    final images = hotel['images'];
+
+    if (images is! List || images.isEmpty) return null;
+
+    for (final image in images) {
+      final rawUrl = image?.toString().trim();
+
+      if (rawUrl == null || rawUrl.isEmpty) continue;
+
+      final uri = Uri.tryParse(rawUrl);
+
+      if (uri == null ||
+          (uri.scheme != 'https' && uri.scheme != 'http')) {
+        continue;
+      }
+
+      // Optimise Unsplash images only.
+      if (uri.host == 'images.unsplash.com') {
+        final parameters = Map<String, String>.from(uri.queryParameters)
+          ..addAll({
+            'auto': 'format',
+            'fit': 'crop',
+            'w': '900',
+            'q': '75',
+          });
+
+        return uri.replace(queryParameters: parameters).toString();
+      }
+
+      return uri.toString();
+    }
+
+    return null;
+  }
+
+  Widget _hotelImagePlaceholder() {
+    return Container(
+      color: AppTheme.surfaceOlive,
+      width: double.infinity,
+      height: double.infinity,
+      child: Center(
+        child: Icon(
+          Icons.hotel_outlined,
+          size: 76,
+          color: AppTheme.primaryGreen.withValues(alpha: 0.75),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCachedHotelImage(String imageUrl) {
+    return CachedNetworkImage(
+      imageUrl: imageUrl,
+      cacheKey: imageUrl,
+      fit: BoxFit.cover,
+      width: double.infinity,
+      height: double.infinity,
+      memCacheWidth: 1000,
+      maxWidthDiskCache: 1000,
+      fadeInDuration: const Duration(milliseconds: 150),
+      placeholder: (context, url) {
+        return Container(
+          color: AppTheme.surfaceOlive,
+          child: const Center(
+            child: CircularProgressIndicator(
+              color: AppTheme.primaryGreen,
+              strokeWidth: 2,
+            ),
+          ),
+        );
+      },
+      errorWidget: (context, url, error) {
+        debugPrint('Hotel image failed: $url | $error');
+        return _hotelImagePlaceholder();
+      },
+    );
   }
 
   @override
@@ -137,9 +256,7 @@ class _HotelsScreenState extends State<HotelsScreen> {
         child: Column(
           children: [
             if (widget.onProfileTap != null)
-              MainHeader(
-                onProfileTap: widget.onProfileTap!,
-              ),
+              MainHeader(onProfileTap: widget.onProfileTap!),
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
@@ -199,7 +316,6 @@ class _HotelsScreenState extends State<HotelsScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-
                     if (_isLoading)
                       _buildLoadingState()
                     else if (_errorMessage != null)
@@ -207,11 +323,7 @@ class _HotelsScreenState extends State<HotelsScreen> {
                     else if (hotels.isEmpty)
                       _buildEmptyState()
                     else
-                      ...hotels.map(
-                        (hotel) => _buildHotelCard(
-                          hotel: hotel,
-                        ),
-                      ),
+                      ...hotels.map((hotel) => _buildHotelCard(hotel: hotel)),
                   ],
                 ),
               ),
@@ -233,22 +345,15 @@ class _HotelsScreenState extends State<HotelsScreen> {
       ),
       child: Row(
         children: [
-          const Icon(
-            Icons.search,
-            color: AppTheme.primaryGreen,
-            size: 23,
-          ),
+          const Icon(Icons.search, color: AppTheme.primaryGreen, size: 23),
           const SizedBox(width: 12),
           Expanded(
             child: TextField(
               controller: _searchController,
               onChanged: (_) => setState(() {}),
-              textDirection:
-                  _isArabic ? TextDirection.rtl : TextDirection.ltr,
+              textDirection: _isArabic ? TextDirection.rtl : TextDirection.ltr,
               decoration: InputDecoration(
-                hintText: _isArabic
-                    ? 'ابحث عن فندق...'
-                    : 'Search hotels...',
+                hintText: _isArabic ? 'ابحث عن فندق...' : 'Search hotels...',
                 hintStyle: const TextStyle(
                   color: AppTheme.textMuted,
                   fontSize: 14,
@@ -279,14 +384,13 @@ class _HotelsScreenState extends State<HotelsScreen> {
     );
   }
 
-  Widget _buildHotelCard({
-    required Map<String, dynamic> hotel,
-  }) {
+  Widget _buildHotelCard({required Map<String, dynamic> hotel}) {
     final name = _hotelName(hotel);
     final description = _hotelDescription(hotel);
     final rating = _hotelRating(hotel);
     final city = _hotelCity(hotel);
     final hotelId = _hotelId(hotel);
+    final imageUrl = _hotelImageUrl(hotel);
 
     return Container(
       width: double.infinity,
@@ -300,20 +404,16 @@ class _HotelsScreenState extends State<HotelsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
+          SizedBox(
             height: 165,
             width: double.infinity,
-            decoration: const BoxDecoration(
-              color: AppTheme.surfaceOlive,
-            ),
             child: Stack(
-              alignment: Alignment.center,
+              fit: StackFit.expand,
               children: [
-                Icon(
-                  Icons.hotel_outlined,
-                  size: 76,
-                  color: AppTheme.primaryGreen.withValues(alpha: 0.75),
-                ),
+                if (imageUrl != null)
+                  _buildCachedHotelImage(imageUrl)
+                else
+                  _hotelImagePlaceholder(),
                 Positioned(
                   top: 12,
                   right: 12,
@@ -357,6 +457,7 @@ class _HotelsScreenState extends State<HotelsScreen> {
               children: [
                 Text(
                   name,
+                  textAlign: _isArabic ? TextAlign.right : TextAlign.left,
                   style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
@@ -366,6 +467,7 @@ class _HotelsScreenState extends State<HotelsScreen> {
                 const SizedBox(height: 7),
                 Text(
                   description,
+                  textAlign: _isArabic ? TextAlign.right : TextAlign.left,
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -387,6 +489,7 @@ class _HotelsScreenState extends State<HotelsScreen> {
                     Expanded(
                       child: Text(
                         city,
+                        textAlign: _isArabic ? TextAlign.right : TextAlign.left,
                         style: const TextStyle(
                           fontSize: 15,
                           color: AppTheme.labelSecondary,
@@ -412,6 +515,7 @@ class _HotelsScreenState extends State<HotelsScreen> {
                                   hotelName: name,
                                   description: description,
                                   rating: rating,
+                                  imageUrl: imageUrl,
                                 ),
                               ),
                             );
@@ -466,9 +570,7 @@ class _HotelsScreenState extends State<HotelsScreen> {
             ),
             const SizedBox(height: 12),
             Text(
-              _isArabic
-                  ? 'تعذّر تحميل الفنادق'
-                  : 'Unable to load hotels',
+              _isArabic ? 'تعذّر تحميل الفنادق' : 'Unable to load hotels',
               style: const TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.bold,
@@ -491,9 +593,7 @@ class _HotelsScreenState extends State<HotelsScreen> {
                 backgroundColor: AppTheme.primaryGreen,
                 foregroundColor: Colors.white,
               ),
-              child: Text(
-                _isArabic ? 'إعادة المحاولة' : 'Try Again',
-              ),
+              child: Text(_isArabic ? 'إعادة المحاولة' : 'Try Again'),
             ),
           ],
         ),
@@ -514,9 +614,7 @@ class _HotelsScreenState extends State<HotelsScreen> {
             ),
             const SizedBox(height: 12),
             Text(
-              _isArabic
-                  ? 'لم يتم العثور على فنادق'
-                  : 'No hotels found',
+              _isArabic ? 'لم يتم العثور على فنادق' : 'No hotels found',
               style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,

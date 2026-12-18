@@ -23,6 +23,7 @@ dependencies:
   http: ^1.7.0
   flutter_secure_storage: ^11.2.0
   flutter_stripe: 13.1.0
+  cached_network_image: ^4.1.2
 
 dev_dependencies:
   flutter_test:
