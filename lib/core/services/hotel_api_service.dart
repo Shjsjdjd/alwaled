@@ -15,7 +15,6 @@ class HotelApiService {
 
   static const String _tokenKey = 'auth_token';
 
-  // Always use the language currently selected in the app.
   static Map<String, String> get _headers {
     final languageCode =
         AppLanguage.locale.value.languageCode.toLowerCase();
@@ -30,12 +29,14 @@ class HotelApiService {
     };
   }
 
-  // Headers for authenticated requests.
-  static Future<Map<String, String>> _authenticatedHeaders() async {
+  static Future<Map<String, String>>
+      _authenticatedHeaders() async {
     final token = await _storage.read(key: _tokenKey);
 
     if (token == null || token.isEmpty) {
-      throw Exception('Your session has expired. Please log in again.');
+      throw Exception(
+        'Your session has expired. Please log in again.',
+      );
     }
 
     return {
@@ -44,7 +45,10 @@ class HotelApiService {
     };
   }
 
-  // Fetch all hotels.
+  // ============================================================
+  // HOTELS
+  // ============================================================
+
   static Future<List<Map<String, dynamic>>> fetchHotels({
     Map<String, dynamic> filters = const {},
   }) async {
@@ -61,8 +65,9 @@ class HotelApiService {
     return _extractList(data, ['hotels']);
   }
 
-  // Fetch one hotel.
-  static Future<Map<String, dynamic>> fetchHotel(int hotelId) async {
+  static Future<Map<String, dynamic>> fetchHotel(
+    int hotelId,
+  ) async {
     final response = await http
         .get(
           Uri.parse('$_baseUrl/User/hotels/$hotelId'),
@@ -80,23 +85,26 @@ class HotelApiService {
     throw Exception('Hotel information was not found.');
   }
 
-  // Fetch room types for a hotel.
   static Future<List<Map<String, dynamic>>> fetchRoomTypes(
     int hotelId,
   ) async {
     final response = await http
         .get(
-          Uri.parse('$_baseUrl/User/hotels/RoomTypes/All/$hotelId'),
+          Uri.parse(
+            '$_baseUrl/User/hotels/RoomTypes/All/$hotelId',
+          ),
           headers: _headers,
         )
         .timeout(_timeout);
 
     final data = _handleResponse(response);
 
-    return _extractList(data, ['Room Types', 'room_types']);
+    return _extractList(
+      data,
+      ['Room Types', 'room_types'],
+    );
   }
 
-  // Create a pending hotel booking.
   static Future<Map<String, dynamic>> createHotelBooking({
     required int hotelId,
     required DateTime checkInDate,
@@ -131,7 +139,9 @@ class HotelApiService {
 
     final response = await http
         .post(
-          Uri.parse('$_baseUrl/User/Bookings/Hotel/Book_Create'),
+          Uri.parse(
+            '$_baseUrl/User/Bookings/Hotel/Book_Create',
+          ),
           headers: await _authenticatedHeaders(),
           body: jsonEncode({
             'hotel_id': hotelId,
@@ -146,7 +156,6 @@ class HotelApiService {
     return _handleResponse(response);
   }
 
-  // Request a Stripe PaymentIntent from Laravel.
   static Future<Map<String, dynamic>> createPaymentIntent({
     required int bookingId,
   }) async {
@@ -163,13 +172,14 @@ class HotelApiService {
     return _handleResponse(response);
   }
 
-  // Verify payment through Laravel after Stripe completes.
   static Future<Map<String, dynamic>> verifyPayment({
     required int paymentId,
   }) async {
     final response = await http
         .post(
-          Uri.parse('$_baseUrl/User/Payments/Verify/$paymentId'),
+          Uri.parse(
+            '$_baseUrl/User/Payments/Verify/$paymentId',
+          ),
           headers: await _authenticatedHeaders(),
         )
         .timeout(_timeout);
@@ -177,11 +187,13 @@ class HotelApiService {
     return _handleResponse(response);
   }
 
-  // Fetch the authenticated user's hotel bookings.
-  static Future<List<Map<String, dynamic>>> fetchMyHotelBookings() async {
+  static Future<List<Map<String, dynamic>>>
+      fetchMyHotelBookings() async {
     final response = await http
         .get(
-          Uri.parse('$_baseUrl/User/Bookings/Hotel/My_Bookings'),
+          Uri.parse(
+            '$_baseUrl/User/Bookings/Hotel/My_Bookings',
+          ),
           headers: await _authenticatedHeaders(),
         )
         .timeout(_timeout);
@@ -194,7 +206,134 @@ class HotelApiService {
     );
   }
 
-  // Handle Laravel responses and errors.
+  // ============================================================
+  // RESTAURANTS
+  // ============================================================
+
+  static Future<List<Map<String, dynamic>>> fetchRestaurants({
+    Map<String, dynamic> filters = const {},
+  }) async {
+    final response = await http
+        .post(
+          Uri.parse('$_baseUrl/User/restaurants/All'),
+          headers: _headers,
+          body: jsonEncode(filters),
+        )
+        .timeout(_timeout);
+
+    final data = _handleResponse(response);
+
+    return _extractList(data, ['restaurants']);
+  }
+
+  static Future<Map<String, dynamic>> fetchRestaurant(
+    int restaurantId,
+  ) async {
+    final response = await http
+        .get(
+          Uri.parse(
+            '$_baseUrl/User/restaurants/$restaurantId',
+          ),
+          headers: _headers,
+        )
+        .timeout(_timeout);
+
+    final data = _handleResponse(response);
+    final restaurant = data['restaurant'];
+
+    if (restaurant is Map) {
+      return Map<String, dynamic>.from(restaurant);
+    }
+
+    throw Exception('Restaurant information was not found.');
+  }
+
+  static Future<Map<String, dynamic>>
+      createRestaurantBooking({
+    required int restaurantId,
+    required DateTime startDateTime,
+    required DateTime endDateTime,
+    required int numberOfPeople,
+    String currency = 'USD',
+  }) async {
+    if (restaurantId <= 0) {
+      throw Exception('Invalid restaurant ID.');
+    }
+
+    if (numberOfPeople < 1 || numberOfPeople > 50) {
+      throw Exception(
+        'Number of people must be between 1 and 50.',
+      );
+    }
+
+    if (!endDateTime.isAfter(startDateTime)) {
+      throw Exception(
+        'Reservation end time must be after start time.',
+      );
+    }
+
+    final response = await http
+        .post(
+          Uri.parse(
+            '$_baseUrl/User/Bookings/Restaurant/Book_Create',
+          ),
+          headers: await _authenticatedHeaders(),
+          body: jsonEncode({
+            'restaurant_id': restaurantId,
+            'start_datetime':
+                startDateTime.toIso8601String(),
+            'end_datetime':
+                endDateTime.toIso8601String(),
+            'number_of_people': numberOfPeople,
+            'currency': currency,
+          }),
+        )
+        .timeout(_timeout);
+
+    return _handleResponse(response);
+  }
+
+  static Future<List<Map<String, dynamic>>>
+      fetchMyRestaurantBookings() async {
+    final response = await http
+        .get(
+          Uri.parse(
+            '$_baseUrl/User/Bookings/Restaurant/My_Bookings',
+          ),
+          headers: await _authenticatedHeaders(),
+        )
+        .timeout(_timeout);
+
+    final data = _handleResponse(response);
+
+    return _extractList(
+      data,
+      ['Restaurant Bookings', 'restaurant_bookings'],
+    );
+  }
+
+  static Future<Map<String, dynamic>>
+      cancelRestaurantBooking(int bookingId) async {
+    if (bookingId <= 0) {
+      throw Exception('Invalid booking ID.');
+    }
+
+    final response = await http
+        .post(
+          Uri.parse(
+            '$_baseUrl/User/Bookings/Restaurant/Cancel/$bookingId',
+          ),
+          headers: await _authenticatedHeaders(),
+        )
+        .timeout(_timeout);
+
+    return _handleResponse(response);
+  }
+
+  // ============================================================
+  // RESPONSE HANDLING
+  // ============================================================
+
   static Map<String, dynamic> _handleResponse(
     http.Response response,
   ) {
@@ -210,17 +349,31 @@ class HotelApiService {
 
     if (response.statusCode != 200 &&
         response.statusCode != 201) {
-      String message = 'Request failed (${response.statusCode}).';
+      String message =
+          'Request failed (${response.statusCode}).';
 
       if (decoded is Map) {
-        message = decoded['message']?.toString() ?? message;
+        message =
+            decoded['message']?.toString() ?? message;
+
+        final errors = decoded['errors'];
+
+        if (errors is Map && errors.isNotEmpty) {
+          final firstError = errors.values.first;
+
+          if (firstError is List && firstError.isNotEmpty) {
+            message = firstError.first.toString();
+          }
+        }
       }
 
       throw Exception(message);
     }
 
     if (decoded is! Map) {
-      throw Exception('Unexpected server response format.');
+      throw Exception(
+        'Unexpected server response format.',
+      );
     }
 
     final root = Map<String, dynamic>.from(decoded);
@@ -243,11 +396,15 @@ class HotelApiService {
       if (value is List) {
         return value
             .whereType<Map>()
-            .map((item) => Map<String, dynamic>.from(item))
+            .map(
+              (item) => Map<String, dynamic>.from(item),
+            )
             .toList();
       }
     }
 
-    throw Exception('Requested data was not found in the response.');
+    throw Exception(
+      'Requested data was not found in the response.',
+    );
   }
 }

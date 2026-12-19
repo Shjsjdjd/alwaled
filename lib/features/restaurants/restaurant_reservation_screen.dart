@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_theme.dart';
 import '../../core/auth/auth_service.dart';
 import '../../core/auth/auth_entry_screen.dart';
-import '../reservations/booking_storage.dart';
+import '../../core/services/hotel_api_service.dart';
+import '../../core/theme/app_theme.dart';
 
 class RestaurantReservationScreen extends StatefulWidget {
+  final int restaurantId;
   final String restaurantName;
 
   const RestaurantReservationScreen({
     super.key,
+    required this.restaurantId,
     required this.restaurantName,
   });
 
@@ -22,13 +24,14 @@ class _RestaurantReservationScreenState
     extends State<RestaurantReservationScreen> {
   DateTime selectedDate = DateTime.now().add(const Duration(days: 1));
   TimeOfDay selectedTime = const TimeOfDay(hour: 19, minute: 0);
+
   int numberOfPeople = 2;
   bool isSubmitting = false;
 
   bool get isArabic =>
       Localizations.localeOf(context).languageCode == 'ar';
 
-  String get _reservationTitle =>
+  String get reservationTitle =>
       isArabic ? 'حجز طاولة' : 'Reserve a Table';
 
   Future<void> _selectDate() async {
@@ -94,155 +97,88 @@ class _RestaurantReservationScreenState
       isSubmitting = true;
     });
 
-    if (!AuthService.isLoggedIn.value) {
-      final result = await Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const AuthEntryScreen(),
-        ),
+    try {
+      // Authentication check.
+      if (!AuthService.isLoggedIn.value) {
+        final result = await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const AuthEntryScreen(),
+          ),
+        );
+
+        if (!mounted) return;
+
+        if (result != true && !AuthService.isLoggedIn.value) {
+          setState(() {
+            isSubmitting = false;
+          });
+          return;
+        }
+      }
+
+      // Construct reservation date and time.
+      final startDateTime = DateTime(
+        selectedDate.year,
+        selectedDate.month,
+        selectedDate.day,
+        selectedTime.hour,
+        selectedTime.minute,
       );
 
-      if (!mounted) return;
-
-      if (result != true && !AuthService.isLoggedIn.value) {
+      if (!startDateTime.isAfter(DateTime.now())) {
         setState(() {
           isSubmitting = false;
         });
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              isArabic
+                  ? 'يرجى اختيار موعد حجز في المستقبل.'
+                  : 'Please select a future reservation time.',
+            ),
+          ),
+        );
+
         return;
       }
-    }
 
-    final startDateTime = DateTime(
-      selectedDate.year,
-      selectedDate.month,
-      selectedDate.day,
-      selectedTime.hour,
-      selectedTime.minute,
-    );
-
-    if (startDateTime.isBefore(DateTime.now())) {
-      setState(() {
-        isSubmitting = false;
-      });
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            isArabic
-                ? 'يرجى اختيار موعد حجز في المستقبل.'
-                : 'Please select a future reservation time.',
-          ),
-        ),
+      // Restaurant reservations last 90 minutes.
+      final endDateTime = startDateTime.add(
+        const Duration(minutes: 90),
       );
-      return;
-    }
 
-    final endDateTime = startDateTime.add(
-      const Duration(minutes: 90),
-    );
-
-    try {
-      final reference = await BookingStorage.saveRestaurantBooking(
-        restaurantName: widget.restaurantName,
-        numberOfPeople: numberOfPeople,
+      // Submit the reservation to the Laravel backend.
+      final response =
+          await HotelApiService.createRestaurantBooking(
+        restaurantId: widget.restaurantId,
         startDateTime: startDateTime,
         endDateTime: endDateTime,
+        numberOfPeople: numberOfPeople,
+        currency: 'USD',
       );
 
       if (!mounted) return;
 
+      final bookingId = response['id']?.toString() ??
+          response['booking_id']?.toString() ??
+          response['booking']?['id']?.toString();
+
+      final bookingReference =
+          response['booking_reference']?.toString() ??
+          response['reference']?.toString() ??
+          (bookingId != null ? 'REST-$bookingId' : 'N/A');
+
       setState(() {
         isSubmitting = false;
       });
 
-      await showDialog<void>(
-        context: context,
-        barrierDismissible: false,
-        builder: (dialogContext) {
-          return AlertDialog(
-            backgroundColor: AppTheme.ivory,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
-            ),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.check_circle,
-                  color: AppTheme.primaryGreen,
-                  size: 65,
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  isArabic ? 'تم تأكيد الحجز' : 'Reservation Confirmed',
-                  style: const TextStyle(
-                    color: AppTheme.primaryGreen,
-                    fontSize: 21,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  isArabic
-                      ? 'تم حجز طاولتك في ${widget.restaurantName} بنجاح.'
-                      : 'Your table at ${widget.restaurantName} has been reserved.',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: AppTheme.textDark,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    height: 1.5,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  isArabic ? 'رقم الحجز' : 'Booking Reference',
-                  style: const TextStyle(
-                    color: AppTheme.labelSecondary,
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 5),
-                SelectableText(
-                  reference,
-                  style: const TextStyle(
-                    color: AppTheme.primaryGreen,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 17,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.pop(dialogContext);
+      await _showSuccessDialog(bookingReference);
+    } catch (error, stackTrace) {
+      debugPrint('RESTAURANT BOOKING ERROR: $error');
+      debugPrint('$stackTrace');
 
-                      Navigator.of(context).popUntil(
-                        (route) => route.isFirst,
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.primaryGreen,
-                      foregroundColor: Colors.white,
-                    ),
-                    child: Text(
-                      isArabic ? 'تم' : 'Done',
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
-      );
-    } catch (_) {
       if (!mounted) return;
 
       setState(() {
@@ -254,11 +190,102 @@ class _RestaurantReservationScreenState
           content: Text(
             isArabic
                 ? 'تعذر إكمال الحجز. يرجى المحاولة مرة أخرى.'
-                : 'Unable to complete the reservation. Try again.',
+                : 'Unable to complete the reservation. Please try again.',
           ),
         ),
       );
     }
+  }
+
+  Future<void> _showSuccessDialog(String reference) async {
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return AlertDialog(
+          backgroundColor: AppTheme.ivory,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.check_circle,
+                color: AppTheme.primaryGreen,
+                size: 65,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                isArabic
+                    ? 'تم إرسال طلب الحجز'
+                    : 'Reservation Submitted',
+                style: const TextStyle(
+                  color: AppTheme.primaryGreen,
+                  fontSize: 21,
+                  fontWeight: FontWeight.bold,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                isArabic
+                    ? 'تم إرسال طلب حجز طاولتك في ${widget.restaurantName}. حالة الحجز: قيد الانتظار.'
+                    : 'Your table reservation request at ${widget.restaurantName} has been submitted. Status: Pending.',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: AppTheme.textDark,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  height: 1.5,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                isArabic ? 'رقم الحجز' : 'Booking Reference',
+                style: const TextStyle(
+                  color: AppTheme.labelSecondary,
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 5),
+              SelectableText(
+                reference,
+                style: const TextStyle(
+                  color: AppTheme.primaryGreen,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 17,
+                ),
+              ),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () {
+                    Navigator.pop(dialogContext);
+                    Navigator.of(context).popUntil(
+                      (route) => route.isFirst,
+                    );
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.primaryGreen,
+                    foregroundColor: Colors.white,
+                  ),
+                  child: Text(
+                    isArabic ? 'تم' : 'Done',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   String _formatDate(DateTime date) {
@@ -289,7 +316,7 @@ class _RestaurantReservationScreenState
         foregroundColor: AppTheme.primaryGreen,
         elevation: 0,
         title: Text(
-          _reservationTitle,
+          reservationTitle,
           style: const TextStyle(
             fontSize: 21,
             fontWeight: FontWeight.bold,
@@ -353,6 +380,7 @@ class _RestaurantReservationScreenState
                     isArabic ? 'عدد الأشخاص' : 'Number of People',
                   ),
                   const SizedBox(height: 10),
+
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 18,
@@ -388,7 +416,9 @@ class _RestaurantReservationScreenState
                                   });
                                 }
                               : null,
-                          icon: const Icon(Icons.remove_circle_outline),
+                          icon: const Icon(
+                            Icons.remove_circle_outline,
+                          ),
                           color: AppTheme.primaryGreen,
                         ),
                         Text(
@@ -400,14 +430,16 @@ class _RestaurantReservationScreenState
                           ),
                         ),
                         IconButton(
-                          onPressed: numberOfPeople < 20
+                          onPressed: numberOfPeople < 50
                               ? () {
                                   setState(() {
                                     numberOfPeople++;
                                   });
                                 }
                               : null,
-                          icon: const Icon(Icons.add_circle_outline),
+                          icon: const Icon(
+                            Icons.add_circle_outline,
+                          ),
                           color: AppTheme.primaryGreen,
                         ),
                       ],
@@ -434,8 +466,8 @@ class _RestaurantReservationScreenState
                         Expanded(
                           child: Text(
                             isArabic
-                                ? 'هذا حجز تجريبي. لا يلزم إجراء أي عملية دفع.'
-                                : 'This is a demonstration reservation. No payment is required.',
+                                ? 'لا يلزم الدفع الإلكتروني. يتم دفع قيمة الطعام مباشرة في المطعم. يخضع طلب الحجز لموافقة المطعم.'
+                                : 'No online payment is required. Pay for your meal directly at the restaurant. Your reservation request is subject to restaurant approval.',
                             style: const TextStyle(
                               color: AppTheme.textDark,
                               fontSize: 15,
@@ -457,11 +489,13 @@ class _RestaurantReservationScreenState
                 width: double.infinity,
                 height: 52,
                 child: ElevatedButton(
-                  onPressed: isSubmitting ? null : _confirmReservation,
+                  onPressed:
+                      isSubmitting ? null : _confirmReservation,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryGreen,
                     foregroundColor: Colors.white,
-                    disabledBackgroundColor: AppTheme.labelSecondary,
+                    disabledBackgroundColor:
+                        AppTheme.labelSecondary,
                     disabledForegroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
@@ -477,7 +511,9 @@ class _RestaurantReservationScreenState
                           ),
                         )
                       : Text(
-                          isArabic ? 'تأكيد الحجز' : 'Confirm Reservation',
+                          isArabic
+                              ? 'تأكيد الحجز'
+                              : 'Submit Reservation',
                           style: const TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.bold,

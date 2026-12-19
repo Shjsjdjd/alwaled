@@ -1,11 +1,9 @@
-
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../hotels/hotels_screen.dart';
 import '../restaurants/restaurants_screen.dart';
-import '../restaurants/restaurant_details_screen.dart';
 import 'places_screen.dart';
 
 class AreaDetailsScreen extends StatelessWidget {
@@ -64,7 +62,6 @@ class AreaDetailsScreen extends StatelessWidget {
               ),
             ),
           ),
-
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.all(20),
@@ -88,7 +85,6 @@ class AreaDetailsScreen extends StatelessWidget {
                       color: AppTheme.labelSecondary,
                     ),
                   ),
-
                   const SizedBox(height: 28),
 
                   // PLACES
@@ -98,7 +94,6 @@ class AreaDetailsScreen extends StatelessWidget {
                     () => _openPlaces(context),
                   ),
                   const SizedBox(height: 14),
-
                   _buildPlaceCard(
                     icon: Icons.mosque_outlined,
                     name: isArabic ? 'الجامع الأموي' : 'Umayyad Mosque',
@@ -117,7 +112,6 @@ class AreaDetailsScreen extends StatelessWidget {
                     subtitle: l10n.hamidiyyaSouqSubtitle,
                     rating: '4.8',
                   ),
-
                   const SizedBox(height: 28),
 
                   // HOTELS
@@ -127,7 +121,6 @@ class AreaDetailsScreen extends StatelessWidget {
                     () => _openHotels(context),
                   ),
                   const SizedBox(height: 14),
-
                   _buildPlaceCard(
                     icon: Icons.hotel_outlined,
                     name: isArabic ? 'فندق بيت زمان' : 'Beit Zaman Hotel',
@@ -153,7 +146,6 @@ class AreaDetailsScreen extends StatelessWidget {
                     rating: '4.4',
                     onTap: () => _openHotels(context),
                   ),
-
                   const SizedBox(height: 28),
 
                   // RESTAURANTS
@@ -163,70 +155,27 @@ class AreaDetailsScreen extends StatelessWidget {
                     () => _openRestaurants(context),
                   ),
                   const SizedBox(height: 14),
-
                   _buildPlaceCard(
                     icon: Icons.restaurant_outlined,
                     name: isArabic ? 'مطعم نارنج' : 'Naranj Restaurant',
                     subtitle: l10n.naranjDescription,
                     rating: '4.8',
-                    onTap: () => _openRestaurant(
-                      context,
-                      name: isArabic ? 'مطعم نارنج' : 'Naranj Restaurant',
-                      description: l10n.naranjDescription,
-                      address: l10n.addressOldDamascus,
-                      imageUrl:
-                          'https://images.unsplash.com/photo-1414235077428-338989a2e8c0',
-                      rating: 4.8,
-                      averagePrice: 25,
-                      openingHours: isArabic
-                          ? '12:00 م - 11:00 م'
-                          : '12:00 PM - 11:00 PM',
-                      cuisine: l10n.cuisineSyrian,
-                    ),
+                    onTap: () => _openRestaurants(context),
                   ),
-
                   _buildPlaceCard(
                     icon: Icons.restaurant_outlined,
                     name: isArabic ? 'بيت ستي' : 'Beit Sitti',
                     subtitle: l10n.beitSittiDescription,
                     rating: '4.7',
-                    onTap: () => _openRestaurant(
-                      context,
-                      name: isArabic ? 'بيت ستي' : 'Beit Sitti',
-                      description: l10n.beitSittiDescription,
-                      address: l10n.addressDamascusSample,
-                      imageUrl:
-                          'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4',
-                      rating: 4.7,
-                      averagePrice: 20,
-                      openingHours: isArabic
-                          ? '1:00 م - 10:00 م'
-                          : '1:00 PM - 10:00 PM',
-                      cuisine: l10n.cuisineSyrian,
-                    ),
+                    onTap: () => _openRestaurants(context),
                   ),
-
                   _buildPlaceCard(
                     icon: Icons.restaurant_outlined,
                     name: isArabic ? 'المائدة الشامية' : 'Levant Table',
                     subtitle: l10n.levantTableDescription,
                     rating: '4.6',
-                    onTap: () => _openRestaurant(
-                      context,
-                      name: isArabic ? 'المائدة الشامية' : 'Levant Table',
-                      description: l10n.levantTableDescription,
-                      address: l10n.addressDamascusCenter,
-                      imageUrl:
-                          'https://images.unsplash.com/photo-1514933651103-005eec06c04b',
-                      rating: 4.6,
-                      averagePrice: 30,
-                      openingHours: isArabic
-                          ? '12:00 م - 12:00 ص'
-                          : '12:00 PM - 12:00 AM',
-                      cuisine: l10n.cuisineLebanese,
-                    ),
+                    onTap: () => _openRestaurants(context),
                   ),
-
                   const SizedBox(height: 30),
                 ],
               ),
@@ -237,7 +186,6 @@ class AreaDetailsScreen extends StatelessWidget {
     );
   }
 
-  // SECTION HEADER WITH VIEW ALL BUTTON
   Widget _buildSectionHeader(
     BuildContext context,
     String title,
@@ -274,7 +222,6 @@ class AreaDetailsScreen extends StatelessWidget {
     );
   }
 
-  // NAVIGATION
   void _openHotels(BuildContext context) {
     Navigator.push(
       context,
@@ -302,35 +249,6 @@ class AreaDetailsScreen extends StatelessWidget {
     );
   }
 
-  void _openRestaurant(
-    BuildContext context, {
-    required String name,
-    required String description,
-    required String address,
-    required String imageUrl,
-    required double rating,
-    required double averagePrice,
-    required String openingHours,
-    required String cuisine,
-  }) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => RestaurantDetailsScreen(
-          name: name,
-          description: description,
-          address: address,
-          imageUrl: imageUrl,
-          rating: rating,
-          averagePrice: averagePrice,
-          openingHours: openingHours,
-          cuisine: cuisine,
-        ),
-      ),
-    );
-  }
-
-  // PLACE CARD
   Widget _buildPlaceCard({
     required IconData icon,
     required String name,

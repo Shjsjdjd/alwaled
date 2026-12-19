@@ -1,12 +1,16 @@
-
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/services/hotel_api_service.dart';
 import '../../l10n/app_localizations.dart';
 import 'restaurant_details_screen.dart';
 
 class Restaurant {
+  final int id;
   final String name;
+  final String description;
+  final String address;
   final String imageUrl;
   final double rating;
   final double averagePrice;
@@ -14,121 +18,140 @@ class Restaurant {
   final String cuisine;
 
   const Restaurant({
+    required this.id,
     required this.name,
+    required this.description,
+    required this.address,
     required this.imageUrl,
     required this.rating,
     required this.averagePrice,
     required this.openingHours,
     required this.cuisine,
   });
+
+  factory Restaurant.fromJson(
+    Map<String, dynamic> json,
+    bool isArabic,
+  ) {
+    String localizedValue(dynamic value) {
+      if (value == null) return '';
+
+      if (value is Map) {
+        final languageValue = value[isArabic ? 'ar' : 'en'];
+        final fallbackValue = value['en'] ?? value['ar'];
+
+        return (languageValue ?? fallbackValue ?? '').toString();
+      }
+
+      return value.toString();
+    }
+
+    double numberValue(dynamic value) {
+      if (value is num) return value.toDouble();
+
+      return double.tryParse(value?.toString() ?? '') ?? 0;
+    }
+
+    final images = json['images'];
+
+    String imageUrl = '';
+
+    if (images is List && images.isNotEmpty) {
+      imageUrl = images.first.toString();
+    } else if (images is String) {
+      imageUrl = images;
+    }
+
+    final cuisineValue = json['cuisine'] ??
+        json['category'] ??
+        json['cuisine_type'] ??
+        '';
+
+    return Restaurant(
+      id: int.tryParse(json['id']?.toString() ?? '') ?? 0,
+      name: localizedValue(json['name']),
+      description: localizedValue(json['description']),
+      address: localizedValue(json['address']),
+      imageUrl: imageUrl,
+      rating: numberValue(json['rating']),
+      averagePrice: numberValue(json['average_price']),
+      openingHours: localizedValue(json['opening_hours']),
+      cuisine: localizedValue(cuisineValue),
+    );
+  }
 }
 
 class RestaurantsScreen extends StatefulWidget {
   const RestaurantsScreen({super.key});
 
   @override
-  State<RestaurantsScreen> createState() => _RestaurantsScreenState();
+  State<RestaurantsScreen> createState() =>
+      _RestaurantsScreenState();
 }
 
 class _RestaurantsScreenState extends State<RestaurantsScreen> {
   final TextEditingController _searchController =
       TextEditingController();
 
+  late Future<List<Restaurant>> _restaurantsFuture;
+
   String _selectedCategory = 'All';
+  String? _loadedLanguageCode;
 
-  final List<String> _categories = [
-    'All',
-    'Syrian',
-    'Lebanese',
-    'Italian',
-    'International',
-  ];
+  bool get isArabic =>
+      Localizations.localeOf(context).languageCode == 'ar';
 
-  final List<Restaurant> _restaurants = const [
-    Restaurant(
-      name: 'Naranj Restaurant',
-      imageUrl:
-          'https://images.unsplash.com/photo-1414235077428-338989a2e8c0',
-      rating: 4.8,
-      averagePrice: 25,
-      openingHours: '12:00 PM - 11:00 PM',
-      cuisine: 'Syrian',
-    ),
-    Restaurant(
-      name: 'Beit Sitti',
-      imageUrl:
-          'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4',
-      rating: 4.7,
-      averagePrice: 20,
-      openingHours: '1:00 PM - 10:00 PM',
-      cuisine: 'Syrian',
-    ),
-    Restaurant(
-      name: 'Levant Table',
-      imageUrl:
-          'https://images.unsplash.com/photo-1514933651103-005eec06c04b',
-      rating: 4.6,
-      averagePrice: 30,
-      openingHours: '12:00 PM - 12:00 AM',
-      cuisine: 'Lebanese',
-    ),
-    Restaurant(
-      name: 'Olive Garden',
-      imageUrl:
-          'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4',
-      rating: 4.5,
-      averagePrice: 35,
-      openingHours: '11:00 AM - 11:00 PM',
-      cuisine: 'Italian',
-    ),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _restaurantsFuture = Future.value([]);
+  }
 
-  String _localizedDescription(
-    AppLocalizations l10n,
-    String restaurantName,
-  ) {
-    switch (restaurantName) {
-      case 'Naranj Restaurant':
-        return l10n.naranjDescription;
-      case 'Beit Sitti':
-        return l10n.beitSittiDescription;
-      case 'Levant Table':
-        return l10n.levantTableDescription;
-      default:
-        return l10n.oliveGardenDescription;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    final languageCode =
+        Localizations.localeOf(context).languageCode;
+
+    if (_loadedLanguageCode != languageCode) {
+      _loadedLanguageCode = languageCode;
+      _restaurantsFuture = _loadRestaurants();
     }
   }
 
-  String _localizedAddress(
-    AppLocalizations l10n,
-    String restaurantName,
-  ) {
-    switch (restaurantName) {
-      case 'Naranj Restaurant':
-        return l10n.addressOldDamascus;
-      case 'Beit Sitti':
-        return l10n.addressDamascusSample;
-      case 'Levant Table':
-        return l10n.addressDamascusCenter;
-      default:
-        return l10n.addressDamascus;
-    }
+  Future<List<Restaurant>> _loadRestaurants() async {
+    final response = await HotelApiService.fetchRestaurants();
+
+    return response
+        .map((json) => Restaurant.fromJson(json, isArabic))
+        .where(
+          (restaurant) =>
+              restaurant.id > 0 && restaurant.name.isNotEmpty,
+        )
+        .toList();
   }
 
-  String _localizedCuisine(
-    AppLocalizations l10n,
-    String cuisine,
-  ) {
-    switch (cuisine) {
-      case 'Syrian':
-        return l10n.cuisineSyrian;
-      case 'Lebanese':
-        return l10n.cuisineLebanese;
-      case 'Italian':
-        return l10n.cuisineItalian;
-      default:
-        return l10n.cuisineInternational;
-    }
+  Future<void> _refreshRestaurants() async {
+    final future = _loadRestaurants();
+
+    setState(() {
+      _restaurantsFuture = future;
+    });
+
+    await future;
+  }
+
+  List<String> _categoriesFor(List<Restaurant> restaurants) {
+    final categories = restaurants
+        .map((restaurant) => restaurant.cuisine.trim())
+        .where((cuisine) => cuisine.isNotEmpty)
+        .toSet()
+        .toList();
+
+    categories.sort();
+
+    return ['All', ...categories];
   }
 
   String _localizedCategory(
@@ -144,21 +167,23 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
         return l10n.cuisineLebanese;
       case 'Italian':
         return l10n.cuisineItalian;
-      default:
+      case 'International':
         return l10n.cuisineInternational;
+      default:
+        return category;
     }
   }
 
-  List<Restaurant> _filteredRestaurants(AppLocalizations l10n) {
-    final query = _searchController.text.toLowerCase();
+  List<Restaurant> _filteredRestaurants(
+    List<Restaurant> restaurants,
+  ) {
+    final query = _searchController.text.trim().toLowerCase();
 
-    return _restaurants.where((restaurant) {
+    return restaurants.where((restaurant) {
       final matchesSearch =
           restaurant.name.toLowerCase().contains(query) ||
-          _localizedAddress(
-            l10n,
-            restaurant.name,
-          ).toLowerCase().contains(query);
+          restaurant.address.toLowerCase().contains(query) ||
+          restaurant.description.toLowerCase().contains(query);
 
       final matchesCategory =
           _selectedCategory == 'All' ||
@@ -168,37 +193,22 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
     }).toList();
   }
 
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
-
-  void _openRestaurantDetails(
-    Restaurant restaurant,
-    AppLocalizations l10n,
-  ) {
+  void _openRestaurantDetails(Restaurant restaurant) {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => RestaurantDetailsScreen(
+        builder: (_) => RestaurantDetailsScreen(
+          restaurantId: restaurant.id,
           name: restaurant.name,
-          description: _localizedDescription(
-            l10n,
-            restaurant.name,
-          ),
-          address: _localizedAddress(
-            l10n,
-            restaurant.name,
-          ),
+          description: restaurant.description,
+          address: restaurant.address,
           imageUrl: restaurant.imageUrl,
           rating: restaurant.rating,
           averagePrice: restaurant.averagePrice,
           openingHours: restaurant.openingHours,
-          cuisine: _localizedCuisine(
-            l10n,
-            restaurant.cuisine,
-          ),
+          cuisine: restaurant.cuisine.isEmpty
+              ? (isArabic ? 'غير محدد' : 'Not specified')
+              : restaurant.cuisine,
         ),
       ),
     );
@@ -238,15 +248,18 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
     );
   }
 
-  Widget _buildCategoryFilters(AppLocalizations l10n) {
+  Widget _buildCategoryFilters(
+    List<String> categories,
+    AppLocalizations l10n,
+  ) {
     return SizedBox(
       height: 44,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        itemCount: _categories.length,
+        itemCount: categories.length,
         separatorBuilder: (_, _) => const SizedBox(width: 10),
         itemBuilder: (context, index) {
-          final category = _categories[index];
+          final category = categories[index];
           final selected = _selectedCategory == category;
 
           return ChoiceChip(
@@ -279,10 +292,7 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
     );
   }
 
-  Widget _buildRestaurantCard(
-    Restaurant restaurant,
-    AppLocalizations l10n,
-  ) {
+  Widget _buildRestaurantCard(Restaurant restaurant) {
     return Card(
       margin: const EdgeInsets.only(bottom: 18),
       color: Colors.white,
@@ -292,32 +302,24 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () {
-          _openRestaurantDetails(restaurant, l10n);
-        },
+        onTap: () => _openRestaurantDetails(restaurant),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Stack(
               children: [
-                Image.network(
-                  restaurant.imageUrl,
-                  height: 185,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) {
-                    return Container(
-                      height: 185,
-                      width: double.infinity,
-                      color: const Color(0xFFE5E9E5),
-                      child: const Icon(
-                        Icons.restaurant,
-                        size: 55,
-                        color: AppTheme.primaryGreen,
+                restaurant.imageUrl.isEmpty
+                    ? _imagePlaceholder()
+                    : CachedNetworkImage(
+                        imageUrl: restaurant.imageUrl,
+                        cacheKey: restaurant.imageUrl,
+                        height: 185,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                        placeholder: (_, _) => _imagePlaceholder(),
+                        errorWidget: (_, _, _) =>
+                            _imagePlaceholder(),
                       ),
-                    );
-                  },
-                ),
                 Positioned(
                   top: 12,
                   right: 12,
@@ -339,7 +341,7 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          restaurant.rating.toString(),
+                          restaurant.rating.toStringAsFixed(1),
                           style: const TextStyle(
                             color: AppTheme.textDark,
                             fontWeight: FontWeight.bold,
@@ -365,43 +367,43 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
                       color: AppTheme.textDark,
                     ),
                   ),
-                  const SizedBox(height: 7),
-                  Text(
-                    _localizedDescription(
-                      l10n,
-                      restaurant.name,
-                    ),
-                    style: const TextStyle(
-                      color: AppTheme.labelSecondary,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      height: 1.5,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.location_on_outlined,
-                        size: 19,
-                        color: AppTheme.primaryGreen,
+                  if (restaurant.description.isNotEmpty) ...[
+                    const SizedBox(height: 7),
+                    Text(
+                      restaurant.description,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppTheme.labelSecondary,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        height: 1.5,
                       ),
-                      const SizedBox(width: 5),
-                      Expanded(
-                        child: Text(
-                          _localizedAddress(
-                            l10n,
-                            restaurant.name,
-                          ),
-                          style: const TextStyle(
-                            fontSize: 15,
-                            color: AppTheme.labelSecondary,
-                            fontWeight: FontWeight.w600,
+                    ),
+                  ],
+                  if (restaurant.address.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.location_on_outlined,
+                          size: 19,
+                          color: AppTheme.primaryGreen,
+                        ),
+                        const SizedBox(width: 5),
+                        Expanded(
+                          child: Text(
+                            restaurant.address,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              color: AppTheme.labelSecondary,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
+                      ],
+                    ),
+                  ],
                   const SizedBox(height: 9),
                   Row(
                     children: [
@@ -411,22 +413,20 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
                         color: AppTheme.primaryGreen,
                       ),
                       const SizedBox(width: 5),
-                      Text(
-                        _localizedCuisine(
-                          l10n,
-                          restaurant.cuisine,
-                        ),
-                        style: const TextStyle(
-                          fontSize: 15,
-                          color: AppTheme.labelSecondary,
-                          fontWeight: FontWeight.w600,
+                      Expanded(
+                        child: Text(
+                          restaurant.cuisine.isEmpty
+                              ? (isArabic ? 'مطعم' : 'Restaurant')
+                              : restaurant.cuisine,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            color: AppTheme.labelSecondary,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
-                      const Spacer(),
                       Text(
-                        l10n.averagePrice(
-                          restaurant.averagePrice.toStringAsFixed(0),
-                        ),
+                        '\$${restaurant.averagePrice.toStringAsFixed(0)}',
                         style: const TextStyle(
                           color: AppTheme.primaryGreen,
                           fontWeight: FontWeight.bold,
@@ -435,25 +435,29 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 9),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.access_time,
-                        size: 19,
-                        color: AppTheme.primaryGreen,
-                      ),
-                      const SizedBox(width: 5),
-                      Text(
-                        restaurant.openingHours,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: AppTheme.labelSecondary,
-                          fontWeight: FontWeight.w600,
+                  if (restaurant.openingHours.isNotEmpty) ...[
+                    const SizedBox(height: 9),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.access_time,
+                          size: 19,
+                          color: AppTheme.primaryGreen,
                         ),
-                      ),
-                    ],
-                  ),
+                        const SizedBox(width: 5),
+                        Expanded(
+                          child: Text(
+                            restaurant.openingHours,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: AppTheme.labelSecondary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -463,10 +467,69 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
     );
   }
 
+  Widget _imagePlaceholder() {
+    return Container(
+      height: 185,
+      width: double.infinity,
+      color: const Color(0xFFE5E9E5),
+      child: const Icon(
+        Icons.restaurant,
+        size: 55,
+        color: AppTheme.primaryGreen,
+      ),
+    );
+  }
+
+  Widget _buildErrorState() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.cloud_off_outlined,
+              size: 55,
+              color: AppTheme.labelSecondary,
+            ),
+            const SizedBox(height: 15),
+            Text(
+              isArabic
+                  ? 'تعذر تحميل المطاعم.'
+                  : 'Unable to load restaurants.',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: AppTheme.textDark,
+                fontSize: 17,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 12),
+            ElevatedButton(
+              onPressed: () {
+                setState(() {
+                  _restaurantsFuture = _loadRestaurants();
+                });
+              },
+              child: Text(
+                isArabic ? 'إعادة المحاولة' : 'Retry',
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final restaurants = _filteredRestaurants(l10n);
 
     return Scaffold(
       backgroundColor: AppTheme.ivory,
@@ -510,37 +573,85 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
                   const SizedBox(height: 18),
                   _buildSearchField(l10n),
                   const SizedBox(height: 15),
-                  _buildCategoryFilters(l10n),
                 ],
               ),
             ),
             Expanded(
-              child: restaurants.isEmpty
-                  ? Center(
-                      child: Text(
-                        l10n.noRestaurantsFound,
-                        style: const TextStyle(
-                          color: AppTheme.labelSecondary,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w600,
+              child: FutureBuilder<List<Restaurant>>(
+                future: _restaurantsFuture,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState ==
+                      ConnectionState.waiting) {
+                    return const Center(
+                      child: CircularProgressIndicator(
+                        color: AppTheme.primaryGreen,
+                      ),
+                    );
+                  }
+
+                  if (snapshot.hasError) {
+                    return _buildErrorState();
+                  }
+
+                  final allRestaurants = snapshot.data ?? [];
+                  final categories =
+                      _categoriesFor(allRestaurants);
+
+                  if (!categories.contains(_selectedCategory)) {
+                    _selectedCategory = 'All';
+                  }
+
+                  final restaurants =
+                      _filteredRestaurants(allRestaurants);
+
+                  return Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                        ),
+                        child: _buildCategoryFilters(
+                          categories,
+                          l10n,
                         ),
                       ),
-                    )
-                  : ListView.builder(
-                      padding: const EdgeInsets.fromLTRB(
-                        20,
-                        5,
-                        20,
-                        20,
+                      const SizedBox(height: 12),
+                      Expanded(
+                        child: restaurants.isEmpty
+                            ? Center(
+                                child: Text(
+                                  l10n.noRestaurantsFound,
+                                  style: const TextStyle(
+                                    color: AppTheme.labelSecondary,
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              )
+                            : RefreshIndicator(
+                                color: AppTheme.primaryGreen,
+                                onRefresh: _refreshRestaurants,
+                                child: ListView.builder(
+                                  padding:
+                                      const EdgeInsets.fromLTRB(
+                                    20,
+                                    5,
+                                    20,
+                                    20,
+                                  ),
+                                  itemCount: restaurants.length,
+                                  itemBuilder: (context, index) {
+                                    return _buildRestaurantCard(
+                                      restaurants[index],
+                                    );
+                                  },
+                                ),
+                              ),
                       ),
-                      itemCount: restaurants.length,
-                      itemBuilder: (context, index) {
-                        return _buildRestaurantCard(
-                          restaurants[index],
-                          l10n,
-                        );
-                      },
-                    ),
+                    ],
+                  );
+                },
+              ),
             ),
           ],
         ),
