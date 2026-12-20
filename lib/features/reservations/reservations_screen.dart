@@ -59,9 +59,13 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
   Future<List<Map<String, dynamic>>> _fetchAllBookings() async {
     final localBookings = await BookingStorage.getBookings();
 
+    final formattedHotelBookings = <Map<String, dynamic>>[];
+    final formattedRestaurantBookings = <Map<String, dynamic>>[];
+
     debugPrint('========== RESERVATIONS DEBUG ==========');
     debugPrint('Local bookings: ${localBookings.length}');
 
+    // Fetch hotel reservations independently.
     try {
       final hotelBookings =
           await HotelApiService.fetchMyHotelBookings();
@@ -69,39 +73,62 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
       debugPrint('Hotel bookings received: ${hotelBookings.length}');
       debugPrint('Raw hotel bookings: $hotelBookings');
 
-      final formattedHotelBookings = <Map<String, dynamic>>[];
-
       for (final booking in hotelBookings) {
         try {
-          final formattedBooking = _formatHotelBooking(booking);
-
-          formattedHotelBookings.add(formattedBooking);
-
-          debugPrint('Formatted hotel booking: $formattedBooking');
+          formattedHotelBookings.add(
+            _formatHotelBooking(booking),
+          );
         } catch (error, stackTrace) {
-          debugPrint('HOTEL BOOKING FORMATTING ERROR: $error');
+          debugPrint('HOTEL FORMATTING ERROR: $error');
           debugPrint('$stackTrace');
         }
       }
-
-      // Reverse hotel bookings so the newest hotel booking appears first
-      // when the ListView reverses the combined reservations list.
-      final allBookings = [
-        ...localBookings,
-        ...formattedHotelBookings.reversed,
-      ];
-
-      debugPrint('Total reservations: ${allBookings.length}');
-      debugPrint('Hotel reservations: ${formattedHotelBookings.length}');
-      debugPrint('========================================');
-
-      return allBookings;
     } catch (error, stackTrace) {
-      debugPrint('HOTEL RESERVATIONS REQUEST FAILED: $error');
+      debugPrint('HOTEL REQUEST FAILED: $error');
       debugPrint('$stackTrace');
-
-      return localBookings;
     }
+
+    // Fetch restaurant reservations independently.
+    try {
+      final restaurantBookings =
+          await HotelApiService.fetchMyRestaurantBookings();
+
+      debugPrint(
+        'Restaurant bookings received: ${restaurantBookings.length}',
+      );
+      debugPrint('Raw restaurant bookings: $restaurantBookings');
+
+      for (final booking in restaurantBookings) {
+        try {
+          formattedRestaurantBookings.add(
+            _formatRestaurantBooking(booking),
+          );
+        } catch (error, stackTrace) {
+          debugPrint('RESTAURANT FORMATTING ERROR: $error');
+          debugPrint('$stackTrace');
+        }
+      }
+    } catch (error, stackTrace) {
+      debugPrint('RESTAURANT REQUEST FAILED: $error');
+      debugPrint('$stackTrace');
+    }
+
+    // Local parking bookings remain unchanged.
+    // Hotel and restaurant bookings come from Laravel.
+    final allBookings = [
+      ...localBookings,
+      ...formattedHotelBookings.reversed,
+      ...formattedRestaurantBookings.reversed,
+    ];
+
+    debugPrint('Total reservations: ${allBookings.length}');
+    debugPrint('Hotel reservations: ${formattedHotelBookings.length}');
+    debugPrint(
+      'Restaurant reservations: ${formattedRestaurantBookings.length}',
+    );
+    debugPrint('========================================');
+
+    return allBookings;
   }
 
   Map<String, dynamic> _formatHotelBooking(
@@ -201,6 +228,39 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
     };
   }
 
+  Map<String, dynamic> _formatRestaurantBooking(
+    Map<String, dynamic> booking,
+  ) {
+    final rawStatus =
+        booking['status']?.toString().toLowerCase().trim() ?? '';
+
+    final displayStatus = switch (rawStatus) {
+      'cancelled' || 'canceled' => 'Cancelled',
+      'pending' => 'Pending',
+      'confirmed' => 'Confirmed',
+      'completed' => 'Completed',
+      'rejected' => 'Rejected',
+      _ => 'Unknown',
+    };
+
+    final id = _toInt(booking['id']);
+
+    return {
+      'bookingType': 'RESTAURANT',
+      'backendBookingId': id,
+      'bookingReference': 'RESTAURANT-$id',
+      'restaurantName': booking['restaurant']?.toString() ?? '-',
+      'startDateTime': booking['start_datetime']?.toString() ?? '',
+      'endDateTime': booking['end_datetime']?.toString() ?? '',
+      'numberOfPeople':
+          booking['number_of_people']?.toString() ?? '-',
+      'status': displayStatus,
+      'paymentStatus': 'Not Required',
+      'totalPrice': _toDouble(booking['total_price']),
+      'currency': booking['currency']?.toString() ?? 'USD',
+    };
+  }
+
   Future<void> _refreshBookings() async {
     setState(_loadBookings);
     await _bookingsFuture;
@@ -273,19 +333,41 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
   }
 
   bool _canCancel(Map<String, dynamic> booking) {
+    // Hotel cancellation remains disabled.
     if (_isHotelBooking(booking)) return false;
+
+    if (_isRestaurantBooking(booking)) {
+      final status = booking['status']?.toString();
+
+      // Laravel allows pending and confirmed restaurant bookings.
+      if (status != 'Pending' && status != 'Confirmed') {
+        return false;
+      }
+
+      final dateString =
+          booking['startDateTime']?.toString() ?? '';
+
+      final date = DateTime.tryParse(dateString);
+
+      if (date == null) return false;
+
+      // Cancellation is only possible before the reservation starts.
+      return date.isAfter(DateTime.now());
+    }
+
+    // Preserve existing parking cancellation rules.
     if (booking['status'] != 'Confirmed') return false;
 
-    final dateString = _isRestaurantBooking(booking)
-        ? booking['startDateTime']?.toString() ?? ''
-        : booking['date']?.toString() ?? '';
-
+    final dateString = booking['date']?.toString() ?? '';
     final date = DateTime.tryParse(dateString);
+
     if (date == null) return false;
 
     final now = DateTime.now();
 
-    return date.isAfter(DateTime(now.year, now.month, now.day));
+    return date.isAfter(
+      DateTime(now.year, now.month, now.day),
+    );
   }
 
   Future<void> _cancelBooking(
@@ -318,19 +400,32 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
     if (confirmed != true) return;
 
     try {
-      final updates = <String, dynamic>{
-        'status': 'Cancelled',
-        'cancelledAt': DateTime.now().toIso8601String(),
-      };
+      if (_isRestaurantBooking(booking)) {
+        // Restaurant cancellation must be performed by Laravel.
+        final bookingId = _toInt(booking['backendBookingId']);
 
-      if (!_isRestaurantBooking(booking)) {
-        updates['refundStatus'] = 'Refund Processed (Demo)';
+        if (bookingId <= 0) {
+          throw Exception('Invalid restaurant booking ID.');
+        }
+
+        await HotelApiService.cancelRestaurantBooking(bookingId);
+
+        debugPrint(
+          'Restaurant booking $bookingId cancelled successfully.',
+        );
+      } else {
+        // Preserve existing local parking cancellation.
+        final updates = <String, dynamic>{
+          'status': 'Cancelled',
+          'cancelledAt': DateTime.now().toIso8601String(),
+          'refundStatus': 'Refund Processed (Demo)',
+        };
+
+        await BookingStorage.updateBooking(
+          booking['bookingReference'].toString(),
+          updates,
+        );
       }
-
-      await BookingStorage.updateBooking(
-        booking['bookingReference'].toString(),
-        updates,
-      );
 
       if (!mounted) return;
 
@@ -344,13 +439,17 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
           backgroundColor: AppTheme.primaryGreen,
         ),
       );
-    } catch (error) {
+    } catch (error, stackTrace) {
       debugPrint('RESERVATION CANCELLATION ERROR: $error');
+      debugPrint('$stackTrace');
 
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.cancellationFailed)),
+        SnackBar(
+          content: Text(l10n.cancellationFailed),
+          backgroundColor: Colors.red.shade800,
+        ),
       );
     }
   }
@@ -727,7 +826,7 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
     Map<String, dynamic> booking,
     AppLocalizations l10n,
   ) {
-    final status = booking['status']?.toString() ?? 'Confirmed';
+    final status = booking['status']?.toString() ?? 'Unknown';
     final cancelled = status == 'Cancelled';
     final startDateTime = booking['startDateTime']?.toString() ?? '';
     final endDateTime = booking['endDateTime']?.toString() ?? '';
@@ -790,10 +889,8 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
             ),
             _detailRow(
               l10n.statusLabel,
-              cancelled ? l10n.cancelledStatus : l10n.confirmedStatus,
-              valueColor: cancelled
-                  ? Colors.red.shade800
-                  : AppTheme.primaryGreen,
+              _hotelStatusLabel(status),
+              valueColor: _hotelStatusColor(status),
             ),
             _detailRow(
               _isArabic ? 'حالة الدفع' : 'Payment Status',
@@ -863,7 +960,9 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
       future: _bookingsFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(
+            child: CircularProgressIndicator(),
+          );
         }
 
         if (snapshot.hasError) {
@@ -984,7 +1083,9 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                 ],
               ),
             ),
-            Expanded(child: _buildReservationsContent(l10n)),
+            Expanded(
+              child: _buildReservationsContent(l10n),
+            ),
           ],
         ),
       ),
