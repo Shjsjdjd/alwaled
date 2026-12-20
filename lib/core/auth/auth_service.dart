@@ -1,4 +1,5 @@
 
+
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -105,8 +106,6 @@ class AuthService {
       debugPrint('[AUTH] Session exception: $e');
       debugPrint('[AUTH] Stack trace: $stackTrace');
 
-      // Preserve the token during temporary network failures.
-      // Cached profile information is not proof of authentication.
       final prefs = await SharedPreferences.getInstance();
 
       currentUserName = prefs.getString(_nameKey);
@@ -151,7 +150,6 @@ class AuthService {
         final token = data['token']?.toString();
 
         if (token == null || token.isEmpty) {
-          debugPrint('[AUTH] Registration response has no token.');
           return AuthResult.serverError;
         }
 
@@ -216,7 +214,6 @@ class AuthService {
         final token = data['token']?.toString();
 
         if (token == null || token.isEmpty) {
-          debugPrint('[AUTH] Login succeeded but token is missing.');
           return AuthResult.serverError;
         }
 
@@ -230,22 +227,104 @@ class AuthService {
         );
 
         debugPrint('[AUTH] Login successful.');
-        debugPrint('========== LOGIN COMPLETE ==========');
 
         return AuthResult.success;
       }
 
       if (response.statusCode == 401 ||
           response.statusCode == 422) {
-        debugPrint('[AUTH] Invalid credentials.');
         return AuthResult.invalidCredentials;
       }
-
-      debugPrint('[AUTH] Unexpected login response.');
 
       return AuthResult.serverError;
     } catch (e, stackTrace) {
       debugPrint('[AUTH] LOGIN EXCEPTION: $e');
+      debugPrint('[AUTH] Stack trace: $stackTrace');
+
+      return AuthResult.serverError;
+    }
+  }
+
+  // UPDATE PROFILE ON BACKEND
+  static Future<AuthResult> updateProfile({
+    required String name,
+    required String email,
+  }) async {
+    try {
+      final token = await _secureStorage.read(key: _tokenKey);
+
+      if (token == null || token.isEmpty) {
+        debugPrint('[AUTH] Profile update rejected: no token.');
+        return AuthResult.invalidCredentials;
+      }
+
+      final uri = Uri.parse('$_baseUrl/User/auth/profile');
+
+      debugPrint('[AUTH] Updating profile: $uri');
+
+      final response = await http
+          .put(
+            uri,
+            headers: {
+              ..._headers,
+              'Authorization': 'Bearer $token',
+            },
+            body: jsonEncode({
+              'full_name': name.trim(),
+              'email': email.trim().toLowerCase(),
+            }),
+          )
+          .timeout(_requestTimeout);
+
+      debugPrint('[AUTH] Profile update status: ${response.statusCode}');
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body);
+        final user = decoded['data']?['user'];
+
+        if (user is! Map) {
+          debugPrint('[AUTH] Invalid profile update response.');
+          return AuthResult.serverError;
+        }
+
+        final updatedName = user['full_name']?.toString();
+        final updatedEmail = user['email']?.toString();
+
+        if (updatedName == null || updatedEmail == null) {
+          return AuthResult.serverError;
+        }
+
+        final prefs = await SharedPreferences.getInstance();
+
+        await prefs.setString(_nameKey, updatedName);
+        await prefs.setString(_emailKey, updatedEmail);
+        await prefs.setString('profile_name', updatedName);
+        await prefs.setString('profile_email', updatedEmail);
+
+        currentUserName = updatedName;
+        currentUserEmail = updatedEmail;
+
+        debugPrint('[AUTH] Profile updated successfully.');
+
+        return AuthResult.success;
+      }
+
+      if (response.statusCode == 401 ||
+          response.statusCode == 403) {
+        debugPrint('[AUTH] Profile update unauthorized.');
+        return AuthResult.invalidCredentials;
+      }
+
+      if (response.statusCode == 422) {
+        debugPrint('[AUTH] Profile validation failed: ${response.body}');
+        return AuthResult.emailAlreadyRegistered;
+      }
+
+      debugPrint('[AUTH] Profile update failed: ${response.body}');
+
+      return AuthResult.serverError;
+    } catch (e, stackTrace) {
+      debugPrint('[AUTH] Profile update exception: $e');
       debugPrint('[AUTH] Stack trace: $stackTrace');
 
       return AuthResult.serverError;

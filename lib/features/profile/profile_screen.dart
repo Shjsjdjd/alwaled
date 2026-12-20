@@ -6,7 +6,7 @@ import '../../core/localization/app_language.dart';
 import '../../core/currency/app_currency.dart';
 import '../../core/auth/auth_service.dart';
 import '../../core/auth/auth_entry_screen.dart';
-import '../../core/theme/app_theme.dart'; 
+import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -45,34 +45,52 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final l10n = AppLocalizations.of(context)!;
 
     setState(() {
-      _name = prefs.getString('profile_name') ??
-          AuthService.currentUserName ??
+      _name = AuthService.currentUserName ??
+          prefs.getString('profile_name') ??
           l10n.defaultUserName;
 
-      _email = prefs.getString('profile_email') ??
-          AuthService.currentUserEmail ??
+      _email = AuthService.currentUserEmail ??
+          prefs.getString('profile_email') ??
           l10n.defaultEmail;
     });
   }
 
-  Future<void> _saveProfile(String name, String email) async {
-    final prefs = await SharedPreferences.getInstance();
+  Future<bool> _saveProfile(String name, String email) async {
+    final result = await AuthService.updateProfile(
+      name: name,
+      email: email,
+    );
 
-    await prefs.setString('profile_name', name);
-    await prefs.setString('profile_email', email);
-
-    AuthService.currentUserName = name;
-    AuthService.currentUserEmail = email;
-
-    if (!mounted) return;
-
-    setState(() {
-      _name = name;
-      _email = email;
-    });
+    if (!mounted) return false;
 
     final l10n = AppLocalizations.of(context)!;
-    _showMessage(l10n.profileUpdated);
+
+    switch (result) {
+      case AuthResult.success:
+        setState(() {
+          _name = AuthService.currentUserName ?? name.trim();
+          _email = AuthService.currentUserEmail ?? email.trim();
+        });
+
+        _showMessage(l10n.profileUpdated);
+        return true;
+
+      case AuthResult.emailAlreadyRegistered:
+        _showMessage('This email address is already in use.');
+        return false;
+
+      case AuthResult.invalidCredentials:
+        _showMessage(
+          'Your session has expired. Please log in again.',
+        );
+        return false;
+
+      case AuthResult.serverError:
+        _showMessage(
+          'Profile update failed. Please try again.',
+        );
+        return false;
+    }
   }
 
   Future<void> _openAuthentication() async {
@@ -532,7 +550,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 class EditProfileDialog extends StatefulWidget {
   final String initialName;
   final String initialEmail;
-  final Function(String, String) onSave;
+  final Future<bool> Function(String, String) onSave;
 
   const EditProfileDialog({
     super.key,
@@ -550,6 +568,8 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
   late final TextEditingController emailController;
 
   final formKey = GlobalKey<FormState>();
+
+  bool isSaving = false;
 
   @override
   void initState() {
@@ -640,9 +660,11 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
       ),
       actions: [
         TextButton(
-          onPressed: () {
-            Navigator.pop(context);
-          },
+          onPressed: isSaving
+              ? null
+              : () {
+                  Navigator.pop(context);
+                },
           child: Text(l10n.cancel),
         ),
         ElevatedButton(
@@ -650,17 +672,40 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
             backgroundColor: AppTheme.primaryGreen,
             foregroundColor: Colors.white,
           ),
-          onPressed: () {
-            if (!formKey.currentState!.validate()) return;
+          onPressed: isSaving
+              ? null
+              : () async {
+                  if (!formKey.currentState!.validate()) return;
 
-            final name = nameController.text.trim();
-            final email = emailController.text.trim();
+                  final name = nameController.text.trim();
+                  final email = emailController.text.trim();
 
-            widget.onSave(name, email);
+                  setState(() {
+                    isSaving = true;
+                  });
 
-            Navigator.pop(context);
-          },
-          child: Text(l10n.saveChanges),
+                  final success = await widget.onSave(name, email);
+
+                  if (!context.mounted) return;
+
+                  if (success) {
+                    Navigator.of(context).pop();
+                  } else {
+                    setState(() {
+                      isSaving = false;
+                    });
+                  }
+                },
+          child: isSaving
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+              : Text(l10n.saveChanges),
         ),
       ],
     );
