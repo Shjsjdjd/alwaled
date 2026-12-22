@@ -14,11 +14,11 @@ Future<void> main() async {
   await AppCurrency.loadCurrency();
   await AuthService.loadSession();
 
-  runApp(const SyriaDiscoverApp());
+  runApp(const KazduraApp());
 }
 
-class SyriaDiscoverApp extends StatelessWidget {
-  const SyriaDiscoverApp({super.key});
+class KazduraApp extends StatelessWidget {
+  const KazduraApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +27,7 @@ class SyriaDiscoverApp extends StatelessWidget {
       builder: (context, locale, child) {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
-          title: 'Syria Discover',
+          title: 'Kazdura',
           theme: AppTheme.lightTheme,
           locale: locale,
           supportedLocales: AppLocalizations.supportedLocales,

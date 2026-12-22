@@ -19,84 +19,75 @@ class MainHeader extends StatelessWidget {
         Localizations.localeOf(context).languageCode == 'ar';
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
       child: Row(
         children: [
-          // Kazdura brand mark.
-          Container(
-            width: 43,
-            height: 43,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  AppTheme.primaryGreen,
-                  Color(0xFF376F5C),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(14),
-              boxShadow: [
-                BoxShadow(
-                  color: AppTheme.primaryGreen.withValues(alpha: 0.18),
-                  blurRadius: 9,
-                  offset: const Offset(0, 4),
+          // Official Kazdura emblem.
+          Image.asset(
+            'assets/branding/kazdura_emblem.png',
+            width: 46,
+            height: 46,
+            fit: BoxFit.contain,
+            errorBuilder: (context, error, stackTrace) {
+              return const SizedBox(
+                width: 46,
+                height: 46,
+                child: Icon(
+                  Icons.account_balance_outlined,
+                  color: AppTheme.primaryGreen,
+                  size: 34,
                 ),
-              ],
-            ),
-            child: const Icon(
-              Icons.account_balance_outlined,
-              color: AppTheme.gold,
-              size: 25,
-            ),
+              );
+            },
           ),
 
           const SizedBox(width: 11),
 
-          // Kazdura wordmark and tagline.
+          // Brand wordmark and descriptor.
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                RichText(
-                  text: const TextSpan(
-                    children: [
-                      TextSpan(
-                        text: 'kaz',
-                        style: TextStyle(
-                          color: AppTheme.primaryGreen,
-                          fontSize: 21,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.8,
-                        ),
-                      ),
-                      TextSpan(
-                        text: 'dura',
-                        style: TextStyle(
-                          color: AppTheme.gold,
-                          fontSize: 21,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.8,
-                        ),
-                      ),
-                    ],
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: const Text(
+                    'KAZDURA',
+                    style: TextStyle(
+                      fontFamily: 'Georgia',
+                      color: AppTheme.primaryGreen,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w500,
+                      letterSpacing: 1.4,
+                      height: 1.0,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  isArabic ? 'رحلة سورية' : 'A SYRIAN JOURNEY',
-                  style: const TextStyle(
-                    color: AppTheme.labelSecondary,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.0,
+
+                const SizedBox(height: 4),
+
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    isArabic
+                        ? 'السياحة والتراث السوري'
+                        : 'SYRIAN HERITAGE TOURISM',
+                    style: const TextStyle(
+                      color: AppTheme.labelSecondary,
+                      fontSize: 9,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.9,
+                      height: 1.0,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
 
+          // Language switch.
           if (showLanguageButton)
             TextButton(
               onPressed: () {
@@ -104,17 +95,25 @@ class MainHeader extends StatelessWidget {
                   isArabic ? 'en' : 'ar',
                 );
               },
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 8,
+                ),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
               child: Text(
                 isArabic ? 'EN' : 'عربي',
                 style: const TextStyle(
                   color: AppTheme.primaryGreen,
-                  fontSize: 15,
+                  fontSize: 14,
                   fontWeight: FontWeight.bold,
                 ),
               ),
             ),
 
-          const SizedBox(width: 4),
+          const SizedBox(width: 5),
 
           // Profile button.
           InkWell(
