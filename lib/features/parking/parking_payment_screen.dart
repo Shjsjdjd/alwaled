@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import 'parking_card_screen.dart';
@@ -7,12 +8,14 @@ class ParkingPaymentScreen extends StatelessWidget {
   final Map<String, dynamic> location;
   final DateTime selectedDate;
   final String selectedTime;
+  final String vehiclePlate;
 
   const ParkingPaymentScreen({
     super.key,
     required this.location,
     required this.selectedDate,
     required this.selectedTime,
+    required this.vehiclePlate,
   });
 
   String get formattedDate {
@@ -51,9 +54,7 @@ class ParkingPaymentScreen extends StatelessWidget {
                   color: AppTheme.primaryGreen,
                 ),
               ),
-
               const SizedBox(height: 8),
-
               Text(
                 l10n.choosePaymentMethod,
                 style: const TextStyle(
@@ -63,9 +64,7 @@ class ParkingPaymentScreen extends StatelessWidget {
                   height: 1.5,
                 ),
               ),
-
               const SizedBox(height: 25),
-
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
@@ -116,9 +115,7 @@ class ParkingPaymentScreen extends StatelessWidget {
                   ],
                 ),
               ),
-
               const SizedBox(height: 28),
-
               Text(
                 l10n.bookingSummary,
                 style: const TextStyle(
@@ -127,9 +124,7 @@ class ParkingPaymentScreen extends StatelessWidget {
                   color: AppTheme.textDark,
                 ),
               ),
-
               const SizedBox(height: 14),
-
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(18),
@@ -144,23 +139,13 @@ class ParkingPaymentScreen extends StatelessWidget {
                       l10n.parkingLabel,
                       location['name']?.toString() ?? '',
                     ),
-
                     const SizedBox(height: 15),
-
-                    _summaryRow(
-                      l10n.dateLabel,
-                      formattedDate,
-                    ),
-
+                    _summaryRow(l10n.dateLabel, formattedDate),
                     const SizedBox(height: 15),
-
-                    _summaryRow(
-                      l10n.timeLabel,
-                      selectedTime,
-                    ),
-
+                    _summaryRow(l10n.timeLabel, selectedTime),
+                    const SizedBox(height: 15),
+                    _summaryRow(l10n.vehiclePlate, vehiclePlate),
                     const Divider(height: 30),
-
                     _summaryRow(
                       l10n.totalLabel,
                       location['price']?.toString() ?? '',
@@ -169,9 +154,7 @@ class ParkingPaymentScreen extends StatelessWidget {
                   ],
                 ),
               ),
-
               const SizedBox(height: 22),
-
               Container(
                 padding: const EdgeInsets.all(15),
                 decoration: BoxDecoration(
@@ -182,13 +165,13 @@ class ParkingPaymentScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Icon(
-                      Icons.info_outline,
+                      Icons.lock_outline,
                       color: AppTheme.primaryGreen,
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        l10n.demoPaymentNotice,
+                        l10n.securePaymentNotice,
                         style: const TextStyle(
                           fontSize: 14,
                           height: 1.5,
@@ -200,9 +183,7 @@ class ParkingPaymentScreen extends StatelessWidget {
                   ],
                 ),
               ),
-
               const SizedBox(height: 28),
-
               SizedBox(
                 width: double.infinity,
                 height: 55,
@@ -211,10 +192,11 @@ class ParkingPaymentScreen extends StatelessWidget {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => ParkingCardScreen(
+                        builder: (_) => ParkingCardScreen(
                           location: location,
                           selectedDate: selectedDate,
                           selectedTime: selectedTime,
+                          vehiclePlate: vehiclePlate,
                         ),
                       ),
                     );

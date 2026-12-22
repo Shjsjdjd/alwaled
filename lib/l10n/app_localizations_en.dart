@@ -872,4 +872,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get bosraAncientCitySubtitle =>
       'A historic Roman city known for its remarkable theatre';
+
+  @override
+  String get vehiclePlate => 'Vehicle Registration Number';
+
+  @override
+  String get vehiclePlateHint => 'Enter vehicle registration number';
+
+  @override
+  String get invalidVehiclePlate => 'Enter a valid registration number';
+
+  @override
+  String get securePaymentNotice =>
+      'Your payment is processed securely through Stripe. Kazdura does not store your card details.';
 }

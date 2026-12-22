@@ -1,8 +1,8 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../core/services/parking_api_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/main_header.dart';
 import '../../l10n/app_localizations.dart';
@@ -25,59 +25,175 @@ class _ParkingScreenState extends State<ParkingScreen> {
       TextEditingController();
 
   bool _showMap = false;
+  bool _isLoading = true;
 
-  String? _selectedLocationName;
+  String? _errorMessage;
+  int? _selectedParkingId;
 
-  List<Map<String, dynamic>> _getParkingLocations(
-    AppLocalizations l10n,
-  ) {
-    return [
-      {
-        'name': l10n.oldCityParking,
-        'distance': l10n.distanceUmayyad,
-        'price': l10n.parkingPriceOldCity,
-        'status': l10n.available,
-        'available': true,
-        'latitude': 33.5116,
-        'longitude': 36.3060,
-      },
-      {
-        'name': l10n.citadelParking,
-        'distance': l10n.distanceCitadel,
-        'price': l10n.parkingPriceCitadel,
-        'status': l10n.limitedAvailability,
-        'available': false,
-        'latitude': 33.5108,
-        'longitude': 36.2985,
-      },
-    ];
+  List<Map<String, dynamic>> _parkingLocations = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadParkingLocations();
   }
 
-  List<Map<String, dynamic>> _filteredLocations(
-    AppLocalizations l10n,
-  ) {
-    final locations = _getParkingLocations(l10n);
-    final query = _searchController.text.toLowerCase();
-
-    if (query.isEmpty) {
-      return locations;
+  // Fetch actual parking records from Laravel.
+  Future<void> _loadParkingLocations() async {
+    if (mounted) {
+      setState(() {
+        _isLoading = true;
+        _errorMessage = null;
+      });
     }
 
-    return locations.where((location) {
-      return location['name']
-              .toString()
-              .toLowerCase()
-              .contains(query) ||
-          location['distance']
-              .toString()
-              .toLowerCase()
-              .contains(query);
+    try {
+      final response = await ParkingApiService.fetchParkings();
+
+      final locations = response.map((parking) {
+        final id = int.tryParse(
+          parking['id']?.toString() ?? '',
+        );
+
+        final latitude = double.tryParse(
+          parking['latitude']?.toString() ?? '',
+        );
+
+        // The current Laravel resource uses "langitude".
+        // Support "longitude" as well in case the backend
+        // spelling is corrected later.
+        final longitude = double.tryParse(
+          (parking['longitude'] ?? parking['langitude'])
+                  ?.toString() ??
+              '',
+        );
+
+        final price = double.tryParse(
+          parking['price_per_hour']?.toString() ?? '',
+        );
+
+        final totalSpots = int.tryParse(
+          parking['total_spots']?.toString() ?? '',
+        );
+
+        if (id == null ||
+            id <= 0 ||
+            latitude == null ||
+            longitude == null ||
+            price == null ||
+            totalSpots == null) {
+          throw FormatException(
+            'Invalid parking record received from backend: $parking',
+          );
+        }
+
+        return <String, dynamic>{
+          // Keep the original backend ID.
+          // ParkingResource returns id = parking_lots.venue_id.
+          'id': id,
+
+          'name': parking['name']?.toString() ?? 'Parking',
+
+          'city': parking['city']?.toString() ?? '',
+
+          'area': parking['area']?.toString() ?? '',
+
+          'latitude': latitude,
+
+          'longitude': longitude,
+
+          'price_per_hour': price,
+
+          'total_spots': totalSpots,
+
+          'images': parking['images'] is List
+              ? parking['images']
+              : [],
+
+          'phones': parking['Phone'] is List
+              ? parking['Phone']
+              : [],
+
+          // The backend currently returns active parking
+          // locations but does not provide live occupancy.
+          'available': true,
+
+          'status': 'Active',
+
+          // Compatibility fields used by the existing
+          // ParkingDetailsScreen and reservation screens.
+          'distance': parking['city']?.toString() ?? '',
+
+          'price': '\$${price.toStringAsFixed(2)} / hour',
+        };
+      }).toList();
+
+      if (!mounted) return;
+
+      setState(() {
+        _parkingLocations = locations;
+        _isLoading = false;
+      });
+
+      debugPrint(
+        'PARKING LOCATIONS RECEIVED: ${locations.length}',
+      );
+
+      for (final location in locations) {
+        debugPrint(
+          'PARKING RECORD: '
+          'ID=${location['id']}, '
+          'NAME=${location['name']}, '
+          'CITY=${location['city']}, '
+          'PRICE=${location['price_per_hour']}',
+        );
+      }
+    } catch (error, stackTrace) {
+      debugPrint('PARKING FETCH FAILED: $error');
+      debugPrint('STACK TRACE: $stackTrace');
+
+      if (!mounted) return;
+
+      setState(() {
+        _isLoading = false;
+        _errorMessage = error.toString().replaceFirst(
+              'Exception: ',
+              '',
+            );
+      });
+    }
+  }
+
+  List<Map<String, dynamic>> _filteredLocations() {
+    final query = _searchController.text.trim().toLowerCase();
+
+    if (query.isEmpty) {
+      return _parkingLocations;
+    }
+
+    return _parkingLocations.where((location) {
+      final name = location['name']
+          .toString()
+          .toLowerCase();
+
+      final city = location['city']
+          .toString()
+          .toLowerCase();
+
+      final area = location['area']
+          .toString()
+          .toLowerCase();
+
+      return name.contains(query) ||
+          city.contains(query) ||
+          area.contains(query);
     }).toList();
   }
 
   void _selectLocation(Map<String, dynamic> location) {
     setState(() {
-      _selectedLocationName = location['name'].toString();
+      _selectedParkingId =
+          int.parse(location['id'].toString());
     });
   }
 
@@ -125,16 +241,102 @@ class _ParkingScreenState extends State<ParkingScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    if (_showMap)
-                      _buildOpenStreetMap(l10n)
-                    else
-                      _buildParkingList(l10n),
+                    _buildContent(l10n),
                   ],
                 ),
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildContent(AppLocalizations l10n) {
+    if (_isLoading) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 80),
+        child: Center(
+          child: CircularProgressIndicator(
+            color: AppTheme.primaryGreen,
+          ),
+        ),
+      );
+    }
+
+    if (_errorMessage != null) {
+      return _buildErrorState(l10n);
+    }
+
+    if (_parkingLocations.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.all(30),
+        child: Center(
+          child: Text(
+            l10n.noParkingFound,
+            style: const TextStyle(
+              color: AppTheme.labelSecondary,
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return _showMap
+        ? _buildOpenStreetMap(l10n)
+        : _buildParkingList(l10n);
+  }
+
+  Widget _buildErrorState(AppLocalizations l10n) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: AppTheme.border,
+        ),
+      ),
+      child: Column(
+        children: [
+          const Icon(
+            Icons.cloud_off_outlined,
+            size: 48,
+            color: AppTheme.primaryGreen,
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            'Unable to load parking locations.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: AppTheme.textDark,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            _errorMessage ?? '',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 13,
+              color: AppTheme.labelSecondary,
+            ),
+          ),
+          const SizedBox(height: 20),
+          ElevatedButton.icon(
+            onPressed: _loadParkingLocations,
+            icon: const Icon(Icons.refresh),
+            label: const Text('Try Again'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppTheme.primaryGreen,
+              foregroundColor: Colors.white,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -194,7 +396,7 @@ class _ParkingScreenState extends State<ParkingScreen> {
       controller: _searchController,
       onChanged: (_) {
         setState(() {
-          _selectedLocationName = null;
+          _selectedParkingId = null;
         });
       },
       decoration: InputDecoration(
@@ -257,7 +459,7 @@ class _ParkingScreenState extends State<ParkingScreen> {
         onTap: () {
           setState(() {
             _showMap = isMap;
-            _selectedLocationName = null;
+            _selectedParkingId = null;
           });
         },
         child: Container(
@@ -284,22 +486,10 @@ class _ParkingScreenState extends State<ParkingScreen> {
   }
 
   Widget _buildParkingList(AppLocalizations l10n) {
-    final locations = _filteredLocations(l10n);
+    final locations = _filteredLocations();
 
     if (locations.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.all(30),
-        child: Center(
-          child: Text(
-            l10n.noParkingFound,
-            style: const TextStyle(
-              color: AppTheme.labelSecondary,
-              fontSize: 15,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ),
-      );
+      return _buildEmptySearch(l10n);
     }
 
     return Column(
@@ -312,8 +502,38 @@ class _ParkingScreenState extends State<ParkingScreen> {
     );
   }
 
+  Widget _buildEmptySearch(AppLocalizations l10n) {
+    return Padding(
+      padding: const EdgeInsets.all(30),
+      child: Center(
+        child: Text(
+          l10n.noParkingFound,
+          style: const TextStyle(
+            color: AppTheme.labelSecondary,
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildParkingCard(Map<String, dynamic> location) {
-    final bool available = location['available'];
+    final int parkingId =
+        int.parse(location['id'].toString());
+
+    final bool selected =
+        _selectedParkingId == parkingId;
+
+    final String name = location['name'].toString();
+
+    final String city = location['city'].toString();
+
+    final double price =
+        (location['price_per_hour'] as num).toDouble();
+
+    final int totalSpots =
+        location['total_spots'] as int;
 
     return Container(
       width: double.infinity,
@@ -321,14 +541,16 @@ class _ParkingScreenState extends State<ParkingScreen> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: AppTheme.border,
+          color: selected
+              ? AppTheme.gold
+              : AppTheme.border,
+          width: selected ? 2 : 1,
         ),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Visual header
           SizedBox(
             height: 165,
             width: double.infinity,
@@ -354,8 +576,6 @@ class _ParkingScreenState extends State<ParkingScreen> {
                     ),
                   ),
                 ),
-
-                // Availability badge
                 Positioned(
                   top: 14,
                   right: 14,
@@ -365,19 +585,15 @@ class _ParkingScreenState extends State<ParkingScreen> {
                       vertical: 8,
                     ),
                     decoration: BoxDecoration(
-                      color: available
-                          ? const Color(0xFFDDE6E2)
-                          : const Color(0xFFF7F2E9),
+                      color: const Color(0xFFDDE6E2),
                       borderRadius: BorderRadius.circular(25),
                     ),
-                    child: Text(
-                      location['status'],
+                    child: const Text(
+                      'Active',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: available
-                            ? AppTheme.primaryGreen
-                            : const Color(0xFF6B4B16),
+                        color: AppTheme.primaryGreen,
                       ),
                     ),
                   ),
@@ -385,15 +601,13 @@ class _ParkingScreenState extends State<ParkingScreen> {
               ],
             ),
           ),
-
-          // Parking information
           Padding(
             padding: const EdgeInsets.all(18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  location['name'],
+                  name,
                   style: const TextStyle(
                     fontSize: 19,
                     fontWeight: FontWeight.bold,
@@ -411,7 +625,7 @@ class _ParkingScreenState extends State<ParkingScreen> {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        location['distance'],
+                        city,
                         style: const TextStyle(
                           fontSize: 14,
                           color: AppTheme.labelSecondary,
@@ -421,9 +635,28 @@ class _ParkingScreenState extends State<ParkingScreen> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.local_parking_outlined,
+                      size: 19,
+                      color: AppTheme.labelSecondary,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      '$totalSpots total spots',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: AppTheme.labelSecondary,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 12),
                 Text(
-                  location['price'],
+                  '\$${price.toStringAsFixed(2)} / hour',
                   style: const TextStyle(
                     fontSize: 16,
                     color: AppTheme.primaryGreen,
@@ -438,7 +671,8 @@ class _ParkingScreenState extends State<ParkingScreen> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => ParkingDetailsScreen(
+                          builder: (context) =>
+                              ParkingDetailsScreen(
                             location: location,
                           ),
                         ),
@@ -473,32 +707,27 @@ class _ParkingScreenState extends State<ParkingScreen> {
   }
 
   Widget _buildOpenStreetMap(AppLocalizations l10n) {
-    final locations = _filteredLocations(l10n);
+    final locations = _filteredLocations();
 
     if (locations.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.all(30),
-        child: Center(
-          child: Text(
-            l10n.noParkingFound,
-            style: const TextStyle(
-              color: AppTheme.labelSecondary,
-              fontSize: 15,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ),
-      );
+      return _buildEmptySearch(l10n);
     }
 
     Map<String, dynamic>? selectedLocation;
 
     for (final location in locations) {
-      if (location['name'] == _selectedLocationName) {
+      if (location['id'] == _selectedParkingId) {
         selectedLocation = location;
         break;
       }
     }
+
+    final firstLocation = locations.first;
+
+    final initialCenter = LatLng(
+      (firstLocation['latitude'] as num).toDouble(),
+      (firstLocation['longitude'] as num).toDouble(),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -510,12 +739,9 @@ class _ParkingScreenState extends State<ParkingScreen> {
             width: double.infinity,
             child: FlutterMap(
               options: MapOptions(
-                initialCenter: const LatLng(
-                  33.5112,
-                  36.3025,
-                ),
-                initialZoom: 15,
-                minZoom: 11,
+                initialCenter: initialCenter,
+                initialZoom: 6,
+                minZoom: 4,
                 maxZoom: 19,
                 onTap: (tapPosition, point) {
                   Map<String, dynamic>? nearestLocation;
@@ -523,8 +749,8 @@ class _ParkingScreenState extends State<ParkingScreen> {
 
                   for (final location in locations) {
                     final markerPoint = LatLng(
-                      location['latitude'] as double,
-                      location['longitude'] as double,
+                      (location['latitude'] as num).toDouble(),
+                      (location['longitude'] as num).toDouble(),
                     );
 
                     final distance = const Distance().as(
@@ -555,17 +781,13 @@ class _ParkingScreenState extends State<ParkingScreen> {
                 ),
                 MarkerLayer(
                   markers: locations.map((location) {
-                    final bool available =
-                        location['available'];
-
                     final bool isSelected =
-                        location['name'] ==
-                            _selectedLocationName;
+                        location['id'] == _selectedParkingId;
 
                     return Marker(
                       point: LatLng(
-                        location['latitude'] as double,
-                        location['longitude'] as double,
+                        (location['latitude'] as num).toDouble(),
+                        (location['longitude'] as num).toDouble(),
                       ),
                       width: 64,
                       height: 64,
@@ -592,12 +814,10 @@ class _ParkingScreenState extends State<ParkingScreen> {
                                   width: 3,
                                 ),
                               ),
-                              child: Icon(
+                              child: const Icon(
                                 Icons.location_on,
-                                size: isSelected ? 43 : 38,
-                                color: available
-                                    ? AppTheme.primaryGreen
-                                    : const Color(0xFF8A641F),
+                                size: 38,
+                                color: AppTheme.primaryGreen,
                               ),
                             ),
                           ),

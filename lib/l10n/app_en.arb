@@ -293,5 +293,9 @@
 "krakDesChevaliers": "Krak des Chevaliers",
 "krakDesChevaliersSubtitle": "A remarkable medieval castle in western Syria",
 "bosraAncientCity": "Ancient City of Bosra",
-"bosraAncientCitySubtitle": "A historic Roman city known for its remarkable theatre"
+"bosraAncientCitySubtitle": "A historic Roman city known for its remarkable theatre",
+"vehiclePlate": "Vehicle Registration Number",
+"vehiclePlateHint": "Enter vehicle registration number",
+"invalidVehiclePlate": "Enter a valid registration number",
+"securePaymentNotice": "Your payment is processed securely through Stripe. Kazdura does not store your card details."
 }

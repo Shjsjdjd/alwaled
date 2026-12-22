@@ -292,5 +292,9 @@
 "krakDesChevaliers": "قلعة الحصن",
 "krakDesChevaliersSubtitle": "قلعة تاريخية بارزة في غرب سوريا",
 "bosraAncientCity": "مدينة بصرى القديمة",
-"bosraAncientCitySubtitle": "مدينة رومانية تاريخية تشتهر بمسرحها الأثري"
+"bosraAncientCitySubtitle": "مدينة رومانية تاريخية تشتهر بمسرحها الأثري",
+"vehiclePlate": "رقم لوحة المركبة",
+"vehiclePlateHint": "أدخل رقم لوحة المركبة",
+"invalidVehiclePlate": "أدخل رقم لوحة مركبة صحيح",
+"securePaymentNotice": "تتم معالجة دفعتك بأمان عبر Stripe. لا تحتفظ كزدورة ببيانات بطاقتك."
 }

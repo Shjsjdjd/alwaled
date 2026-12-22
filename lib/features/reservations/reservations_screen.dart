@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/services/hotel_api_service.dart';
+import '../../core/services/parking_api_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/main_header.dart';
 import '../../l10n/app_localizations.dart';
@@ -61,17 +62,17 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
 
     final formattedHotelBookings = <Map<String, dynamic>>[];
     final formattedRestaurantBookings = <Map<String, dynamic>>[];
+    final formattedParkingBookings = <Map<String, dynamic>>[];
 
     debugPrint('========== RESERVATIONS DEBUG ==========');
     debugPrint('Local bookings: ${localBookings.length}');
 
-    // Fetch hotel reservations independently.
+    // HOTEL BOOKINGS
     try {
       final hotelBookings =
           await HotelApiService.fetchMyHotelBookings();
 
       debugPrint('Hotel bookings received: ${hotelBookings.length}');
-      debugPrint('Raw hotel bookings: $hotelBookings');
 
       for (final booking in hotelBookings) {
         try {
@@ -88,7 +89,7 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
       debugPrint('$stackTrace');
     }
 
-    // Fetch restaurant reservations independently.
+    // RESTAURANT BOOKINGS
     try {
       final restaurantBookings =
           await HotelApiService.fetchMyRestaurantBookings();
@@ -96,7 +97,6 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
       debugPrint(
         'Restaurant bookings received: ${restaurantBookings.length}',
       );
-      debugPrint('Raw restaurant bookings: $restaurantBookings');
 
       for (final booking in restaurantBookings) {
         try {
@@ -113,12 +113,37 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
       debugPrint('$stackTrace');
     }
 
-    // Local parking bookings remain unchanged.
-    // Hotel and restaurant bookings come from Laravel.
+    // PARKING BOOKINGS
+    try {
+      final parkingBookings =
+          await ParkingApiService.fetchMyParkingBookings();
+
+      debugPrint(
+        'Parking bookings received: ${parkingBookings.length}',
+      );
+
+      debugPrint('Raw parking bookings: $parkingBookings');
+
+      for (final booking in parkingBookings) {
+        try {
+          formattedParkingBookings.add(
+            _formatParkingBooking(booking),
+          );
+        } catch (error, stackTrace) {
+          debugPrint('PARKING FORMATTING ERROR: $error');
+          debugPrint('$stackTrace');
+        }
+      }
+    } catch (error, stackTrace) {
+      debugPrint('PARKING REQUEST FAILED: $error');
+      debugPrint('$stackTrace');
+    }
+
     final allBookings = [
       ...localBookings,
       ...formattedHotelBookings.reversed,
       ...formattedRestaurantBookings.reversed,
+      ...formattedParkingBookings.reversed,
     ];
 
     debugPrint('Total reservations: ${allBookings.length}');
@@ -126,10 +151,15 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
     debugPrint(
       'Restaurant reservations: ${formattedRestaurantBookings.length}',
     );
+    debugPrint('Parking reservations: ${formattedParkingBookings.length}');
     debugPrint('========================================');
 
     return allBookings;
   }
+
+  // ============================================================
+  // HOTEL FORMATTING
+  // ============================================================
 
   Map<String, dynamic> _formatHotelBooking(
     Map<String, dynamic> booking,
@@ -228,6 +258,10 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
     };
   }
 
+  // ============================================================
+  // RESTAURANT FORMATTING
+  // ============================================================
+
   Map<String, dynamic> _formatRestaurantBooking(
     Map<String, dynamic> booking,
   ) {
@@ -261,15 +295,69 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
     };
   }
 
+  // ============================================================
+  // PARKING FORMATTING
+  // ============================================================
+
+  Map<String, dynamic> _formatParkingBooking(
+    Map<String, dynamic> booking,
+  ) {
+    final id = _toInt(booking['id']);
+
+    if (id <= 0) {
+      throw Exception('Invalid parking booking ID.');
+    }
+
+    final rawStatus =
+        booking['status']?.toString().toLowerCase().trim() ?? '';
+
+    final displayStatus = switch (rawStatus) {
+      'cancelled' || 'canceled' => 'Cancelled',
+      'pending' => 'Pending',
+      'confirmed' => 'Confirmed',
+      'completed' => 'Completed',
+      'rejected' => 'Rejected',
+      _ => 'Unknown',
+    };
+
+    return {
+      'bookingType': 'PARKING',
+      'backendBookingId': id,
+      'bookingReference': 'PARKING-$id',
+      'location': booking['parking']?.toString() ?? '-',
+      'vehiclePlate': booking['vehicle_plate']?.toString() ?? '-',
+      'startDateTime': booking['start_datetime']?.toString() ?? '',
+      'endDateTime': booking['end_datetime']?.toString() ?? '',
+      'totalPrice': _toDouble(booking['total_price']),
+      'currency': booking['currency']?.toString() ?? 'USD',
+      'status': displayStatus,
+
+      // The current ParkingBookingResource does not return payment
+      // details. Do not assume a payment status or method here.
+      'paymentStatus': 'Unknown',
+      'paymentMethod': '-',
+    };
+  }
+
+  // ============================================================
+  // REFRESH
+  // ============================================================
+
   Future<void> _refreshBookings() async {
     setState(_loadBookings);
     await _bookingsFuture;
   }
 
+  // ============================================================
+  // DATE AND TIME FORMATTING
+  // ============================================================
+
   String _formatDate(String date) {
     final parsedDate = DateTime.tryParse(date);
 
-    if (parsedDate == null) return date.isEmpty ? '-' : date;
+    if (parsedDate == null) {
+      return date.isEmpty ? '-' : date;
+    }
 
     return '${parsedDate.day}/${parsedDate.month}/${parsedDate.year}';
   }
@@ -291,6 +379,10 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
 
     return '$displayHour:$displayMinute $period';
   }
+
+  // ============================================================
+  // LOCALIZATION HELPERS
+  // ============================================================
 
   String _paymentStatusLabel(String status) {
     if (!_isArabic) return status;
@@ -323,6 +415,44 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
     return method;
   }
 
+  String _hotelStatusLabel(String status) {
+    if (!_isArabic) return status;
+
+    switch (status) {
+      case 'Confirmed':
+        return 'مؤكد';
+      case 'Pending':
+        return 'قيد الانتظار';
+      case 'Cancelled':
+        return 'ملغى';
+      case 'Completed':
+        return 'مكتمل';
+      case 'Rejected':
+        return 'مرفوض';
+      default:
+        return 'غير معروف';
+    }
+  }
+
+  Color _hotelStatusColor(String status) {
+    switch (status) {
+      case 'Confirmed':
+      case 'Completed':
+        return AppTheme.primaryGreen;
+      case 'Pending':
+        return Colors.orange.shade900;
+      case 'Cancelled':
+      case 'Rejected':
+        return Colors.red.shade800;
+      default:
+        return AppTheme.labelSecondary;
+    }
+  }
+
+  // ============================================================
+  // BOOKING TYPE CHECKS
+  // ============================================================
+
   bool _isHotelBooking(Map<String, dynamic> booking) {
     return booking['bookingType']?.toString().toUpperCase() == 'HOTEL';
   }
@@ -332,14 +462,21 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
         'RESTAURANT';
   }
 
+  bool _isParkingBooking(Map<String, dynamic> booking) {
+    return booking['bookingType']?.toString().toUpperCase() ==
+        'PARKING';
+  }
+
+  // ============================================================
+  // CANCELLATION ELIGIBILITY
+  // ============================================================
+
   bool _canCancel(Map<String, dynamic> booking) {
-    // Hotel cancellation remains disabled.
     if (_isHotelBooking(booking)) return false;
 
     if (_isRestaurantBooking(booking)) {
       final status = booking['status']?.toString();
 
-      // Laravel allows pending and confirmed restaurant bookings.
       if (status != 'Pending' && status != 'Confirmed') {
         return false;
       }
@@ -351,11 +488,23 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
 
       if (date == null) return false;
 
-      // Cancellation is only possible before the reservation starts.
       return date.isAfter(DateTime.now());
     }
 
-    // Preserve existing parking cancellation rules.
+    if (_isParkingBooking(booking)) {
+      if (booking['status'] != 'Confirmed') return false;
+
+      final dateString =
+          booking['startDateTime']?.toString() ?? '';
+
+      final date = DateTime.tryParse(dateString);
+
+      if (date == null) return false;
+
+      return date.isAfter(DateTime.now());
+    }
+
+    // Legacy locally stored parking bookings.
     if (booking['status'] != 'Confirmed') return false;
 
     final dateString = booking['date']?.toString() ?? '';
@@ -369,6 +518,10 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
       DateTime(now.year, now.month, now.day),
     );
   }
+
+  // ============================================================
+  // CANCELLATION
+  // ============================================================
 
   Future<void> _cancelBooking(
     Map<String, dynamic> booking,
@@ -401,7 +554,6 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
 
     try {
       if (_isRestaurantBooking(booking)) {
-        // Restaurant cancellation must be performed by Laravel.
         final bookingId = _toInt(booking['backendBookingId']);
 
         if (bookingId <= 0) {
@@ -413,8 +565,20 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
         debugPrint(
           'Restaurant booking $bookingId cancelled successfully.',
         );
+      } else if (_isParkingBooking(booking)) {
+        final bookingId = _toInt(booking['backendBookingId']);
+
+        if (bookingId <= 0) {
+          throw Exception('Invalid parking booking ID.');
+        }
+
+        await ParkingApiService.cancelParkingBooking(bookingId);
+
+        debugPrint(
+          'Parking booking $bookingId cancellation requested.',
+        );
       } else {
-        // Preserve existing local parking cancellation.
+        // Legacy local parking bookings only.
         final updates = <String, dynamic>{
           'status': 'Cancelled',
           'cancelledAt': DateTime.now().toIso8601String(),
@@ -453,6 +617,10 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
       );
     }
   }
+
+  // ============================================================
+  // SHARED DETAIL ROW
+  // ============================================================
 
   Widget _detailRow(
     String label,
@@ -495,6 +663,10 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
     );
   }
 
+  // ============================================================
+  // HOTEL ROOM DETAILS
+  // ============================================================
+
   Widget _buildHotelRoomDetails(Map<String, dynamic> booking) {
     final currency = booking['currency']?.toString() ?? 'USD';
     final rawRooms = booking['selectedRooms'];
@@ -529,39 +701,9 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
     );
   }
 
-  String _hotelStatusLabel(String status) {
-    if (!_isArabic) return status;
-
-    switch (status) {
-      case 'Confirmed':
-        return 'مؤكد';
-      case 'Pending':
-        return 'قيد الانتظار';
-      case 'Cancelled':
-        return 'ملغى';
-      case 'Completed':
-        return 'مكتمل';
-      case 'Rejected':
-        return 'مرفوض';
-      default:
-        return 'غير معروف';
-    }
-  }
-
-  Color _hotelStatusColor(String status) {
-    switch (status) {
-      case 'Confirmed':
-      case 'Completed':
-        return AppTheme.primaryGreen;
-      case 'Pending':
-        return Colors.orange.shade900;
-      case 'Cancelled':
-      case 'Rejected':
-        return Colors.red.shade800;
-      default:
-        return AppTheme.labelSecondary;
-    }
-  }
+  // ============================================================
+  // HOTEL CARD
+  // ============================================================
 
   Widget _buildHotelCard(
     Map<String, dynamic> booking,
@@ -698,16 +840,44 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
     );
   }
 
+  // ============================================================
+  // PARKING CARD
+  // ============================================================
+
   Widget _buildParkingCard(
     Map<String, dynamic> booking,
     AppLocalizations l10n,
   ) {
-    final status = booking['status']?.toString() ?? 'Confirmed';
+    final isBackendBooking = _isParkingBooking(booking);
+
+    final status = booking['status']?.toString() ?? 'Unknown';
     final cancelled = status == 'Cancelled';
-    final displayStatus =
-        cancelled ? l10n.cancelledStatus : l10n.confirmedStatus;
-    final paymentMethod = booking['paymentMethod']?.toString() ?? '-';
-    final displayPaymentMethod = _paymentMethodLabel(paymentMethod);
+
+    final displayStatus = _hotelStatusLabel(status);
+
+    final currency = booking['currency']?.toString() ?? 'USD';
+
+    final totalPrice = isBackendBooking
+        ? _toDouble(booking['totalPrice'])
+        : _toDouble(booking['price']);
+
+    final location =
+        booking['location']?.toString() ?? l10n.parkingLocation;
+
+    final startDateTime =
+        booking['startDateTime']?.toString() ?? '';
+
+    final endDateTime =
+        booking['endDateTime']?.toString() ?? '';
+
+    final vehiclePlate =
+        booking['vehiclePlate']?.toString() ?? '-';
+
+    final paymentMethod =
+        booking['paymentMethod']?.toString() ?? '-';
+
+    final paymentStatus =
+        booking['paymentStatus']?.toString() ?? 'Unknown';
 
     return Card(
       color: AppTheme.white,
@@ -730,7 +900,7 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    booking['location']?.toString() ?? l10n.parkingLocation,
+                    location,
                     style: const TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.bold,
@@ -745,24 +915,48 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
               l10n.bookingReference,
               booking['bookingReference']?.toString() ?? '-',
             ),
+
+            if (isBackendBooking) ...[
+              _detailRow(
+                _isArabic ? 'رقم لوحة المركبة' : 'Vehicle Registration',
+                vehiclePlate,
+              ),
+              _detailRow(
+                l10n.dateLabel,
+                _formatDate(startDateTime),
+              ),
+              _detailRow(
+                _isArabic ? 'وقت البداية' : 'Start Time',
+                _formatTime(startDateTime),
+              ),
+              _detailRow(
+                _isArabic ? 'وقت الانتهاء' : 'End Time',
+                _formatTime(endDateTime),
+              ),
+              _detailRow(
+                _isArabic ? 'حالة الدفع' : 'Payment Status',
+                _paymentStatusLabel(paymentStatus),
+              ),
+            ] else ...[
+              _detailRow(
+                l10n.dateLabel,
+                _formatDate(booking['date']?.toString() ?? ''),
+              ),
+              _detailRow(
+                l10n.timeLabel,
+                booking['time']?.toString() ?? '-',
+              ),
+            ],
+
             _detailRow(
-              l10n.dateLabel,
-              _formatDate(booking['date']?.toString() ?? ''),
+              l10n.paymentMethod,
+              _paymentMethodLabel(paymentMethod),
             ),
-            _detailRow(
-              l10n.timeLabel,
-              booking['time']?.toString() ?? '-',
-            ),
-            _detailRow(l10n.paymentMethod, displayPaymentMethod),
             _detailRow(
               l10n.statusLabel,
               displayStatus,
-              valueColor: cancelled
-                  ? Colors.red.shade800
-                  : AppTheme.primaryGreen,
+              valueColor: _hotelStatusColor(status),
             ),
-            if (cancelled)
-              _detailRow(l10n.refundLabel, l10n.demoRefundProcessed),
             const Divider(height: 24),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -776,7 +970,7 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                   ),
                 ),
                 Text(
-                  booking['price']?.toString() ?? '-',
+                  '$currency ${totalPrice.toStringAsFixed(2)}',
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
@@ -822,16 +1016,26 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
     );
   }
 
+  // ============================================================
+  // RESTAURANT CARD
+  // ============================================================
+
   Widget _buildRestaurantCard(
     Map<String, dynamic> booking,
     AppLocalizations l10n,
   ) {
     final status = booking['status']?.toString() ?? 'Unknown';
     final cancelled = status == 'Cancelled';
-    final startDateTime = booking['startDateTime']?.toString() ?? '';
-    final endDateTime = booking['endDateTime']?.toString() ?? '';
+
+    final startDateTime =
+        booking['startDateTime']?.toString() ?? '';
+
+    final endDateTime =
+        booking['endDateTime']?.toString() ?? '';
+
     final numberOfPeople =
         booking['numberOfPeople']?.toString() ?? '-';
+
     final rawPaymentStatus =
         booking['paymentStatus']?.toString() ?? 'Not Required';
 
@@ -955,6 +1159,10 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
     );
   }
 
+  // ============================================================
+  // RESERVATIONS CONTENT
+  // ============================================================
+
   Widget _buildReservationsContent(AppLocalizations l10n) {
     return FutureBuilder<List<Map<String, dynamic>>>(
       future: _bookingsFuture,
@@ -1047,6 +1255,10 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
       },
     );
   }
+
+  // ============================================================
+  // SCREEN
+  // ============================================================
 
   @override
   Widget build(BuildContext context) {

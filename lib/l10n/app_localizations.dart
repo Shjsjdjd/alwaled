@@ -1747,6 +1747,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A historic Roman city known for its remarkable theatre'**
   String get bosraAncientCitySubtitle;
+
+  /// No description provided for @vehiclePlate.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle Registration Number'**
+  String get vehiclePlate;
+
+  /// No description provided for @vehiclePlateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter vehicle registration number'**
+  String get vehiclePlateHint;
+
+  /// No description provided for @invalidVehiclePlate.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid registration number'**
+  String get invalidVehiclePlate;
+
+  /// No description provided for @securePaymentNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payment is processed securely through Stripe. Kazdura does not store your card details.'**
+  String get securePaymentNotice;
 }
 
 class _AppLocalizationsDelegate

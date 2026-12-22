@@ -1,20 +1,23 @@
+
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import '../../core/theme/app_theme.dart';
+import 'package:flutter_stripe/flutter_stripe.dart';
+
+import '../../core/services/parking_api_service.dart';
 import '../../l10n/app_localizations.dart';
 import 'parking_confirmation_screen.dart';
-import '../reservations/booking_storage.dart';
 
 class ParkingCardScreen extends StatefulWidget {
   final Map<String, dynamic> location;
   final DateTime selectedDate;
   final String selectedTime;
+  final String vehiclePlate;
 
   const ParkingCardScreen({
     super.key,
     required this.location,
     required this.selectedDate,
     required this.selectedTime,
+    required this.vehiclePlate,
   });
 
   @override
@@ -22,81 +25,318 @@ class ParkingCardScreen extends StatefulWidget {
 }
 
 class _ParkingCardScreenState extends State<ParkingCardScreen> {
-  final _formKey = GlobalKey<FormState>();
-
-  final _nameController = TextEditingController();
-  final _numberController = TextEditingController();
-  final _expiryController = TextEditingController();
-  final _cvvController = TextEditingController();
-
   bool _isProcessing = false;
-  bool _hideCvv = true;
 
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _numberController.dispose();
-    _expiryController.dispose();
-    _cvvController.dispose();
-    super.dispose();
+  static const Color _primaryColor = Color(0xFF245548);
+
+  // ParkingResource returns:
+  // 'id' => $this->venue_id
+  //
+  // Therefore, this is the exact ID expected by the
+  // parking booking endpoint's parking_lot_id field.
+  int _resolveParkingId(Map<String, dynamic> location) {
+    final id = int.tryParse(location['id']?.toString() ?? '');
+
+    if (id == null || id <= 0) {
+      debugPrint('INVALID BACKEND PARKING RECORD: $location');
+
+      throw Exception(
+        'The selected parking record has an invalid backend ID.',
+      );
+    }
+
+    debugPrint('BACKEND PARKING VENUE ID: $id');
+
+    return id;
   }
 
-  Future<void> _processPayment(AppLocalizations l10n) async {
-    if (!_formKey.currentState!.validate()) return;
+  int _extractId(dynamic value, String fieldName) {
+    final id = int.tryParse(value?.toString() ?? '');
 
-    FocusScope.of(context).unfocus();
+    if (id == null || id <= 0) {
+      throw Exception('Invalid $fieldName returned by the server.');
+    }
 
-    setState(() {
-      _isProcessing = true;
-    });
+    return id;
+  }
+
+  Map<String, dynamic> _extractObject(
+    dynamic response,
+    String key,
+  ) {
+    if (response is Map && response[key] is Map) {
+      return Map<String, dynamic>.from(response[key] as Map);
+    }
+
+    throw Exception(
+      'Invalid server response: missing "$key". Received: $response',
+    );
+  }
+
+  DateTime _parseTime(String value, DateTime date) {
+    final match = RegExp(
+      r'(\d{1,2}):(\d{2})\s*(AM|PM)',
+      caseSensitive: false,
+    ).firstMatch(value);
+
+    if (match == null) {
+      throw FormatException('Invalid parking time: $value');
+    }
+
+    int hour = int.parse(match.group(1)!);
+    final minute = int.parse(match.group(2)!);
+    final period = match.group(3)!.toUpperCase();
+
+    if (hour < 1 || hour > 12 || minute > 59) {
+      throw FormatException('Invalid parking time: $value');
+    }
+
+    if (period == 'PM' && hour != 12) {
+      hour += 12;
+    }
+
+    if (period == 'AM' && hour == 12) {
+      hour = 0;
+    }
+
+    return DateTime(
+      date.year,
+      date.month,
+      date.day,
+      hour,
+      minute,
+    );
+  }
+
+  Future<void> _processPayment() async {
+    if (_isProcessing) return;
+
+    setState(() => _isProcessing = true);
+
+    String currentStage = 'Initial validation';
 
     try {
-      // Demonstration only: no real payment is processed.
-      await Future.delayed(const Duration(seconds: 2));
+      FocusScope.of(context).unfocus();
+
+      // 1. Validate selected parking record.
+      currentStage = 'Validating parking information';
+
+      debugPrint('SELECTED PARKING LOCATION: ${widget.location}');
+
+      final parkingId = _resolveParkingId(widget.location);
+
+      // 2. Parse selected reservation time.
+      currentStage = 'Preparing parking reservation';
+
+      final timeParts = widget.selectedTime.split('-');
+
+      if (timeParts.length != 2) {
+        throw Exception('Invalid selected parking time.');
+      }
+
+      final startDateTime = _parseTime(
+        timeParts[0].trim(),
+        widget.selectedDate,
+      );
+
+      var endDateTime = _parseTime(
+        timeParts[1].trim(),
+        widget.selectedDate,
+      );
+
+      if (!endDateTime.isAfter(startDateTime)) {
+        endDateTime = endDateTime.add(
+          const Duration(days: 1),
+        );
+      }
+
+      if (startDateTime.isBefore(DateTime.now())) {
+        throw Exception('The selected parking time has passed.');
+      }
+
+      if (!endDateTime.isAfter(startDateTime)) {
+        throw Exception('Invalid parking reservation duration.');
+      }
+
+      // 3. Create parking booking in Laravel.
+      currentStage = 'Creating parking booking';
+
+      final bookingResponse =
+          await ParkingApiService.createParkingBooking(
+        parkingId: parkingId,
+        vehiclePlate: widget.vehiclePlate,
+        startDateTime: startDateTime,
+        endDateTime: endDateTime,
+        currency: 'USD',
+      );
+
+      debugPrint('PARKING BOOKING RESPONSE: $bookingResponse');
+
+      final booking = _extractObject(
+        bookingResponse,
+        'Parking Booking',
+      );
+
+      final bookingId = _extractId(
+        booking['id'],
+        'booking ID',
+      );
+
+      // 4. Create Stripe PaymentIntent.
+      currentStage = 'Creating Stripe payment';
+
+      final paymentResponse =
+          await ParkingApiService.createPaymentIntent(
+        bookingId: bookingId,
+      );
+
+      debugPrint('PARKING PAYMENT RESPONSE: $paymentResponse');
+
+      final payment = _extractObject(
+        paymentResponse,
+        'payment',
+      );
+
+      final paymentId = _extractId(
+        payment['id'],
+        'payment ID',
+      );
+
+      final clientSecret =
+          paymentResponse['client_secret']?.toString();
+
+      final publishableKey =
+          paymentResponse['publishable_key']?.toString();
+
+      if (clientSecret == null ||
+          clientSecret.isEmpty ||
+          publishableKey == null ||
+          publishableKey.isEmpty) {
+        throw Exception(
+          'Stripe credentials were missing from the server response.',
+        );
+      }
+
+      // 5. Initialise Stripe.
+      currentStage = 'Initialising Stripe';
+
+      Stripe.publishableKey = publishableKey;
+
+      await Stripe.instance.applySettings();
+
+      await Stripe.instance.initPaymentSheet(
+        paymentSheetParameters: SetupPaymentSheetParameters(
+          paymentIntentClientSecret: clientSecret,
+          merchantDisplayName: 'Kazdura',
+          style: ThemeMode.light,
+        ),
+      );
+
+      // 6. Present Stripe PaymentSheet.
+      currentStage = 'Processing card payment';
+
+      await Stripe.instance.presentPaymentSheet();
 
       if (!mounted) return;
 
-      final bookingReference =
-          'SD-${DateTime.now().millisecondsSinceEpoch}';
+      // 7. Verify payment through Laravel.
+      currentStage = 'Verifying payment';
 
-      final booking = {
-        'bookingReference': bookingReference,
-        'location': widget.location['name'],
-        'date': widget.selectedDate.toIso8601String(),
-        'time': widget.selectedTime,
-        'price': widget.location['price'],
-        'paymentMethod': 'Credit / Debit Card',
-        'status': 'Confirmed',
-      };
+      final verificationResponse =
+          await ParkingApiService.verifyPayment(
+        paymentId: paymentId,
+      );
 
-      await BookingStorage.saveBooking(booking);
+      debugPrint(
+        'PARKING PAYMENT VERIFICATION: $verificationResponse',
+      );
+
+      final verifiedPayment = _extractObject(
+        verificationResponse,
+        'payment',
+      );
+
+      final paymentStatus =
+          verifiedPayment['status']?.toString().toUpperCase();
+
+      if (paymentStatus != 'SUCCESS') {
+        throw Exception(
+          'Payment verification failed. '
+          'Server status: ${paymentStatus ?? 'Unknown'}',
+        );
+      }
 
       if (!mounted) return;
+
+      // 8. Validate booking information returned by Laravel.
+      currentStage = 'Preparing booking confirmation';
+
+      final confirmedStart = DateTime.tryParse(
+        booking['start_datetime']?.toString() ?? '',
+      );
+
+      final confirmedEnd = DateTime.tryParse(
+        booking['end_datetime']?.toString() ?? '',
+      );
+
+      final totalPrice = double.tryParse(
+        booking['total_price']?.toString() ?? '',
+      );
+
+      final currency = booking['currency']?.toString();
+
+      final confirmedPlate =
+          booking['vehicle_plate']?.toString();
+
+      if (confirmedStart == null ||
+          confirmedEnd == null ||
+          totalPrice == null ||
+          currency == null ||
+          currency.isEmpty ||
+          confirmedPlate == null ||
+          confirmedPlate.isEmpty) {
+        throw Exception(
+          'The booking details returned by the server are incomplete.',
+        );
+      }
+
+      // 9. Show confirmation only after successful verification.
+      currentStage = 'Opening booking confirmation';
 
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
-          builder: (context) => ParkingConfirmationScreen(
+          builder: (_) => ParkingConfirmationScreen(
             location: widget.location,
-            selectedDate: widget.selectedDate,
-            selectedTime: widget.selectedTime,
-            bookingReference: bookingReference,
+            bookingReference: bookingId.toString(),
+            vehiclePlate: confirmedPlate,
+            startDateTime: confirmedStart,
+            endDateTime: confirmedEnd,
+            totalPrice: totalPrice,
+            currency: currency,
           ),
         ),
       );
-    } catch (error) {
-      debugPrint('PAYMENT ERROR: $error');
+    } catch (error, stackTrace) {
+      debugPrint('========================================');
+      debugPrint('PARKING PAYMENT FAILED');
+      debugPrint('FAILED STAGE: $currentStage');
+      debugPrint('ERROR: $error');
+      debugPrint('STACK TRACE: $stackTrace');
+      debugPrint('========================================');
 
       if (!mounted) return;
 
-      setState(() {
-        _isProcessing = false;
-      });
+      setState(() => _isProcessing = false);
+
+      final errorMessage = error
+          .toString()
+          .replaceFirst('Exception: ', '');
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(l10n.bookingFailed),
+          content: Text('$currentStage: $errorMessage'),
           backgroundColor: Colors.red.shade800,
-          duration: const Duration(seconds: 6),
+          duration: const Duration(seconds: 8),
         ),
       );
     }
@@ -107,481 +347,107 @@ class _ParkingCardScreenState extends State<ParkingCardScreen> {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      backgroundColor: AppTheme.ivory,
       appBar: AppBar(
-        backgroundColor: AppTheme.ivory,
-        foregroundColor: AppTheme.primaryGreen,
-        elevation: 0,
-        title: Text(
-          l10n.cardDetailsTitle,
-          style: const TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+        title: const Text('Payment'),
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.enterCardInformation,
-                  style: const TextStyle(
-                    fontSize: 23,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.primaryGreen,
-                  ),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(
+                Icons.lock_outline,
+                size: 48,
+                color: _primaryColor,
+              ),
+              const SizedBox(height: 20),
+              Text(
+                l10n.securePaymentNotice,
+                style: const TextStyle(
+                  fontSize: 16,
+                  height: 1.5,
                 ),
-
-                const SizedBox(height: 8),
-
-                Text(
-                  l10n.enterDemoCardDetails,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: AppTheme.labelSecondary,
+              ),
+              const SizedBox(height: 28),
+              _detailRow(
+                'Parking',
+                widget.location['name']?.toString() ?? '-',
+              ),
+              _detailRow(
+                'Vehicle plate',
+                widget.vehiclePlate,
+              ),
+              _detailRow(
+                'Date',
+                '${widget.selectedDate.day}/'
+                    '${widget.selectedDate.month}/'
+                    '${widget.selectedDate.year}',
+              ),
+              _detailRow(
+                'Time',
+                widget.selectedTime,
+              ),
+              const Spacer(),
+              SizedBox(
+                width: double.infinity,
+                height: 54,
+                child: ElevatedButton(
+                  onPressed: _isProcessing ? null : _processPayment,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: _primaryColor,
+                    foregroundColor: Colors.white,
                   ),
-                ),
-
-                const SizedBox(height: 25),
-
-                // Card preview
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(22),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [
-                        AppTheme.primaryGreen,
-                        AppTheme.darkGreen,
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Icon(
-                            Icons.credit_card,
+                  child: _isProcessing
+                      ? const SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(
                             color: Colors.white,
-                            size: 32,
+                            strokeWidth: 2,
                           ),
-                          Text(
-                            l10n.demoCard,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 1.5,
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      const SizedBox(height: 35),
-
-                      Text(
-                        _numberController.text.isEmpty
-                            ? '•••• •••• •••• ••••'
-                            : _numberController.text,
-                        textDirection: TextDirection.ltr,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 19,
-                          letterSpacing: 2,
-                        ),
-                      ),
-
-                      const SizedBox(height: 25),
-
-                      Text(
-                        _nameController.text.isEmpty
-                            ? l10n.cardholderName.toUpperCase()
-                            : _nameController.text.toUpperCase(),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 13,
-                          letterSpacing: 1,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 28),
-
-                _fieldLabel(l10n.cardholderName),
-
-                TextFormField(
-                  controller: _nameController,
-                  textCapitalization: TextCapitalization.characters,
-                  decoration: _inputDecoration(
-                    hint: l10n.nameOnCard,
-                    icon: Icons.person_outline,
-                  ),
-                  onChanged: (_) => setState(() {}),
-                  validator: (value) {
-                    if (value == null || value.trim().length < 3) {
-                      return l10n.invalidCardholderName;
-                    }
-                    return null;
-                  },
-                ),
-
-                const SizedBox(height: 20),
-
-                _fieldLabel(l10n.cardNumber),
-
-                TextFormField(
-                  controller: _numberController,
-                  keyboardType: TextInputType.number,
-                  textDirection: TextDirection.ltr,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(16),
-                    _CardNumberFormatter(),
-                  ],
-                  decoration: _inputDecoration(
-                    hint: '0000 0000 0000 0000',
-                    icon: Icons.credit_card,
-                  ),
-                  onChanged: (_) => setState(() {}),
-                  validator: (value) {
-                    final digits = value?.replaceAll(' ', '') ?? '';
-
-                    if (digits.length != 16) {
-                      return l10n.invalidCardNumber;
-                    }
-
-                    return null;
-                  },
-                ),
-
-                const SizedBox(height: 20),
-
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _fieldLabel(l10n.expiryDate),
-
-                          TextFormField(
-                            controller: _expiryController,
-                            keyboardType: TextInputType.number,
-                            textDirection: TextDirection.ltr,
-                            inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly,
-                              LengthLimitingTextInputFormatter(4),
-                              _ExpiryDateFormatter(),
-                            ],
-                            decoration: _inputDecoration(
-                              hint: 'MM/YY',
-                              icon: Icons.calendar_month_outlined,
-                            ),
-                            validator: (value) {
-                              if (value == null ||
-                                  !RegExp(r'^(0[1-9]|1[0-2])/\d{2}$')
-                                      .hasMatch(value)) {
-                                return l10n.invalidExpiry;
-                              }
-
-                              final parts = value.split('/');
-                              final month = int.parse(parts[0]);
-                              final year = 2000 + int.parse(parts[1]);
-
-                              final now = DateTime.now();
-                              final expiry = DateTime(year, month + 1);
-
-                              if (!expiry.isAfter(
-                                DateTime(now.year, now.month),
-                              )) {
-                                return l10n.cardExpired;
-                              }
-
-                              return null;
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(width: 15),
-
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _fieldLabel('CVV'),
-
-                          TextFormField(
-                            controller: _cvvController,
-                            keyboardType: TextInputType.number,
-                            textDirection: TextDirection.ltr,
-                            obscureText: _hideCvv,
-                            inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly,
-                              LengthLimitingTextInputFormatter(3),
-                            ],
-                            decoration: _inputDecoration(
-                              hint: '123',
-                              icon: Icons.lock_outline,
-                            ).copyWith(
-                              suffixIcon: IconButton(
-                                icon: Icon(
-                                  _hideCvv
-                                      ? Icons.visibility_off
-                                      : Icons.visibility,
-                                  color: AppTheme.labelSecondary,
-                                ),
-                                onPressed: () {
-                                  setState(() {
-                                    _hideCvv = !_hideCvv;
-                                  });
-                                },
-                              ),
-                            ),
-                            validator: (value) {
-                              if (value == null || value.length != 3) {
-                                return l10n.invalidCvv;
-                              }
-                              return null;
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 25),
-
-                Container(
-                  padding: const EdgeInsets.all(15),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFEAE3D2),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Icon(
-                        Icons.info_outline,
-                        color: AppTheme.primaryGreen,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          l10n.demoCardNotice,
+                        )
+                      : Text(
+                          l10n.payNow,
                           style: const TextStyle(
-                            fontSize: 14,
-                            height: 1.5,
-                            fontWeight: FontWeight.w500,
-                            color: AppTheme.textDark,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 25),
-
-                Container(
-                  padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppTheme.border),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          l10n.totalAmount,
-                          style: const TextStyle(
-                            color: AppTheme.labelSecondary,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Flexible(
-                        child: Text(
-                          widget.location['price']?.toString() ?? '',
-                          textAlign: TextAlign.end,
-                          softWrap: true,
-                          style: const TextStyle(
-                            color: AppTheme.primaryGreen,
+                            fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            fontSize: 19,
                           ),
                         ),
-                      ),
-                    ],
-                  ),
                 ),
-
-                const SizedBox(height: 25),
-
-                SizedBox(
-                  width: double.infinity,
-                  height: 55,
-                  child: ElevatedButton(
-                    onPressed: _isProcessing
-                        ? null
-                        : () => _processPayment(l10n),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.primaryGreen,
-                      foregroundColor: Colors.white,
-                      disabledBackgroundColor: AppTheme.labelSecondary,
-                      disabledForegroundColor: Colors.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                    ),
-                    child: _isProcessing
-                        ? const SizedBox(
-                            height: 23,
-                            width: 23,
-                            child: CircularProgressIndicator(
-                              color: Colors.white,
-                              strokeWidth: 2,
-                            ),
-                          )
-                        : Text(
-                            l10n.payNow,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
 
-  Widget _fieldLabel(String label) {
+  Widget _detailRow(String title, String value) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 9),
-      child: Text(
-        label,
-        style: const TextStyle(
-          color: AppTheme.textDark,
-          fontWeight: FontWeight.w600,
-          fontSize: 15,
-        ),
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              color: Colors.grey,
+              fontSize: 14,
+            ),
+          ),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: const TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 14,
+              ),
+            ),
+          ),
+        ],
       ),
-    );
-  }
-
-  InputDecoration _inputDecoration({
-    required String hint,
-    required IconData icon,
-  }) {
-    return InputDecoration(
-      hintText: hint,
-      hintStyle: const TextStyle(
-        color: AppTheme.labelHint,
-        fontSize: 14,
-        fontWeight: FontWeight.w500,
-      ),
-      prefixIcon: Icon(
-        icon,
-        color: AppTheme.labelSecondary,
-        size: 21,
-      ),
-      filled: true,
-      fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 15,
-        vertical: 17,
-      ),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(13),
-        borderSide: const BorderSide(color: AppTheme.border),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(13),
-        borderSide: const BorderSide(color: AppTheme.border),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(13),
-        borderSide: const BorderSide(
-          color: AppTheme.primaryGreen,
-          width: 1.5,
-        ),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(13),
-        borderSide: const BorderSide(color: Colors.red),
-      ),
-    );
-  }
-}
-
-class _CardNumberFormatter extends TextInputFormatter {
-  @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue oldValue,
-    TextEditingValue newValue,
-  ) {
-    final digits = newValue.text.replaceAll(' ', '');
-    final buffer = StringBuffer();
-
-    for (int i = 0; i < digits.length; i++) {
-      if (i > 0 && i % 4 == 0) {
-        buffer.write(' ');
-      }
-      buffer.write(digits[i]);
-    }
-
-    final text = buffer.toString();
-
-    return TextEditingValue(
-      text: text,
-      selection: TextSelection.collapsed(offset: text.length),
-    );
-  }
-}
-
-class _ExpiryDateFormatter extends TextInputFormatter {
-  @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue oldValue,
-    TextEditingValue newValue,
-  ) {
-    final digits = newValue.text.replaceAll('/', '');
-    final buffer = StringBuffer();
-
-    for (int i = 0; i < digits.length; i++) {
-      if (i == 2) {
-        buffer.write('/');
-      }
-      buffer.write(digits[i]);
-    }
-
-    final text = buffer.toString();
-
-    return TextEditingValue(
-      text: text,
-      selection: TextSelection.collapsed(offset: text.length),
     );
   }
 }

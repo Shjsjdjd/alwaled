@@ -862,4 +862,17 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get bosraAncientCitySubtitle =>
       'مدينة رومانية تاريخية تشتهر بمسرحها الأثري';
+
+  @override
+  String get vehiclePlate => 'رقم لوحة المركبة';
+
+  @override
+  String get vehiclePlateHint => 'أدخل رقم لوحة المركبة';
+
+  @override
+  String get invalidVehiclePlate => 'أدخل رقم لوحة مركبة صحيح';
+
+  @override
+  String get securePaymentNotice =>
+      'تتم معالجة دفعتك بأمان عبر Stripe. لا تحتفظ كزدورة ببيانات بطاقتك.';
 }
