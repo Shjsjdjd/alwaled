@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
@@ -96,19 +96,19 @@ class AreaDetailsScreen extends StatelessWidget {
                   const SizedBox(height: 14),
                   _buildPlaceCard(
                     icon: Icons.mosque_outlined,
-                    name: isArabic ? 'الجامع الأموي' : 'Umayyad Mosque',
+                    name: isArabic ? '╪º┘ä╪¼╪º┘à╪╣ ╪º┘ä╪ú┘à┘ê┘è' : 'Umayyad Mosque',
                     subtitle: l10n.umayyadMosqueSubtitle,
                     rating: '4.9',
                   ),
                   _buildPlaceCard(
                     icon: Icons.account_balance_outlined,
-                    name: isArabic ? 'قصر العظم' : 'Azm Palace',
+                    name: isArabic ? '┘é╪╡╪▒ ╪º┘ä╪╣╪╕┘à' : 'Azm Palace',
                     subtitle: l10n.azmPalaceSubtitle,
                     rating: '4.7',
                   ),
                   _buildPlaceCard(
                     icon: Icons.storefront_outlined,
-                    name: isArabic ? 'سوق الحميدية' : 'Al-Hamidiyya Souq',
+                    name: isArabic ? '╪│┘ê┘é ╪º┘ä╪¡┘à┘è╪»┘è╪⌐' : 'Al-Hamidiyya Souq',
                     subtitle: l10n.hamidiyyaSouqSubtitle,
                     rating: '4.8',
                   ),
@@ -123,7 +123,7 @@ class AreaDetailsScreen extends StatelessWidget {
                   const SizedBox(height: 14),
                   _buildPlaceCard(
                     icon: Icons.hotel_outlined,
-                    name: isArabic ? 'فندق بيت زمان' : 'Beit Zaman Hotel',
+                    name: isArabic ? '┘ü┘å╪»┘é ╪¿┘è╪¬ ╪▓┘à╪º┘å' : 'Beit Zaman Hotel',
                     subtitle: l10n.beitZamanSubtitle,
                     rating: '4.6',
                     onTap: () => _openHotels(context),
@@ -131,7 +131,7 @@ class AreaDetailsScreen extends StatelessWidget {
                   _buildPlaceCard(
                     icon: Icons.hotel_outlined,
                     name: isArabic
-                        ? 'فندق وردة دمشق'
+                        ? '┘ü┘å╪»┘é ┘ê╪▒╪»╪⌐ ╪»┘à╪┤┘é'
                         : 'Damascus Rose Hotel',
                     subtitle: l10n.damascusRoseSubtitle,
                     rating: '4.5',
@@ -140,7 +140,7 @@ class AreaDetailsScreen extends StatelessWidget {
                   _buildPlaceCard(
                     icon: Icons.hotel_outlined,
                     name: isArabic
-                        ? 'فندق المدينة القديمة'
+                        ? '┘ü┘å╪»┘é ╪º┘ä┘à╪»┘è┘å╪⌐ ╪º┘ä┘é╪»┘è┘à╪⌐'
                         : 'Old City Hotel',
                     subtitle: l10n.oldCityHotelSubtitle,
                     rating: '4.4',
@@ -157,21 +157,21 @@ class AreaDetailsScreen extends StatelessWidget {
                   const SizedBox(height: 14),
                   _buildPlaceCard(
                     icon: Icons.restaurant_outlined,
-                    name: isArabic ? 'مطعم نارنج' : 'Naranj Restaurant',
+                    name: isArabic ? '┘à╪╖╪╣┘à ┘å╪º╪▒┘å╪¼' : 'Naranj Restaurant',
                     subtitle: l10n.naranjDescription,
                     rating: '4.8',
                     onTap: () => _openRestaurants(context),
                   ),
                   _buildPlaceCard(
                     icon: Icons.restaurant_outlined,
-                    name: isArabic ? 'بيت ستي' : 'Beit Sitti',
+                    name: isArabic ? '╪¿┘è╪¬ ╪│╪¬┘è' : 'Beit Sitti',
                     subtitle: l10n.beitSittiDescription,
                     rating: '4.7',
                     onTap: () => _openRestaurants(context),
                   ),
                   _buildPlaceCard(
                     icon: Icons.restaurant_outlined,
-                    name: isArabic ? 'المائدة الشامية' : 'Levant Table',
+                    name: isArabic ? '╪º┘ä┘à╪º╪ª╪»╪⌐ ╪º┘ä╪┤╪º┘à┘è╪⌐' : 'Levant Table',
                     subtitle: l10n.levantTableDescription,
                     rating: '4.6',
                     onTap: () => _openRestaurants(context),
@@ -210,7 +210,7 @@ class AreaDetailsScreen extends StatelessWidget {
         TextButton(
           onPressed: onViewAll,
           child: Text(
-            isArabic ? 'عرض الكل' : 'View All',
+            isArabic ? '╪╣╪▒╪╢ ╪º┘ä┘â┘ä' : 'View All',
             style: const TextStyle(
               color: AppTheme.primaryGreen,
               fontWeight: FontWeight.bold,

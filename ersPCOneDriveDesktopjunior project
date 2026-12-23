@@ -1,0 +1,1208 @@
+[1mdiff --git a/lib/features/areas/area_details_screen.dart b/lib/features/areas/area_details_screen.dart[m
+[1mindex 303a823..4cb27a9 100644[m
+[1m--- a/lib/features/areas/area_details_screen.dart[m
+[1m+++ b/lib/features/areas/area_details_screen.dart[m
+[36m@@ -1,184 +1,680 @@[m
+[32m+[m[32mcd "C:\Users\PC\OneDrive\Desktop\junior project"[m
+[32m+[m
+[32m+[m[32m@'[m
+[32m+[m[32mimport 'package:cached_network_image/cached_network_image.dart';[m
+ import 'package:flutter/material.dart';[m
+[32m+[m[32mimport 'package:flutter_stripe/flutter_stripe.dart';[m
+ [m
+[32m+[m[32mimport '../../core/currency/app_currency.dart';[m
+[32m+[m[32mimport '../../core/services/place_api_service.dart';[m
+ import '../../core/theme/app_theme.dart';[m
+[31m-import '../../l10n/app_localizations.dart';[m
+[31m-import '../hotels/hotels_screen.dart';[m
+[31m-import '../restaurants/restaurants_screen.dart';[m
+[31m-import 'places_screen.dart';[m
+ [m
+[31m-class AreaDetailsScreen extends StatelessWidget {[m
+[31m-  const AreaDetailsScreen({super.key});[m
+[32m+[m[32mclass PlaceDetailsScreen extends StatefulWidget {[m
+[32m+[m[32m  final int placeId;[m
+[32m+[m
+[32m+[m[32m  const PlaceDetailsScreen({[m
+[32m+[m[32m    super.key,[m
+[32m+[m[32m    required this.placeId,[m
+[32m+[m[32m  });[m
+ [m
+   @override[m
+[31m-  Widget build(BuildContext context) {[m
+[31m-    final l10n = AppLocalizations.of(context)!;[m
+[31m-    final isArabic =[m
+[31m-        Localizations.localeOf(context).languageCode == 'ar';[m
+[32m+[m[32m  State<PlaceDetailsScreen> createState() => _PlaceDetailsScreenState();[m
+[32m+[m[32m}[m
+ [m
+[31m-    return Scaffold([m
+[31m-      backgroundColor: AppTheme.ivory,[m
+[31m-      body: CustomScrollView([m
+[31m-        slivers: [[m
+[31m-          SliverAppBar([m
+[31m-            expandedHeight: 260,[m
+[31m-            pinned: true,[m
+[31m-            backgroundColor: AppTheme.ivory,[m
+[31m-            foregroundColor: AppTheme.textDark,[m
+[31m-            flexibleSpace: FlexibleSpaceBar([m
+[31m-              title: Text([m
+[31m-                l10n.damascus,[m
+[31m-                style: const TextStyle([m
+[31m-                  fontSize: 20,[m
+[31m-                  color: Colors.white,[m
+[31m-                  fontWeight: FontWeight.bold,[m
+[31m-                  shadows: [[m
+[31m-                    Shadow([m
+[31m-                      color: Colors.black54,[m
+[31m-                      blurRadius: 8,[m
+[31m-                    ),[m
+[31m-                  ],[m
+[32m+[m[32mclass _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {[m
+[32m+[m[32m  Map<String, dynamic>? _place;[m
+[32m+[m[32m  bool _isLoading = true;[m
+[32m+[m[32m  bool _isProcessing = false;[m
+[32m+[m[32m  String? _errorMessage;[m
+[32m+[m
+[32m+[m[32m  DateTime _visitDate = DateTime.now().add(const Duration(days: 1));[m
+[32m+[m[32m  int _numberOfPeople = 1;[m
+[32m+[m[32m  int _durationHours = 2;[m
+[32m+[m
+[32m+[m[32m  bool get _isArabic =>[m
+[32m+[m[32m      Localizations.localeOf(context).languageCode == 'ar';[m
+[32m+[m
+[32m+[m[32m  bool get _isFree {[m
+[32m+[m[32m    final fee = double.tryParse(_place?['entry_fee']?.toString() ?? '');[m
+[32m+[m[32m    return fee == null || fee <= 0;[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  double get _entryFee =>[m
+[32m+[m[32m      double.tryParse(_place?['entry_fee']?.toString() ?? '') ?? 0;[m
+[32m+[m
+[32m+[m[32m  @override[m
+[32m+[m[32m  void initState() {[m
+[32m+[m[32m    super.initState();[m
+[32m+[m[32m    _loadPlace();[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  Future<void> _loadPlace() async {[m
+[32m+[m[32m    try {[m
+[32m+[m[32m      final place = await PlaceApiService.fetchPlace(widget.placeId);[m
+[32m+[m
+[32m+[m[32m      if (!mounted) return;[m
+[32m+[m
+[32m+[m[32m      setState(() {[m
+[32m+[m[32m        _place = place;[m
+[32m+[m[32m        _isLoading = false;[m
+[32m+[m[32m      });[m
+[32m+[m[32m    } catch (error) {[m
+[32m+[m[32m      if (!mounted) return;[m
+[32m+[m
+[32m+[m[32m      setState(() {[m
+[32m+[m[32m        _errorMessage =[m
+[32m+[m[32m            error.toString().replaceFirst('Exception: ', '');[m
+[32m+[m[32m        _isLoading = false;[m
+[32m+[m[32m      });[m
+[32m+[m[32m    }[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  String _text(dynamic value, {String fallback = ''}) {[m
+[32m+[m[32m    final result = value?.toString().trim();[m
+[32m+[m[32m    return result == null || result.isEmpty ? fallback : result;[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  String _formatDate(DateTime date) {[m
+[32m+[m[32m    return '${date.day}/${date.month}/${date.year}';[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  String? _imageUrl() {[m
+[32m+[m[32m    final images = _place?['images'];[m
+[32m+[m
+[32m+[m[32m    if (images is! List) return null;[m
+[32m+[m
+[32m+[m[32m    for (final image in images) {[m
+[32m+[m[32m      final raw = image?.toString().trim();[m
+[32m+[m
+[32m+[m[32m      if (raw == null || raw.isEmpty) continue;[m
+[32m+[m
+[32m+[m[32m      final uri = Uri.tryParse(raw);[m
+[32m+[m
+[32m+[m[32m      if (uri != null &&[m
+[32m+[m[32m          (uri.scheme == 'http' || uri.scheme == 'https')) {[m
+[32m+[m[32m        return uri.toString();[m
+[32m+[m[32m      }[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    return null;[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  Future<void> _selectVisitDate() async {[m
+[32m+[m[32m    final today = DateTime.now();[m
+[32m+[m
+[32m+[m[32m    final selected = await showDatePicker([m
+[32m+[m[32m      context: context,[m
+[32m+[m[32m      initialDate: _visitDate,[m
+[32m+[m[32m      firstDate: DateTime(today.year, today.month, today.day),[m
+[32m+[m[32m      lastDate: today.add(const Duration(days: 365)),[m
+[32m+[m[32m      builder: (context, child) {[m
+[32m+[m[32m        return Theme([m
+[32m+[m[32m          data: Theme.of(context).copyWith([m
+[32m+[m[32m            colorScheme: const ColorScheme.light([m
+[32m+[m[32m              primary: AppTheme.primaryGreen,[m
+[32m+[m[32m              onPrimary: Colors.white,[m
+[32m+[m[32m              surface: AppTheme.ivory,[m
+[32m+[m[32m            ),[m
+[32m+[m[32m          ),[m
+[32m+[m[32m          child: child!,[m
+[32m+[m[32m        );[m
+[32m+[m[32m      },[m
+[32m+[m[32m    );[m
+[32m+[m
+[32m+[m[32m    if (selected != null && mounted) {[m
+[32m+[m[32m      setState(() {[m
+[32m+[m[32m        _visitDate = selected;[m
+[32m+[m[32m      });[m
+[32m+[m[32m    }[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  int? _extractId(dynamic value) {[m
+[32m+[m[32m    if (value is num) return value.toInt();[m
+[32m+[m[32m    return int.tryParse(value?.toString() ?? '');[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  int? _extractPaymentId(Map<String, dynamic> response) {[m
+[32m+[m[32m    final payment = response['payment'];[m
+[32m+[m
+[32m+[m[32m    if (payment is Map) {[m
+[32m+[m[32m      return _extractId(payment['id'] ?? payment['payment_id']);[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    return _extractId(response['payment_id']);[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  Future<void> _bookAndPay() async {[m
+[32m+[m[32m    if (_isProcessing || _place == null) return;[m
+[32m+[m
+[32m+[m[32m    if (_isFree) {[m
+[32m+[m[32m      _showMessage([m
+[32m+[m[32m        _isArabic[m
+[32m+[m[32m            ? 'هذا المكان لا يتطلب حجزاً مدفوعاً.'[m
+[32m+[m[32m            : 'This place does not require a paid booking.',[m
+[32m+[m[32m      );[m
+[32m+[m[32m      return;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    final now = DateTime.now();[m
+[32m+[m
+[32m+[m[32m    final start = DateTime([m
+[32m+[m[32m      _visitDate.year,[m
+[32m+[m[32m      _visitDate.month,[m
+[32m+[m[32m      _visitDate.day,[m
+[32m+[m[32m      9,[m
+[32m+[m[32m    );[m
+[32m+[m
+[32m+[m[32m    if (start.isBefore(now)) {[m
+[32m+[m[32m      _showMessage([m
+[32m+[m[32m        _isArabic[m
+[32m+[m[32m            ? 'يرجى اختيار تاريخ زيارة مستقبلي.'[m
+[32m+[m[32m            : 'Please select a future visit date.',[m
+[32m+[m[32m      );[m
+[32m+[m[32m      return;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    setState(() => _isProcessing = true);[m
+[32m+[m
+[32m+[m[32m    String stage = 'Creating place booking';[m
+[32m+[m
+[32m+[m[32m    try {[m
+[32m+[m[32m      final bookingResponse = await PlaceApiService.createPlaceBooking([m
+[32m+[m[32m        placeId: widget.placeId,[m
+[32m+[m[32m        startDateTime: start,[m
+[32m+[m[32m        endDateTime: start.add(Duration(hours: _durationHours)),[m
+[32m+[m[32m        numberOfPeople: _numberOfPeople,[m
+[32m+[m[32m      );[m
+[32m+[m
+[32m+[m[32m      final booking = bookingResponse['Place Booking'];[m
+[32m+[m
+[32m+[m[32m      if (booking is! Map) {[m
+[32m+[m[32m        throw Exception('The server did not return booking information.');[m
+[32m+[m[32m      }[m
+[32m+[m
+[32m+[m[32m      final bookingId = _extractId(booking['id']);[m
+[32m+[m
+[32m+[m[32m      if (bookingId == null || bookingId <= 0) {[m
+[32m+[m[32m        throw Exception('The server returned an invalid booking ID.');[m
+[32m+[m[32m      }[m
+[32m+[m
+[32m+[m[32m      final serverTotal = double.tryParse([m
+[32m+[m[32m        booking['total_price']?.toString() ?? '',[m
+[32m+[m[32m      );[m
+[32m+[m
+[32m+[m[32m      if (serverTotal == null || serverTotal <= 0) {[m
+[32m+[m[32m        throw Exception('The server returned an invalid booking total.');[m
+[32m+[m[32m      }[m
+[32m+[m
+[32m+[m[32m      stage = 'Creating Stripe PaymentIntent';[m
+[32m+[m
+[32m+[m[32m      final paymentResponse =[m
+[32m+[m[32m          await PlaceApiService.createPaymentIntent([m
+[32m+[m[32m        bookingId: bookingId,[m
+[32m+[m[32m      );[m
+[32m+[m
+[32m+[m[32m      final clientSecret =[m
+[32m+[m[32m          paymentResponse['client_secret']?.toString();[m
+[32m+[m
+[32m+[m[32m      final publishableKey =[m
+[32m+[m[32m          paymentResponse['publishable_key']?.toString();[m
+[32m+[m
+[32m+[m[32m      final paymentId = _extractPaymentId(paymentResponse);[m
+[32m+[m
+[32m+[m[32m      if (clientSecret == null ||[m
+[32m+[m[32m          clientSecret.isEmpty ||[m
+[32m+[m[32m          publishableKey == null ||[m
+[32m+[m[32m          publishableKey.isEmpty ||[m
+[32m+[m[32m          paymentId == null ||[m
+[32m+[m[32m          paymentId <= 0) {[m
+[32m+[m[32m        throw Exception('The server returned incomplete payment information.');[m
+[32m+[m[32m      }[m
+[32m+[m
+[32m+[m[32m      stage = 'Configuring Stripe';[m
+[32m+[m
+[32m+[m[32m      Stripe.publishableKey = publishableKey;[m
+[32m+[m[32m      await Stripe.instance.applySettings();[m
+[32m+[m
+[32m+[m[32m      stage = 'Initializing Stripe PaymentSheet';[m
+[32m+[m
+[32m+[m[32m      await Stripe.instance.initPaymentSheet([m
+[32m+[m[32m        paymentSheetParameters: SetupPaymentSheetParameters([m
+[32m+[m[32m          paymentIntentClientSecret: clientSecret,[m
+[32m+[m[32m          merchantDisplayName: 'Kazdura',[m
+[32m+[m[32m          style: ThemeMode.light,[m
+[32m+[m[32m        ),[m
+[32m+[m[32m      );[m
+[32m+[m
+[32m+[m[32m      stage = 'Presenting Stripe PaymentSheet';[m
+[32m+[m
+[32m+[m[32m      await Stripe.instance.presentPaymentSheet();[m
+[32m+[m
+[32m+[m[32m      stage = 'Verifying payment';[m
+[32m+[m
+[32m+[m[32m      final verification =[m
+[32m+[m[32m          await PlaceApiService.verifyPayment(paymentId: paymentId);[m
+[32m+[m
+[32m+[m[32m      final payment = verification['payment'];[m
+[32m+[m
+[32m+[m[32m      final status = payment is Map[m
+[32m+[m[32m          ? payment['status']?.toString().toUpperCase()[m
+[32m+[m[32m          : verification['status']?.toString().toUpperCase();[m
+[32m+[m
+[32m+[m[32m      if (status != 'SUCCESS') {[m
+[32m+[m[32m        throw Exception([m
+[32m+[m[32m          'Payment has not been confirmed by the server. '[m
+[32m+[m[32m          'Current status: ${status ?? 'Unknown'}',[m
+[32m+[m[32m        );[m
+[32m+[m[32m      }[m
+[32m+[m
+[32m+[m[32m      if (!mounted) return;[m
+[32m+[m
+[32m+[m[32m      Navigator.pushReplacement([m
+[32m+[m[32m        context,[m
+[32m+[m[32m        MaterialPageRoute([m
+[32m+[m[32m          builder: (_) => PlaceBookingConfirmationScreen([m
+[32m+[m[32m            placeName: _text(_place?['name']),[m
+[32m+[m[32m            bookingReference: bookingId.toString(),[m
+[32m+[m[32m            totalPrice: serverTotal,[m
+[32m+[m[32m            currency: _text([m
+[32m+[m[32m              booking['currency'],[m
+[32m+[m[32m              fallback: AppCurrency.currency.value,[m
+[32m+[m[32m            ),[m
+[32m+[m[32m            visitDate: _visitDate,[m
+[32m+[m[32m            numberOfPeople: _numberOfPeople,[m
+[32m+[m[32m          ),[m
+[32m+[m[32m        ),[m
+[32m+[m[32m      );[m
+[32m+[m[32m    } on StripeException catch (error, stackTrace) {[m
+[32m+[m[32m      debugPrint('[PLACE PAYMENT] Failed stage: $stage');[m
+[32m+[m[32m      debugPrint('[PLACE PAYMENT] Stripe error: $error');[m
+[32m+[m[32m      debugPrint('[PLACE PAYMENT] Stack trace: $stackTrace');[m
+[32m+[m
+[32m+[m[32m      if (mounted) {[m
+[32m+[m[32m        _showMessage([m
+[32m+[m[32m          error.error.localizedMessage ??[m
+[32m+[m[32m              'Payment was cancelled or could not be completed.',[m
+[32m+[m[32m        );[m
+[32m+[m[32m      }[m
+[32m+[m[32m    } catch (error, stackTrace) {[m
+[32m+[m[32m      debugPrint('[PLACE PAYMENT] Failed stage: $stage');[m
+[32m+[m[32m      debugPrint('[PLACE PAYMENT] Error: $error');[m
+[32m+[m[32m      debugPrint('[PLACE PAYMENT] Stack trace: $stackTrace');[m
+[32m+[m
+[32m+[m[32m      if (mounted) {[m
+[32m+[m[32m        _showMessage([m
+[32m+[m[32m          error.toString().replaceFirst('Exception: ', ''),[m
+[32m+[m[32m        );[m
+[32m+[m[32m      }[m
+[32m+[m[32m    } finally {[m
+[32m+[m[32m      if (mounted) {[m
+[32m+[m[32m        setState(() => _isProcessing = false);[m
+[32m+[m[32m      }[m
+[32m+[m[32m    }[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  void _showMessage(String message) {[m
+[32m+[m[32m    ScaffoldMessenger.of(context).showSnackBar([m
+[32m+[m[32m      SnackBar([m
+[32m+[m[32m        content: Text(message),[m
+[32m+[m[32m        backgroundColor: Colors.red,[m
+[32m+[m[32m        duration: const Duration(seconds: 4),[m
+[32m+[m[32m      ),[m
+[32m+[m[32m    );[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  Widget _infoRow(IconData icon, String label, String value) {[m
+[32m+[m[32m    if (value.trim().isEmpty) return const SizedBox.shrink();[m
+[32m+[m
+[32m+[m[32m    return Padding([m
+[32m+[m[32m      padding: const EdgeInsets.only(bottom: 14),[m
+[32m+[m[32m      child: Row([m
+[32m+[m[32m        crossAxisAlignment: CrossAxisAlignment.start,[m
+[32m+[m[32m        children: [[m
+[32m+[m[32m          Icon(icon, color: AppTheme.primaryGreen, size: 21),[m
+[32m+[m[32m          const SizedBox(width: 10),[m
+[32m+[m[32m          Expanded([m
+[32m+[m[32m            child: Column([m
+[32m+[m[32m              crossAxisAlignment: CrossAxisAlignment.start,[m
+[32m+[m[32m              children: [[m
+[32m+[m[32m                Text([m
+[32m+[m[32m                  label,[m
+[32m+[m[32m                  style: const TextStyle([m
+[32m+[m[32m                    fontSize: 13,[m
+[32m+[m[32m                    color: AppTheme.labelSecondary,[m
+[32m+[m[32m                  ),[m
+                 ),[m
+[32m+[m[32m                const SizedBox(height: 3),[m
+[32m+[m[32m                Text([m
+[32m+[m[32m                  value,[m
+[32m+[m[32m                  style: const TextStyle([m
+[32m+[m[32m                    fontSize: 15,[m
+[32m+[m[32m                    fontWeight: FontWeight.w600,[m
+[32m+[m[32m                    color: AppTheme.textDark,[m
+[32m+[m[32m                  ),[m
+[32m+[m[32m                ),[m
+[32m+[m[32m              ],[m
+[32m+[m[32m            ),[m
+[32m+[m[32m          ),[m
+[32m+[m[32m        ],[m
+[32m+[m[32m      ),[m
+[32m+[m[32m    );[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  Widget _buildDetails() {[m
+[32m+[m[32m    final place = _place!;[m
+[32m+[m[32m    final imageUrl = _imageUrl();[m
+[32m+[m[32m    final name = _text([m
+[32m+[m[32m      place['name'],[m
+[32m+[m[32m      fallback: _isArabic ? 'مكان سياحي' : 'Tourist attraction',[m
+[32m+[m[32m    );[m
+[32m+[m
+[32m+[m[32m    final phoneNumbers = place['Phone_number'];[m
+[32m+[m[32m    final phone = phoneNumbers is List[m
+[32m+[m[32m        ? phoneNumbers.map((item) => item.toString()).join(', ')[m
+[32m+[m[32m        : _text(phoneNumbers);[m
+[32m+[m
+[32m+[m[32m    final rating = double.tryParse([m
+[32m+[m[32m      place['rating']?.toString() ?? '',[m
+[32m+[m[32m    );[m
+[32m+[m
+[32m+[m[32m    return CustomScrollView([m
+[32m+[m[32m      slivers: [[m
+[32m+[m[32m        SliverAppBar([m
+[32m+[m[32m          expandedHeight: 250,[m
+[32m+[m[32m          pinned: true,[m
+[32m+[m[32m          backgroundColor: AppTheme.ivory,[m
+[32m+[m[32m          foregroundColor: AppTheme.textDark,[m
+[32m+[m[32m          flexibleSpace: FlexibleSpaceBar([m
+[32m+[m[32m            title: Text([m
+[32m+[m[32m              name,[m
+[32m+[m[32m              maxLines: 1,[m
+[32m+[m[32m              overflow: TextOverflow.ellipsis,[m
+[32m+[m[32m              style: const TextStyle([m
+[32m+[m[32m                color: Colors.white,[m
+[32m+[m[32m                fontSize: 15,[m
+[32m+[m[32m                fontWeight: FontWeight.bold,[m
+[32m+[m[32m                shadows: [Shadow(color: Colors.black54, blurRadius: 8)],[m
+               ),[m
+[31m-              background: Stack([m
+[31m-                fit: StackFit.expand,[m
+[31m-                children: [[m
+[31m-                  Image.asset([m
+[31m-                    'assets/images/damascus-courtyard-ai-concept.png',[m
+[32m+[m[32m            ),[m
+[32m+[m[32m            background: Stack([m
+[32m+[m[32m              fit: StackFit.expand,[m
+[32m+[m[32m              children: [[m
+[32m+[m[32m                if (imageUrl != null)[m
+[32m+[m[32m                  CachedNetworkImage([m
+[32m+[m[32m                    imageUrl: imageUrl,[m
+                     fit: BoxFit.cover,[m
+[31m-                  ),[m
+[31m-                  DecoratedBox([m
+[31m-                    decoration: BoxDecoration([m
+[31m-                      gradient: LinearGradient([m
+[31m-                        begin: Alignment.topCenter,[m
+[31m-                        end: Alignment.bottomCenter,[m
+[31m-                        colors: [[m
+[31m-                          Colors.transparent,[m
+[31m-                          Colors.black.withValues(alpha: 0.65),[m
+[31m-                        ],[m
+[31m-                      ),[m
+[32m+[m[32m                    errorWidget: (_, __, ___) => _imagePlaceholder(),[m
+[32m+[m[32m                  )[m
+[32m+[m[32m                else[m
+[32m+[m[32m                  _imagePlaceholder(),[m
+[32m+[m[32m                DecoratedBox([m
+[32m+[m[32m                  decoration: BoxDecoration([m
+[32m+[m[32m                    gradient: LinearGradient([m
+[32m+[m[32m                      begin: Alignment.topCenter,[m
+[32m+[m[32m                      end: Alignment.bottomCenter,[m
+[32m+[m[32m                      colors: [[m
+[32m+[m[32m                        Colors.transparent,[m
+[32m+[m[32m                        Colors.black.withValues(alpha: 0.65),[m
+[32m+[m[32m                      ],[m
+                     ),[m
+                   ),[m
+[31m-                ],[m
+[31m-              ),[m
+[32m+[m[32m                ),[m
+[32m+[m[32m              ],[m
+             ),[m
+           ),[m
+[31m-          SliverToBoxAdapter([m
+[31m-            child: Padding([m
+[31m-              padding: const EdgeInsets.all(20),[m
+[31m-              child: Column([m
+[31m-                crossAxisAlignment: CrossAxisAlignment.start,[m
+[31m-                children: [[m
+[31m-                  Text([m
+[31m-                    l10n.discoverDamascus,[m
+[31m-                    style: const TextStyle([m
+[31m-                      fontSize: 24,[m
+[31m-                      fontWeight: FontWeight.bold,[m
+[31m-                      color: AppTheme.textDark,[m
+[31m-                    ),[m
+[32m+[m[32m        ),[m
+[32m+[m[32m        SliverToBoxAdapter([m
+[32m+[m[32m          child: Padding([m
+[32m+[m[32m            padding: const EdgeInsets.all(20),[m
+[32m+[m[32m            child: Column([m
+[32m+[m[32m              crossAxisAlignment: CrossAxisAlignment.start,[m
+[32m+[m[32m              children: [[m
+[32m+[m[32m                Text([m
+[32m+[m[32m                  name,[m
+[32m+[m[32m                  style: const TextStyle([m
+[32m+[m[32m                    fontSize: 25,[m
+[32m+[m[32m                    fontWeight: FontWeight.bold,[m
+[32m+[m[32m                    color: AppTheme.textDark,[m
+                   ),[m
+[32m+[m[32m                ),[m
+[32m+[m[32m                if (rating != null) ...[[m
+                   const SizedBox(height: 10),[m
+[31m-                  Text([m
+[31m-                    l10n.damascusOverview,[m
+[31m-                    style: const TextStyle([m
+[31m-                      fontSize: 15,[m
+[31m-                      height: 1.6,[m
+[31m-                      color: AppTheme.labelSecondary,[m
+[31m-                    ),[m
+[32m+[m[32m                  Row([m
+[32m+[m[32m                    children: [[m
+[32m+[m[32m                      const Icon(Icons.star, color: AppTheme.gold, size: 20),[m
+[32m+[m[32m                      const SizedBox(width: 5),[m
+[32m+[m[32m                      Text([m
+[32m+[m[32m                        rating.toStringAsFixed(1),[m
+[32m+[m[32m                        style: const TextStyle([m
+[32m+[m[32m                          fontWeight: FontWeight.w600,[m
+[32m+[m[32m                          color: AppTheme.textDark,[m
+[32m+[m[32m                        ),[m
+[32m+[m[32m                      ),[m
+[32m+[m[32m                    ],[m
+                   ),[m
+[31m-                  const SizedBox(height: 28),[m
+[31m-[m
+[31m-                  // PLACES[m
+[31m-                  _buildSectionHeader([m
+[31m-                    context,[m
+[31m-                    l10n.topAttractions,[m
+[31m-                    () => _openPlaces(context),[m
+[32m+[m[32m                ],[m
+[32m+[m[32m                const SizedBox(height: 24),[m
+[32m+[m[32m                Text([m
+[32m+[m[32m                  _isArabic ? 'عن المكان' : 'About this place',[m
+[32m+[m[32m                  style: const TextStyle([m
+[32m+[m[32m                    fontSize: 19,[m
+[32m+[m[32m                    fontWeight: FontWeight.bold,[m
+[32m+[m[32m                    color: AppTheme.textDark,[m
+                   ),[m
+[31m-                  const SizedBox(height: 14),[m
+[31m-                  _buildPlaceCard([m
+[31m-                    icon: Icons.mosque_outlined,[m
+[31m-                    name: isArabic ? 'الجامع الأموي' : 'Umayyad Mosque',[m
+[31m-                    subtitle: l10n.umayyadMosqueSubtitle,[m
+[31m-                    rating: '4.9',[m
+[32m+[m[32m                ),[m
+[32m+[m[32m                const SizedBox(height: 10),[m
+[32m+[m[32m                Text([m
+[32m+[m[32m                  _text([m
+[32m+[m[32m                    place['description'],[m
+[32m+[m[32m                    fallback: _isArabic[m
+[32m+[m[32m                        ? 'لا يوجد وصف متاح حالياً.'[m
+[32m+[m[32m                        : 'No description is currently available.',[m
+                   ),[m
+[31m-                  _buildPlaceCard([m
+[31m-                    icon: Icons.account_balance_outlined,[m
+[31m-                    name: isArabic ? 'قصر العظم' : 'Azm Palace',[m
+[31m-                    subtitle: l10n.azmPalaceSubtitle,[m
+[31m-                    rating: '4.7',[m
+[32m+[m[32m                  style: const TextStyle([m
+[32m+[m[32m                    fontSize: 15,[m
+[32m+[m[32m                    height: 1.6,[m
+[32m+[m[32m                    color: AppTheme.labelSecondary,[m
+                   ),[m
+[31m-                  _buildPlaceCard([m
+[31m-                    icon: Icons.storefront_outlined,[m
+[31m-                    name: isArabic ? 'سوق الحميدية' : 'Al-Hamidiyya Souq',[m
+[31m-                    subtitle: l10n.hamidiyyaSouqSubtitle,[m
+[31m-                    rating: '4.8',[m
+[32m+[m[32m                ),[m
+[32m+[m[32m                const SizedBox(height: 25),[m
+[32m+[m[32m                _infoRow([m
+[32m+[m[32m                  Icons.location_on_outlined,[m
+[32m+[m[32m                  _isArabic ? 'الموقع' : 'Location',[m
+[32m+[m[32m                  [[m
+[32m+[m[32m                    _text(place['address']),[m
+[32m+[m[32m                    _text(place['Area']),[m
+[32m+[m[32m                    _text(place['City']),[m
+[32m+[m[32m                  ].where((item) => item.isNotEmpty).join(', '),[m
+[32m+[m[32m                ),[m
+[32m+[m[32m                _infoRow([m
+[32m+[m[32m                  Icons.access_time,[m
+[32m+[m[32m                  _isArabic ? 'ساعات العمل' : 'Opening hours',[m
+[32m+[m[32m                  _text(place['opening_hours']),[m
+[32m+[m[32m                ),[m
+[32m+[m[32m                _infoRow([m
+[32m+[m[32m                  Icons.phone_outlined,[m
+[32m+[m[32m                  _isArabic ? 'رقم الهاتف' : 'Phone',[m
+[32m+[m[32m                  phone,[m
+[32m+[m[32m                ),[m
+[32m+[m[32m                _infoRow([m
+[32m+[m[32m                  Icons.confirmation_number_outlined,[m
+[32m+[m[32m                  _isArabic ? 'رسوم الدخول' : 'Entry fee',[m
+[32m+[m[32m                  _isFree[m
+[32m+[m[32m                      ? (_isArabic ? 'مجاناً' : 'Free')[m
+[32m+[m[32m                      : '${_entryFee.toStringAsFixed(2)} ${AppCurrency.currency.value}',[m
+[32m+[m[32m                ),[m
+[32m+[m[32m                const SizedBox(height: 20),[m
+[32m+[m[32m                if (!_isFree) _buildBookingSection(),[m
+[32m+[m[32m                if (_isFree)[m
+[32m+[m[32m                  Container([m
+[32m+[m[32m                    width: double.infinity,[m
+[32m+[m[32m                    padding: const EdgeInsets.all(16),[m
+[32m+[m[32m                    decoration: BoxDecoration([m
+[32m+[m[32m                      color: AppTheme.surfaceOlive,[m
+[32m+[m[32m                      borderRadius: BorderRadius.circular(14),[m
+[32m+[m[32m                    ),[m
+[32m+[m[32m                    child: Text([m
+[32m+[m[32m                      _isArabic[m
+[32m+[m[32m                          ? 'هذا المكان مجاني الدخول ولا يتطلب حجزاً مدفوعاً.'[m
+[32m+[m[32m                          : 'This attraction has free entry. No paid booking is required.',[m
+[32m+[m[32m                      style: const TextStyle([m
+[32m+[m[32m                        color: AppTheme.primaryGreen,[m
+[32m+[m[32m                        fontWeight: FontWeight.w600,[m
+[32m+[m[32m                        height: 1.5,[m
+[32m+[m[32m                      ),[m
+[32m+[m[32m                    ),[m
+                   ),[m
+[31m-                  const SizedBox(height: 28),[m
+[32m+[m[32m                const SizedBox(height: 35),[m
+[32m+[m[32m              ],[m
+[32m+[m[32m            ),[m
+[32m+[m[32m          ),[m
+[32m+[m[32m        ),[m
+[32m+[m[32m      ],[m
+[32m+[m[32m    );[m
+[32m+[m[32m  }[m
+ [m
+[31m-                  // HOTELS[m
+[31m-                  _buildSectionHeader([m
+[31m-                    context,[m
+[31m-                    l10n.recommendedHotels,[m
+[31m-                    () => _openHotels(context),[m
+[31m-                  ),[m
+[31m-                  const SizedBox(height: 14),[m
+[31m-                  _buildPlaceCard([m
+[31m-                    icon: Icons.hotel_outlined,[m
+[31m-                    name: isArabic ? 'فندق بيت زمان' : 'Beit Zaman Hotel',[m
+[31m-                    subtitle: l10n.beitZamanSubtitle,[m
+[31m-                    rating: '4.6',[m
+[31m-                    onTap: () => _openHotels(context),[m
+[31m-                  ),[m
+[31m-                  _buildPlaceCard([m
+[31m-                    icon: Icons.hotel_outlined,[m
+[31m-                    name: isArabic[m
+[31m-                        ? 'فندق وردة دمشق'[m
+[31m-                        : 'Damascus Rose Hotel',[m
+[31m-                    subtitle: l10n.damascusRoseSubtitle,[m
+[31m-                    rating: '4.5',[m
+[31m-                    onTap: () => _openHotels(context),[m
+[31m-                  ),[m
+[31m-                  _buildPlaceCard([m
+[31m-                    icon: Icons.hotel_outlined,[m
+[31m-                    name: isArabic[m
+[31m-                        ? 'فندق المدينة القديمة'[m
+[31m-                        : 'Old City Hotel',[m
+[31m-                    subtitle: l10n.oldCityHotelSubtitle,[m
+[31m-                    rating: '4.4',[m
+[31m-                    onTap: () => _openHotels(context),[m
+[31m-                  ),[m
+[31m-                  const SizedBox(height: 28),[m
+[32m+[m[32m  Widget _imagePlaceholder() {[m
+[32m+[m[32m    return Container([m
+[32m+[m[32m      color: AppTheme.surfaceOlive,[m
+[32m+[m[32m      child: const Center([m
+[32m+[m[32m        child: Icon([m
+[32m+[m[32m          Icons.location_city_outlined,[m
+[32m+[m[32m          size: 80,[m
+[32m+[m[32m          color: AppTheme.primaryGreen,[m
+[32m+[m[32m        ),[m
+[32m+[m[32m      ),[m
+[32m+[m[32m    );[m
+[32m+[m[32m  }[m
+ [m
+[31m-                  // RESTAURANTS[m
+[31m-                  _buildSectionHeader([m
+[31m-                    context,[m
+[31m-                    l10n.recommendedRestaurants,[m
+[31m-                    () => _openRestaurants(context),[m
+[31m-                  ),[m
+[31m-                  const SizedBox(height: 14),[m
+[31m-                  _buildPlaceCard([m
+[31m-                    icon: Icons.restaurant_outlined,[m
+[31m-                    name: isArabic ? 'مطعم نارنج' : 'Naranj Restaurant',[m
+[31m-                    subtitle: l10n.naranjDescription,[m
+[31m-                    rating: '4.8',[m
+[31m-                    onTap: () => _openRestaurants(context),[m
+[31m-                  ),[m
+[31m-                  _buildPlaceCard([m
+[31m-                    icon: Icons.restaurant_outlined,[m
+[31m-                    name: isArabic ? 'بيت ستي' : 'Beit Sitti',[m
+[31m-                    subtitle: l10n.beitSittiDescription,[m
+[31m-                    rating: '4.7',[m
+[31m-                    onTap: () => _openRestaurants(context),[m
+[31m-                  ),[m
+[31m-                  _buildPlaceCard([m
+[31m-                    icon: Icons.restaurant_outlined,[m
+[31m-                    name: isArabic ? 'المائدة الشامية' : 'Levant Table',[m
+[31m-                    subtitle: l10n.levantTableDescription,[m
+[31m-                    rating: '4.6',[m
+[31m-                    onTap: () => _openRestaurants(context),[m
+[31m-                  ),[m
+[31m-                  const SizedBox(height: 30),[m
+[31m-                ],[m
+[32m+[m[32m  Widget _buildBookingSection() {[m
+[32m+[m[32m    return Container([m
+[32m+[m[32m      padding: const EdgeInsets.all(18),[m
+[32m+[m[32m      decoration: BoxDecoration([m
+[32m+[m[32m        color: Colors.white,[m
+[32m+[m[32m        borderRadius: BorderRadius.circular(18),[m
+[32m+[m[32m        border: Border.all(color: AppTheme.border),[m
+[32m+[m[32m      ),[m
+[32m+[m[32m      child: Column([m
+[32m+[m[32m        crossAxisAlignment: CrossAxisAlignment.start,[m
+[32m+[m[32m        children: [[m
+[32m+[m[32m          Text([m
+[32m+[m[32m            _isArabic ? 'احجز زيارتك' : 'Book Your Visit',[m
+[32m+[m[32m            style: const TextStyle([m
+[32m+[m[32m              fontSize: 20,[m
+[32m+[m[32m              fontWeight: FontWeight.bold,[m
+[32m+[m[32m              color: AppTheme.primaryGreen,[m
+[32m+[m[32m            ),[m
+[32m+[m[32m          ),[m
+[32m+[m[32m          const SizedBox(height: 18),[m
+[32m+[m[32m          Text([m
+[32m+[m[32m            _isArabic ? 'تاريخ الزيارة' : 'Visit date',[m
+[32m+[m[32m            style: const TextStyle([m
+[32m+[m[32m              fontWeight: FontWeight.w600,[m
+[32m+[m[32m              color: AppTheme.textDark,[m
+[32m+[m[32m            ),[m
+[32m+[m[32m          ),[m
+[32m+[m[32m          const SizedBox(height: 8),[m
+[32m+[m[32m          OutlinedButton.icon([m
+[32m+[m[32m            onPressed: _isProcessing ? null : _selectVisitDate,[m
+[32m+[m[32m            icon: const Icon(Icons.calendar_month),[m
+[32m+[m[32m            label: Text(_formatDate(_visitDate)),[m
+[32m+[m[32m            style: OutlinedButton.styleFrom([m
+[32m+[m[32m              foregroundColor: AppTheme.primaryGreen,[m
+[32m+[m[32m              minimumSize: const Size(double.infinity, 48),[m
+[32m+[m[32m              alignment: Alignment.centerLeft,[m
+[32m+[m[32m            ),[m
+[32m+[m[32m          ),[m
+[32m+[m[32m          const SizedBox(height: 18),[m
+[32m+[m[32m          _counter([m
+[32m+[m[32m            title: _isArabic ? 'عدد الزوار' : 'Number of visitors',[m
+[32m+[m[32m            value: _numberOfPeople,[m
+[32m+[m[32m            onDecrease: () {[m
+[32m+[m[32m              if (_numberOfPeople > 1) {[m
+[32m+[m[32m                setState(() => _numberOfPeople--);[m
+[32m+[m[32m              }[m
+[32m+[m[32m            },[m
+[32m+[m[32m            onIncrease: () {[m
+[32m+[m[32m              if (_numberOfPeople < 100) {[m
+[32m+[m[32m                setState(() => _numberOfPeople++);[m
+[32m+[m[32m              }[m
+[32m+[m[32m            },[m
+[32m+[m[32m          ),[m
+[32m+[m[32m          const Divider(height: 25),[m
+[32m+[m[32m          _counter([m
+[32m+[m[32m            title: _isArabic ? 'مدة الزيارة بالساعات' : 'Visit duration (hours)',[m
+[32m+[m[32m            value: _durationHours,[m
+[32m+[m[32m            onDecrease: () {[m
+[32m+[m[32m              if (_durationHours > 1) {[m
+[32m+[m[32m                setState(() => _durationHours--);[m
+[32m+[m[32m              }[m
+[32m+[m[32m            },[m
+[32m+[m[32m            onIncrease: () {[m
+[32m+[m[32m              if (_durationHours < 12) {[m
+[32m+[m[32m                setState(() => _durationHours++);[m
+[32m+[m[32m              }[m
+[32m+[m[32m            },[m
+[32m+[m[32m          ),[m
+[32m+[m[32m          const SizedBox(height: 18),[m
+[32m+[m[32m          Text([m
+[32m+[m[32m            '${_isArabic ? 'رسوم الفرد' : 'Entry fee per person'}: '[m
+[32m+[m[32m            '${_entryFee.toStringAsFixed(2)} ${AppCurrency.currency.value}',[m
+[32m+[m[32m            style: const TextStyle([m
+[32m+[m[32m              color: AppTheme.labelSecondary,[m
+[32m+[m[32m              fontSize: 14,[m
+[32m+[m[32m            ),[m
+[32m+[m[32m          ),[m
+[32m+[m[32m          const SizedBox(height: 5),[m
+[32m+[m[32m          Text([m
+[32m+[m[32m            '${_isArabic ? 'المجموع التقديري' : 'Estimated total'}: '[m
+[32m+[m[32m            '${(_entryFee * _numberOfPeople).toStringAsFixed(2)} '[m
+[32m+[m[32m            '${AppCurrency.currency.value}',[m
+[32m+[m[32m            style: const TextStyle([m
+[32m+[m[32m              color: AppTheme.primaryGreen,[m
+[32m+[m[32m              fontSize: 17,[m
+[32m+[m[32m              fontWeight: FontWeight.bold,[m
+[32m+[m[32m            ),[m
+[32m+[m[32m          ),[m
+[32m+[m[32m          const SizedBox(height: 18),[m
+[32m+[m[32m          SizedBox([m
+[32m+[m[32m            width: double.infinity,[m
+[32m+[m[32m            height: 52,[m
+[32m+[m[32m            child: ElevatedButton([m
+[32m+[m[32m              onPressed: _isProcessing ? null : _bookAndPay,[m
+[32m+[m[32m              style: ElevatedButton.styleFrom([m
+[32m+[m[32m                backgroundColor: AppTheme.primaryGreen,[m
+[32m+[m[32m                foregroundColor: Colors.white,[m
+[32m+[m[32m                disabledBackgroundColor: AppTheme.labelDisabled,[m
+[32m+[m[32m                shape: RoundedRectangleBorder([m
+[32m+[m[32m                  borderRadius: BorderRadius.circular(30),[m
+[32m+[m[32m                ),[m
+               ),[m
+[32m+[m[32m              child: _isProcessing[m
+[32m+[m[32m                  ? const SizedBox([m
+[32m+[m[32m                      width: 23,[m
+[32m+[m[32m                      height: 23,[m
+[32m+[m[32m                      child: CircularProgressIndicator([m
+[32m+[m[32m                        color: Colors.white,[m
+[32m+[m[32m                        strokeWidth: 2,[m
+[32m+[m[32m                      ),[m
+[32m+[m[32m                    )[m
+[32m+[m[32m                  : Text([m
+[32m+[m[32m                      _isArabic ? 'احجز وادفع' : 'Book and Pay',[m
+[32m+[m[32m                      style: const TextStyle([m
+[32m+[m[32m                        fontSize: 16,[m
+[32m+[m[32m                        fontWeight: FontWeight.bold,[m
+[32m+[m[32m                      ),[m
+[32m+[m[32m                    ),[m
+[32m+[m[32m            ),[m
+[32m+[m[32m          ),[m
+[32m+[m[32m          const SizedBox(height: 8),[m
+[32m+[m[32m          Text([m
+[32m+[m[32m            _isArabic[m
+[32m+[m[32m                ? 'سيتم تأكيد الحجز بعد التحقق من الدفع من الخادم.'[m
+[32m+[m[32m                : 'Your booking is confirmed only after the server verifies payment.',[m
+[32m+[m[32m            style: const TextStyle([m
+[32m+[m[32m              fontSize: 12,[m
+[32m+[m[32m              height: 1.4,[m
+[32m+[m[32m              color: AppTheme.labelSecondary,[m
+             ),[m
+           ),[m
+         ],[m
+[36m@@ -186,150 +682,254 @@[m [mclass AreaDetailsScreen extends StatelessWidget {[m
+     );[m
+   }[m
+ [m
+[31m-  Widget _buildSectionHeader([m
+[31m-    BuildContext context,[m
+[31m-    String title,[m
+[31m-    VoidCallback onViewAll,[m
+[31m-  ) {[m
+[31m-    final isArabic =[m
+[31m-        Localizations.localeOf(context).languageCode == 'ar';[m
+[31m-[m
+[32m+[m[32m  Widget _counter({[m
+[32m+[m[32m    required String title,[m
+[32m+[m[32m    required int value,[m
+[32m+[m[32m    required VoidCallback onDecrease,[m
+[32m+[m[32m    required VoidCallback onIncrease,[m
+[32m+[m[32m  }) {[m
+     return Row([m
+[31m-      mainAxisAlignment: MainAxisAlignment.spaceBetween,[m
+       children: [[m
+         Expanded([m
+           child: Text([m
+             title,[m
+             style: const TextStyle([m
+[31m-              fontSize: 20,[m
+[31m-              fontWeight: FontWeight.bold,[m
+[32m+[m[32m              fontWeight: FontWeight.w600,[m
+               color: AppTheme.textDark,[m
+             ),[m
+           ),[m
+         ),[m
+[31m-        TextButton([m
+[31m-          onPressed: onViewAll,[m
+[31m-          child: Text([m
+[31m-            isArabic ? 'عرض الكل' : 'View All',[m
+[31m-            style: const TextStyle([m
+[31m-              color: AppTheme.primaryGreen,[m
+[31m-              fontWeight: FontWeight.bold,[m
+[31m-              fontSize: 14,[m
+[31m-            ),[m
+[32m+[m[32m        IconButton([m
+[32m+[m[32m          onPressed: _isProcessing ? null : onDecrease,[m
+[32m+[m[32m          icon: const Icon(Icons.remove_circle_outline),[m
+[32m+[m[32m          color: AppTheme.primaryGreen,[m
+[32m+[m[32m        ),[m
+[32m+[m[32m        Text([m
+[32m+[m[32m          '$value',[m
+[32m+[m[32m          style: const TextStyle([m
+[32m+[m[32m            fontSize: 16,[m
+[32m+[m[32m            fontWeight: FontWeight.bold,[m
+[32m+[m[32m            color: AppTheme.textDark,[m
+           ),[m
+         ),[m
+[32m+[m[32m        IconButton([m
+[32m+[m[32m          onPressed: _isProcessing ? null : onIncrease,[m
+[32m+[m[32m          icon: const Icon(Icons.add_circle_outline),[m
+[32m+[m[32m          color: AppTheme.primaryGreen,[m
+[32m+[m[32m        ),[m
+       ],[m
+     );[m
+   }[m
+ [m
+[31m-  void _openHotels(BuildContext context) {[m
+[31m-    Navigator.push([m
+[31m-      context,[m
+[31m-      MaterialPageRoute([m
+[31m-        builder: (_) => const HotelsScreen(),[m
+[32m+[m[32m  @override[m
+[32m+[m[32m  Widget build(BuildContext context) {[m
+[32m+[m[32m    return Scaffold([m
+[32m+[m[32m      backgroundColor: AppTheme.ivory,[m
+[32m+[m[32m      body: SafeArea([m
+[32m+[m[32m        child: _isLoading[m
+[32m+[m[32m            ? const Center([m
+[32m+[m[32m                child: CircularProgressIndicator([m
+[32m+[m[32m                  color: AppTheme.primaryGreen,[m
+[32m+[m[32m                ),[m
+[32m+[m[32m              )[m
+[32m+[m[32m            : _errorMessage != null[m
+[32m+[m[32m                ? Center([m
+[32m+[m[32m                    child: Padding([m
+[32m+[m[32m                      padding: const EdgeInsets.all(24),[m
+[32m+[m[32m                      child: Column([m
+[32m+[m[32m                        mainAxisSize: MainAxisSize.min,[m
+[32m+[m[32m                        children: [[m
+[32m+[m[32m                          const Icon([m
+[32m+[m[32m                            Icons.cloud_off_outlined,[m
+[32m+[m[32m                            size: 48,[m
+[32m+[m[32m                            color: AppTheme.labelSecondary,[m
+[32m+[m[32m                          ),[m
+[32m+[m[32m                          const SizedBox(height: 12),[m
+[32m+[m[32m                          Text([m
+[32m+[m[32m                            _errorMessage!,[m
+[32m+[m[32m                            textAlign: TextAlign.center,[m
+[32m+[m[32m                            style: const TextStyle([m
+[32m+[m[32m                              color: AppTheme.textDark,[m
+[32m+[m[32m                            ),[m
+[32m+[m[32m                          ),[m
+[32m+[m[32m                          const SizedBox(height: 16),[m
+[32m+[m[32m                          ElevatedButton([m
+[32m+[m[32m                            onPressed: () {[m
+[32m+[m[32m                              setState(() {[m
+[32m+[m[32m                                _isLoading = true;[m
+[32m+[m[32m                                _errorMessage = null;[m
+[32m+[m[32m                              });[m
+[32m+[m[32m                              _loadPlace();[m
+[32m+[m[32m                            },[m
+[32m+[m[32m                            child: Text([m
+[32m+[m[32m                              _isArabic ? 'إعادة المحاولة' : 'Try Again',[m
+[32m+[m[32m                            ),[m
+[32m+[m[32m                          ),[m
+[32m+[m[32m                        ],[m
+[32m+[m[32m                      ),[m
+[32m+[m[32m                    ),[m
+[32m+[m[32m                  )[m
+[32m+[m[32m                : _place == null[m
+[32m+[m[32m                    ? const SizedBox.shrink()[m
+[32m+[m[32m                    : _buildDetails(),[m
+       ),[m
+     );[m
+   }[m
+[32m+[m[32m}[m
+ [m
+[31m-  void _openRestaurants(BuildContext context) {[m
+[31m-    Navigator.push([m
+[31m-      context,[m
+[31m-      MaterialPageRoute([m
+[31m-        builder: (_) => const RestaurantsScreen(),[m
+[31m-      ),[m
+[31m-    );[m
+[31m-  }[m
+[32m+[m[32mclass PlaceBookingConfirmationScreen extends StatelessWidget {[m
+[32m+[m[32m  final String placeName;[m
+[32m+[m[32m  final String bookingReference;[m
+[32m+[m[32m  final double totalPrice;[m
+[32m+[m[32m  final String currency;[m
+[32m+[m[32m  final DateTime visitDate;[m
+[32m+[m[32m  final int numberOfPeople;[m
+ [m
+[31m-  void _openPlaces(BuildContext context) {[m
+[31m-    Navigator.push([m
+[31m-      context,[m
+[31m-      MaterialPageRoute([m
+[31m-        builder: (_) => const PlacesScreen(),[m
+[31m-      ),[m
+[31m-    );[m
+[31m-  }[m
+[32m+[m[32m  const PlaceBookingConfirmationScreen({[m
+[32m+[m[32m    super.key,[m
+[32m+[m[32m    required this.placeName,[m
+[32m+[m[32m    required this.bookingReference,[m
+[32m+[m[32m    required this.totalPrice,[m
+[32m+[m[32m    required this.currency,[m
+[32m+[m[32m    required this.visitDate,[m
+[32m+[m[32m    required this.numberOfPeople,[m
+[32m+[m[32m  });[m
+ [m
+[31m-  Widget _buildPlaceCard({[m
+[31m-    required IconData icon,[m
+[31m-    required String name,[m
+[31m-    required String subtitle,[m
+[31m-    required String rating,[m
+[31m-    VoidCallback? onTap,[m
+[31m-  }) {[m
+[31m-    return InkWell([m
+[31m-      onTap: onTap,[m
+[31m-      borderRadius: BorderRadius.circular(16),[m
+[31m-      child: Container([m
+[31m-        margin: const EdgeInsets.only(bottom: 12),[m
+[31m-        padding: const EdgeInsets.all(14),[m
+[31m-        decoration: BoxDecoration([m
+[31m-          color: Colors.white,[m
+[31m-          borderRadius: BorderRadius.circular(16),[m
+[31m-          border: Border.all(color: AppTheme.border),[m
+[32m+[m[32m  String get _formattedDate =>[m
+[32m+[m[32m      '${visitDate.day}/${visitDate.month}/${visitDate.year}';[m
+[32m+[m
+[32m+[m[32m  @override[m
+[32m+[m[32m  Widget build(BuildContext context) {[m
+[32m+[m[32m    final isArabic =[m
+[32m+[m[32m        Localizations.localeOf(context).languageCode == 'ar';[m
+[32m+[m
+[32m+[m[32m    return Scaffold([m
+[32m+[m[32m      backgroundColor: AppTheme.ivory,[m
+[32m+[m[32m      appBar: AppBar([m
+[32m+[m[32m        automaticallyImplyLeading: false,[m
+[32m+[m[32m        backgroundColor: AppTheme.ivory,[m
+[32m+[m[32m        title: Text([m
+[32m+[m[32m          isArabic ? 'تأكيد الحجز' : 'Booking Confirmation',[m
+[32m+[m[32m          style: const TextStyle([m
+[32m+[m[32m            color: AppTheme.primaryGreen,[m
+[32m+[m[32m            fontWeight: FontWeight.bold,[m
+[32m+[m[32m          ),[m
+         ),[m
+[31m-        child: Row([m
+[31m-          children: [[m
+[31m-            Container([m
+[31m-              width: 55,[m
+[31m-              height: 55,[m
+[31m-              decoration: BoxDecoration([m
+[31m-                color: AppTheme.ivory,[m
+[31m-                borderRadius: BorderRadius.circular(12),[m
+[31m-              ),[m
+[31m-              child: Icon([m
+[31m-                icon,[m
+[31m-                size: 28,[m
+[31m-                color: AppTheme.primaryGreen,[m
+[31m-              ),[m
+[31m-            ),[m
+[31m-            const SizedBox(width: 13),[m
+[31m-            Expanded([m
+[31m-              child: Column([m
+[31m-                crossAxisAlignment: CrossAxisAlignment.start,[m
+[31m-                children: [[m
+[31m-                  Text([m
+[31m-                    name,[m
+[31m-                    style: const TextStyle([m
+[31m-                      fontSize: 16,[m
+[31m-                      fontWeight: FontWeight.bold,[m
+[31m-                      color: AppTheme.textDark,[m
+[31m-                    ),[m
+[31m-                  ),[m
+[31m-                  const SizedBox(height: 5),[m
+[31m-                  Text([m
+[31m-                    subtitle,[m
+[31m-                    style: const TextStyle([m
+[31m-                      fontSize: 14,[m
+[31m-                      height: 1.4,[m
+[31m-                      fontWeight: FontWeight.w500,[m
+[31m-                      color: AppTheme.labelSecondary,[m
+[31m-                    ),[m
+[31m-                  ),[m
+[31m-                ],[m
+[31m-              ),[m
+[32m+[m[32m      ),[m
+[32m+[m[32m      body: Center([m
+[32m+[m[32m        child: SingleChildScrollView([m
+[32m+[m[32m          padding: const EdgeInsets.all(24),[m
+[32m+[m[32m          child: Container([m
+[32m+[m[32m            width: double.infinity,[m
+[32m+[m[32m            padding: const EdgeInsets.all(24),[m
+[32m+[m[32m            decoration: BoxDecoration([m
+[32m+[m[32m              color: Colors.white,[m
+[32m+[m[32m              borderRadius: BorderRadius.circular(20),[m
+[32m+[m[32m              border: Border.all(color: AppTheme.border),[m
+             ),[m
+[31m-            const SizedBox(width: 8),[m
+[31m-            Row([m
+[32m+[m[32m            child: Column([m
+               children: [[m
+                 const Icon([m
+[31m-                  Icons.star,[m
+[31m-                  size: 17,[m
+[31m-                  color: AppTheme.gold,[m
+[32m+[m[32m                  Icons.check_circle,[m
+[32m+[m[32m                  color: AppTheme.primaryGreen,[m
+[32m+[m[32m                  size: 75,[m
+                 ),[m
+[31m-                const SizedBox(width: 3),[m
+[32m+[m[32m                const SizedBox(height: 18),[m
+                 Text([m
+[31m-                  rating,[m
+[32m+[m[32m                  isArabic ? 'تم تأكيد الحجز' : 'Booking Confirmed',[m
+                   style: const TextStyle([m
+[31m-                    fontSize: 14,[m
+[32m+[m[32m                    fontSize: 24,[m
+                     fontWeight: FontWeight.bold,[m
+[31m-                    color: AppTheme.textDark,[m
+[32m+[m[32m                    color: AppTheme.primaryGreen,[m
+[32m+[m[32m                  ),[m
+[32m+[m[32m                ),[m
+[32m+[m[32m                const SizedBox(height: 10),[m
+[32m+[m[32m                Text([m
+[32m+[m[32m                  isArabic[m
+[32m+[m[32m                      ? 'تم التحقق من الدفع بنجاح.'[m
+[32m+[m[32m                      : 'Your payment has been successfully verified.',[m
+[32m+[m[32m                  textAlign: TextAlign.center,[m
+[32m+[m[32m                  style: const TextStyle([m
+[32m+[m[32m                    color: AppTheme.labelSecondary,[m
+[32m+[m[32m                    height: 1.5,[m
+[32m+[m[32m                  ),[m
+[32m+[m[32m                ),[m
+[32m+[m[32m                const Divider(height: 35),[m
+[32m+[m[32m                _row([m
+[32m+[m[32m                  isArabic ? 'المكان' : 'Place',[m
+[32m+[m[32m                  placeName,[m
+[32m+[m[32m                ),[m
+[32m+[m[32m                _row([m
+[32m+[m[32m                  isArabic ? 'رقم الحجز' : 'Booking reference',[m
+[32m+[m[32m                  bookingReference,[m
+[32m+[m[32m                ),[m
+[32m+[m[32m                _row([m
+[32m+[m[32m                  isArabic ? 'تاريخ الزيارة' : 'Visit date',[m
+[32m+[m[32m                  _formattedDate,[m
+[32m+[m[32m                ),[m
+[32m+[m[32m                _row([m
+[32m+[m[32m                  isArabic ? 'عدد الزوار' : 'Visitors',[m
+[32m+[m[32m                  '$numberOfPeople',[m
+[32m+[m[32m                ),[m
+[32m+[m[32m                _row([m
+[32m+[m[32m                  isArabic ? 'المبلغ المدفوع' : 'Amount paid',[m
+[32m+[m[32m                  '${totalPrice.toStringAsFixed(2)} $currency',[m
+[32m+[m[32m                ),[m
+[32m+[m[32m                const SizedBox(height: 28),[m
+[32m+[m[32m                SizedBox([m
+[32m+[m[32m                  width: double.infinity,[m
+[32m+[m[32m                  height: 50,[m
+[32m+[m[32m                  child: ElevatedButton([m
+[32m+[m[32m                    onPressed: () {[m
+[32m+[m[32m                      Navigator.of(context).popUntil([m
+[32m+[m[32m                        (route) => route.isFirst,[m
+[32m+[m[32m                      );[m
+[32m+[m[32m                    },[m
+[32m+[m[32m                    style: ElevatedButton.styleFrom([m
+[32m+[m[32m                      backgroundColor: AppTheme.primaryGreen,[m
+[32m+[m[32m                      foregroundColor: Colors.white,[m
+[32m+[m[32m                    ),[m
+[32m+[m[32m                    child: Text([m
+[32m+[m[32m                      isArabic ? 'العودة للرئيسية' : 'Back to Home',[m
+[32m+[m[32m                    ),[m
+                   ),[m
+                 ),[m
+               ],[m
+             ),[m
+[31m-          ],[m
+[32m+[m[32m          ),[m
+         ),[m
+       ),[m
+     );[m
+   }[m
+[31m-}[m
+\ No newline at end of file[m
+[32m+[m
+[32m+[m[32m  Widget _row(String label, String value) {[m
+[32m+[m[32m    return Padding([m
+[32m+[m[32m      padding: const EdgeInsets.symmetric(vertical: 9),[m
+[32m+[m[32m      child: Row([m
+[32m+[m[32m        crossAxisAlignment: CrossAxisAlignment.start,[m
+[32m+[m[32m        children: [[m
+[32m+[m[32m          Expanded([m
+[32m+[m[32m            child: Text([m
+[32m+[m[32m              label,[m
+[32m+[m[32m              style: const TextStyle([m
+[32m+[m[32m                color: AppTheme.labelSecondary,[m
+[32m+[m[32m              ),[m
+[32m+[m[32m            ),[m
+[32m+[m[32m          ),[m
+[32m+[m[32m          const SizedBox(width: 12),[m
+[32m+[m[32m          Flexible([m
+[32m+[m[32m            child: Text([m
+[32m+[m[32m              value,[m
+[32m+[m[32m              textAlign: TextAlign.end,[m
+[32m+[m[32m              style: const TextStyle([m
+[32m+[m[32m                color: AppTheme.textDark,[m
+[32m+[m[32m                fontWeight: FontWeight.w600,[m
+[32m+[m[32m              ),[m
+[32m+[m[32m            ),[m
+[32m+[m[32m          ),[m
+[32m+[m[32m        ],[m
+[32m+[m[32m      ),[m
+[32m+[m[32m    );[m
+[32m+[m[32m  }[m
+[32m+[m[32m}[m
+[32m+[m[32m'@ | Set-Content "lib\features\areas\place_details_screen.dart" -Encoding UTF8[m
+\ No newline at end of file[m

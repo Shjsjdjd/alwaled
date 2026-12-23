@@ -2,6 +2,7 @@
 
   import '../../core/services/hotel_api_service.dart';
   import '../../core/services/parking_api_service.dart';
+import '../../core/services/place_api_service.dart';
   import '../../core/theme/app_theme.dart';
   import '../../core/widgets/main_header.dart';
   import '../../l10n/app_localizations.dart';
@@ -63,6 +64,7 @@
       final formattedHotelBookings = <Map<String, dynamic>>[];
       final formattedRestaurantBookings = <Map<String, dynamic>>[];
       final formattedParkingBookings = <Map<String, dynamic>>[];
+      final formattedPlaceBookings = <Map<String, dynamic>>[];
 
       debugPrint('========== RESERVATIONS DEBUG ==========');
       debugPrint('Local bookings: ${localBookings.length}');
@@ -113,6 +115,30 @@
         debugPrint('$stackTrace');
       }
 
+      // PLACE BOOKINGS
+      try {
+        final placeBookings =
+            await PlaceApiService.fetchMyPlaceBookings();
+
+        debugPrint(
+          'Place bookings received: ${placeBookings.length}',
+        );
+
+        for (final booking in placeBookings) {
+          try {
+            formattedPlaceBookings.add(
+              _formatPlaceBooking(booking),
+            );
+          } catch (error, stackTrace) {
+            debugPrint('PLACE FORMATTING ERROR: $error');
+            debugPrint('$stackTrace');
+          }
+        }
+      } catch (error, stackTrace) {
+        debugPrint('PLACE REQUEST FAILED: $error');
+        debugPrint('$stackTrace');
+      }
+
       // PARKING BOOKINGS
       try {
         final parkingBookings =
@@ -143,6 +169,7 @@
         ...localBookings,
         ...formattedHotelBookings.reversed,
         ...formattedRestaurantBookings.reversed,
+        ...formattedPlaceBookings.reversed,
         ...formattedParkingBookings.reversed,
       ];
 
@@ -290,6 +317,66 @@
             booking['number_of_people']?.toString() ?? '-',
         'status': displayStatus,
         'paymentStatus': 'Not Required',
+        'totalPrice': _toDouble(booking['total_price']),
+        'currency': booking['currency']?.toString() ?? 'USD',
+      };
+    }
+
+    // ============================================================
+    // PLACE FORMATTING
+    // ============================================================
+
+    Map<String, dynamic> _formatPlaceBooking(
+      Map<String, dynamic> booking,
+    ) {
+      final id = _toInt(booking['id']);
+
+      if (id <= 0) {
+        throw Exception('Invalid place booking ID.');
+      }
+
+      final rawStatus =
+          booking['status']?.toString().toLowerCase().trim() ?? '';
+
+      final displayStatus = switch (rawStatus) {
+        'cancelled' || 'canceled' => 'Cancelled',
+        'pending' => 'Pending',
+        'confirmed' => 'Confirmed',
+        'completed' => 'Completed',
+        'rejected' => 'Rejected',
+        _ => 'Unknown',
+      };
+
+      final payment = booking['payment'] is Map
+          ? Map<String, dynamic>.from(booking['payment'])
+          : <String, dynamic>{};
+
+      final rawPaymentStatus =
+          (payment['status'] ?? booking['payment_status'])
+              ?.toString()
+              .toLowerCase()
+              .trim() ?? '';
+
+      final displayPaymentStatus = switch (rawPaymentStatus) {
+        'success' || 'succeeded' || 'paid' => 'Paid',
+        'pending' => 'Pending',
+        'failed' => 'Failed',
+        'refunded' => 'Refunded',
+        _ => 'Unknown',
+      };
+
+      return {
+        'bookingType': 'PLACE',
+        'backendBookingId': id,
+        'bookingReference':
+            booking['booking_reference']?.toString() ?? 'PLACE-$id',
+        'placeName': booking['place']?.toString() ?? '-',
+        'startDateTime': booking['start_datetime']?.toString() ?? '',
+        'endDateTime': booking['end_datetime']?.toString() ?? '',
+        'numberOfPeople':
+            booking['number_of_people']?.toString() ?? '-',
+        'status': displayStatus,
+        'paymentStatus': displayPaymentStatus,
         'totalPrice': _toDouble(booking['total_price']),
         'currency': booking['currency']?.toString() ?? 'USD',
       };
@@ -462,6 +549,11 @@
           'RESTAURANT';
     }
 
+    bool _isPlaceBooking(Map<String, dynamic> booking) {
+      return booking['bookingType']?.toString().toUpperCase() ==
+          'PLACE';
+    }
+
     bool _isParkingBooking(Map<String, dynamic> booking) {
       return booking['bookingType']?.toString().toUpperCase() ==
           'PARKING';
@@ -473,6 +565,7 @@
 
     bool _canCancel(Map<String, dynamic> booking) {
       if (_isHotelBooking(booking)) return false;
+      if (_isPlaceBooking(booking)) return false;
 
       if (_isRestaurantBooking(booking)) {
         final status = booking['status']?.toString();
@@ -526,7 +619,9 @@
     Future<void> _cancelBooking(
       Map<String, dynamic> booking,
     ) async {
-      final l10n = AppLocalizations.of(context)!;
+            if (_isPlaceBooking(booking)) return;
+
+final l10n = AppLocalizations.of(context)!;
 
       final confirmed = await showDialog<bool>(
         context: context,
@@ -1159,6 +1254,111 @@
       );
     }
 
+    Widget _buildPlaceCard(
+      Map<String, dynamic> booking,
+      AppLocalizations l10n,
+    ) {
+      final status = booking['status']?.toString() ?? 'Unknown';
+      final paymentStatus =
+          booking['paymentStatus']?.toString() ?? 'Unknown';
+
+      final startDateTime =
+          booking['startDateTime']?.toString() ?? '';
+      final endDateTime =
+          booking['endDateTime']?.toString() ?? '';
+
+      final currency = booking['currency']?.toString() ?? 'USD';
+      final totalPrice = _toDouble(booking['totalPrice']);
+
+      return Card(
+        color: AppTheme.white,
+        margin: const EdgeInsets.only(bottom: 16),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.place,
+                    color: AppTheme.primaryGreen,
+                    size: 28,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      booking['placeName']?.toString() ?? '-',
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.textDark,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const Divider(height: 24),
+              _detailRow(
+                l10n.bookingReference,
+                booking['bookingReference']?.toString() ?? '-',
+              ),
+              _detailRow(
+                _isArabic ? 'تاريخ الزيارة' : 'Visit Date',
+                _formatDate(startDateTime),
+              ),
+              _detailRow(
+                _isArabic ? 'وقت البداية' : 'Start Time',
+                _formatTime(startDateTime),
+              ),
+              _detailRow(
+                _isArabic ? 'وقت النهاية' : 'End Time',
+                _formatTime(endDateTime),
+              ),
+              _detailRow(
+                _isArabic ? 'عدد الأشخاص' : 'Number of People',
+                booking['numberOfPeople']?.toString() ?? '-',
+              ),
+              _detailRow(
+                l10n.statusLabel,
+                _hotelStatusLabel(status),
+                valueColor: _hotelStatusColor(status),
+              ),
+              _detailRow(
+                _isArabic ? 'حالة الدفع' : 'Payment Status',
+                _paymentStatusLabel(paymentStatus),
+              ),
+              const Divider(height: 24),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    l10n.totalLabel,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                      color: AppTheme.textDark,
+                    ),
+                  ),
+                  Text(
+                    '$currency ${totalPrice.toStringAsFixed(2)}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                      color: AppTheme.primaryGreen,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     // ============================================================
     // RESERVATIONS CONTENT
     // ============================================================
@@ -1246,6 +1446,10 @@
 
                 if (_isRestaurantBooking(booking)) {
                   return _buildRestaurantCard(booking, l10n);
+                }
+
+                if (_isPlaceBooking(booking)) {
+                  return _buildPlaceCard(booking, l10n);
                 }
 
                 return _buildParkingCard(booking, l10n);
