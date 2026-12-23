@@ -22,8 +22,12 @@ class RestaurantReservationScreen extends StatefulWidget {
 
 class _RestaurantReservationScreenState
     extends State<RestaurantReservationScreen> {
-  DateTime selectedDate = DateTime.now().add(const Duration(days: 1));
-  TimeOfDay selectedTime = const TimeOfDay(hour: 19, minute: 0);
+  late DateTime selectedDate;
+
+  TimeOfDay selectedTime = const TimeOfDay(
+    hour: 19,
+    minute: 0,
+  );
 
   int numberOfPeople = 2;
   bool isSubmitting = false;
@@ -34,13 +38,24 @@ class _RestaurantReservationScreenState
   String get reservationTitle =>
       isArabic ? 'حجز طاولة' : 'Reserve a Table';
 
+  @override
+  void initState() {
+    super.initState();
+
+    selectedDate = DateUtils.dateOnly(
+      DateTime.now().add(const Duration(days: 1)),
+    );
+  }
+
   Future<void> _selectDate() async {
-    final now = DateTime.now();
+    final now = DateUtils.dateOnly(DateTime.now());
 
     final picked = await showDatePicker(
       context: context,
-      initialDate: selectedDate,
-      firstDate: DateTime(now.year, now.month, now.day),
+      initialDate: selectedDate.isBefore(now)
+          ? now
+          : selectedDate,
+      firstDate: now,
       lastDate: DateTime(now.year + 2),
       builder: (context, child) {
         return Theme(
@@ -59,7 +74,7 @@ class _RestaurantReservationScreenState
 
     if (picked != null && mounted) {
       setState(() {
-        selectedDate = picked;
+        selectedDate = DateUtils.dateOnly(picked);
       });
     }
   }
@@ -90,6 +105,32 @@ class _RestaurantReservationScreenState
     }
   }
 
+  DateTime _buildStartDateTime() {
+    return DateTime(
+      selectedDate.year,
+      selectedDate.month,
+      selectedDate.day,
+      selectedTime.hour,
+      selectedTime.minute,
+    );
+  }
+
+  String _extractErrorMessage(Object error) {
+    var message = error.toString().trim();
+
+    if (message.startsWith('Exception: ')) {
+      message = message.substring('Exception: '.length);
+    }
+
+    if (message.isEmpty) {
+      return isArabic
+          ? 'تعذر إكمال الحجز. يرجى المحاولة مرة أخرى.'
+          : 'Unable to complete the reservation.';
+    }
+
+    return message;
+  }
+
   Future<void> _confirmReservation() async {
     if (isSubmitting) return;
 
@@ -98,7 +139,7 @@ class _RestaurantReservationScreenState
     });
 
     try {
-      // Authentication check.
+      // Authentication.
       if (!AuthService.isLoggedIn.value) {
         final result = await Navigator.push(
           context,
@@ -117,15 +158,14 @@ class _RestaurantReservationScreenState
         }
       }
 
-      // Construct reservation date and time.
-      final startDateTime = DateTime(
-        selectedDate.year,
-        selectedDate.month,
-        selectedDate.day,
-        selectedTime.hour,
-        selectedTime.minute,
+      // Build the selected reservation date and time.
+      final startDateTime = _buildStartDateTime();
+
+      final endDateTime = startDateTime.add(
+        const Duration(minutes: 90),
       );
 
+      // Validate that the reservation is in the future.
       if (!startDateTime.isAfter(DateTime.now())) {
         setState(() {
           isSubmitting = false;
@@ -144,12 +184,27 @@ class _RestaurantReservationScreenState
         return;
       }
 
-      // Restaurant reservations last 90 minutes.
-      final endDateTime = startDateTime.add(
-        const Duration(minutes: 90),
-      );
+      // Diagnostic information.
+      final utcOffset = DateTime.now().timeZoneOffset;
 
-      // Submit the reservation to the Laravel backend.
+      debugPrint('');
+      debugPrint('========== RESTAURANT BOOKING REQUEST ==========');
+      debugPrint('Restaurant name: ${widget.restaurantName}');
+      debugPrint('Restaurant ID: ${widget.restaurantId}');
+      debugPrint('Selected date: ${selectedDate.toIso8601String()}');
+      debugPrint('Selected time: ${selectedTime.format(context)}');
+      debugPrint('Start DateTime: $startDateTime');
+      debugPrint('End DateTime: $endDateTime');
+      debugPrint('Start ISO: ${startDateTime.toIso8601String()}');
+      debugPrint('End ISO: ${endDateTime.toIso8601String()}');
+      debugPrint('Number of people: $numberOfPeople');
+      debugPrint('Device timezone: ${DateTime.now().timeZoneName}');
+      debugPrint('UTC offset: $utcOffset');
+      debugPrint('Start is UTC: ${startDateTime.isUtc}');
+      debugPrint('================================================');
+      debugPrint('');
+
+      // Submit reservation to Laravel.
       final response =
           await HotelApiService.createRestaurantBooking(
         restaurantId: widget.restaurantId,
@@ -160,6 +215,8 @@ class _RestaurantReservationScreenState
       );
 
       if (!mounted) return;
+
+      debugPrint('RESTAURANT BOOKING RESPONSE: $response');
 
       final bookingId = response['id']?.toString() ??
           response['booking_id']?.toString() ??
@@ -176,8 +233,13 @@ class _RestaurantReservationScreenState
 
       await _showSuccessDialog(bookingReference);
     } catch (error, stackTrace) {
-      debugPrint('RESTAURANT BOOKING ERROR: $error');
-      debugPrint('$stackTrace');
+      debugPrint('');
+      debugPrint('========== RESTAURANT BOOKING ERROR ==========');
+      debugPrint('Restaurant ID: ${widget.restaurantId}');
+      debugPrint('Error: $error');
+      debugPrint('Stack trace: $stackTrace');
+      debugPrint('================================================');
+      debugPrint('');
 
       if (!mounted) return;
 
@@ -187,11 +249,9 @@ class _RestaurantReservationScreenState
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            isArabic
-                ? 'تعذر إكمال الحجز. يرجى المحاولة مرة أخرى.'
-                : 'Unable to complete the reservation. Please try again.',
-          ),
+          content: Text(_extractErrorMessage(error)),
+          backgroundColor: Colors.red.shade800,
+          duration: const Duration(seconds: 6),
         ),
       );
     }
@@ -264,6 +324,7 @@ class _RestaurantReservationScreenState
                 child: ElevatedButton(
                   onPressed: () {
                     Navigator.pop(dialogContext);
+
                     Navigator.of(context).popUntil(
                       (route) => route.isFirst,
                     );

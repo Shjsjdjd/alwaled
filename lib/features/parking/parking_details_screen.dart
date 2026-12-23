@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../core/theme/app_theme.dart';
 import '../../core/auth/auth_service.dart';
 import '../../core/auth/auth_entry_screen.dart';
@@ -19,7 +20,7 @@ class ParkingDetailsScreen extends StatefulWidget {
 }
 
 class _ParkingDetailsScreenState extends State<ParkingDetailsScreen> {
-  DateTime selectedDate = DateTime.now();
+  DateTime selectedDate = DateUtils.dateOnly(DateTime.now());
 
   String? selectedTime;
 
@@ -38,23 +39,91 @@ class _ParkingDetailsScreenState extends State<ParkingDetailsScreen> {
     return '${selectedDate.day}/${selectedDate.month}/${selectedDate.year}';
   }
 
+  // Convert a time such as "02:00 PM" into a DateTime
+  // using the currently selected reservation date.
+  DateTime _parseSlotTime(String time, DateTime date) {
+    final parts = time.trim().split(' ');
+
+    if (parts.length != 2) {
+      throw FormatException('Invalid parking time: $time');
+    }
+
+    final hourMinute = parts[0].split(':');
+
+    if (hourMinute.length != 2) {
+      throw FormatException('Invalid parking time: $time');
+    }
+
+    int hour = int.parse(hourMinute[0]);
+    final int minute = int.parse(hourMinute[1]);
+    final String period = parts[1].toUpperCase();
+
+    if (period == 'PM' && hour != 12) {
+      hour += 12;
+    } else if (period == 'AM' && hour == 12) {
+      hour = 0;
+    }
+
+    return DateTime(
+      date.year,
+      date.month,
+      date.day,
+      hour,
+      minute,
+    );
+  }
+
+  DateTime _getSlotStart(String slot) {
+    final time = slot.split(' - ').first.trim();
+    return _parseSlotTime(time, selectedDate);
+  }
+
+  bool _isSlotExpired(String slot) {
+    final now = DateTime.now();
+    final slotStart = _getSlotStart(slot);
+
+    return !slotStart.isAfter(now);
+  }
+
+  
+
   Future<void> _selectDate() async {
+    final today = DateUtils.dateOnly(DateTime.now());
+
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: selectedDate,
-      firstDate: DateTime.now(),
-      lastDate: DateTime.now().add(const Duration(days: 90)),
+      initialDate: selectedDate.isBefore(today) ? today : selectedDate,
+      firstDate: today,
+      lastDate: today.add(const Duration(days: 90)),
     );
 
     if (!mounted || picked == null) return;
 
     setState(() {
-      selectedDate = picked;
+      selectedDate = DateUtils.dateOnly(picked);
+      selectedTime = null;
     });
   }
 
   Future<void> _continueBooking() async {
     if (selectedTime == null) return;
+
+    // Revalidate immediately before continuing.
+    if (_isSlotExpired(selectedTime!)) {
+      setState(() {
+        selectedTime = null;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'This parking time has passed. Select another time.',
+          ),
+        ),
+      );
+
+      return;
+    }
 
     if (!AuthService.isLoggedIn.value) {
       final result = await Navigator.push<bool>(
@@ -72,6 +141,23 @@ class _ParkingDetailsScreenState extends State<ParkingDetailsScreen> {
     }
 
     if (!mounted) return;
+
+    // Check again because authentication may have taken time.
+    if (_isSlotExpired(selectedTime!)) {
+      setState(() {
+        selectedTime = null;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'This parking time has passed. Select another time.',
+          ),
+        ),
+      );
+
+      return;
+    }
 
     Navigator.push(
       context,
@@ -111,22 +197,29 @@ class _ParkingDetailsScreenState extends State<ParkingDetailsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildLocationCard(location, l10n),
+
               const SizedBox(height: 30),
 
               _buildSectionTitle(l10n.selectDate),
+
               const SizedBox(height: 14),
+
               _buildDateSelector(),
 
               const SizedBox(height: 30),
 
               _buildSectionTitle(l10n.availableTimeSlots),
+
               const SizedBox(height: 14),
+
               _buildTimeSlots(),
 
               const SizedBox(height: 30),
 
               _buildSectionTitle(l10n.parkingSummary),
+
               const SizedBox(height: 14),
+
               _buildSummary(location, l10n),
 
               const SizedBox(height: 28),
@@ -135,8 +228,9 @@ class _ParkingDetailsScreenState extends State<ParkingDetailsScreen> {
                 width: double.infinity,
                 height: 55,
                 child: ElevatedButton(
-                  onPressed:
-                      selectedTime == null ? null : _continueBooking,
+                  onPressed: selectedTime == null
+                      ? null
+                      : _continueBooking,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryGreen,
                     foregroundColor: Colors.white,
@@ -191,16 +285,20 @@ class _ParkingDetailsScreenState extends State<ParkingDetailsScreen> {
               color: AppTheme.primaryGreen,
             ),
           ),
+
           const SizedBox(height: 20),
+
           Text(
-            location['name'],
+            location['name']?.toString() ?? '',
             style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
               color: AppTheme.textDark,
             ),
           ),
+
           const SizedBox(height: 10),
+
           Row(
             children: [
               const Icon(
@@ -211,7 +309,7 @@ class _ParkingDetailsScreenState extends State<ParkingDetailsScreen> {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  location['distance'],
+                  location['distance']?.toString() ?? '',
                   style: const TextStyle(
                     color: AppTheme.labelSecondary,
                     fontSize: 14,
@@ -221,18 +319,22 @@ class _ParkingDetailsScreenState extends State<ParkingDetailsScreen> {
               ),
             ],
           ),
+
           const SizedBox(height: 16),
+
           Text(
-            location['price'],
+            location['price']?.toString() ?? '',
             style: const TextStyle(
               color: AppTheme.primaryGreen,
               fontSize: 18,
               fontWeight: FontWeight.bold,
             ),
           ),
+
           const SizedBox(height: 12),
+
           Text(
-            '${l10n.statusLabel}: ${location['status']}',
+            '${l10n.statusLabel}: ${location['status'] ?? ''}',
             style: const TextStyle(
               color: AppTheme.labelSecondary,
               fontSize: 14,
@@ -274,7 +376,9 @@ class _ParkingDetailsScreenState extends State<ParkingDetailsScreen> {
               color: AppTheme.primaryGreen,
               size: 25,
             ),
+
             const SizedBox(width: 14),
+
             Expanded(
               child: Text(
                 formattedDate,
@@ -285,6 +389,7 @@ class _ParkingDetailsScreenState extends State<ParkingDetailsScreen> {
                 ),
               ),
             ),
+
             const Icon(
               Icons.keyboard_arrow_down,
               color: AppTheme.labelSecondary,
@@ -309,19 +414,24 @@ class _ParkingDetailsScreenState extends State<ParkingDetailsScreen> {
       itemBuilder: (context, index) {
         final slot = timeSlots[index];
         final isSelected = selectedTime == slot;
+        final isExpired = _isSlotExpired(slot);
 
         return GestureDetector(
-          onTap: () {
-            setState(() {
-              selectedTime = slot;
-            });
-          },
+          onTap: isExpired
+              ? null
+              : () {
+                  setState(() {
+                    selectedTime = slot;
+                  });
+                },
           child: Container(
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: isSelected
-                  ? AppTheme.primaryGreen
-                  : Colors.white,
+              color: isExpired
+                  ? Colors.grey.shade200
+                  : isSelected
+                      ? AppTheme.primaryGreen
+                      : Colors.white,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
                 color: isSelected
@@ -335,9 +445,11 @@ class _ParkingDetailsScreenState extends State<ParkingDetailsScreen> {
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: isSelected
-                    ? Colors.white
-                    : AppTheme.textDark,
+                color: isExpired
+                    ? Colors.grey.shade500
+                    : isSelected
+                        ? Colors.white
+                        : AppTheme.textDark,
               ),
             ),
           ),
@@ -362,19 +474,28 @@ class _ParkingDetailsScreenState extends State<ParkingDetailsScreen> {
         children: [
           _summaryRow(
             l10n.parkingLocationLabel,
-            location['name'],
+            location['name']?.toString() ?? '',
           ),
+
           const SizedBox(height: 14),
-          _summaryRow(l10n.dateLabel, formattedDate),
+
+          _summaryRow(
+            l10n.dateLabel,
+            formattedDate,
+          ),
+
           const SizedBox(height: 14),
+
           _summaryRow(
             l10n.timeLabel,
             selectedTime ?? l10n.notSelected,
           ),
+
           const SizedBox(height: 14),
+
           _summaryRow(
             l10n.priceLabel,
-            location['price'],
+            location['price']?.toString() ?? '',
           ),
         ],
       ),
@@ -396,7 +517,9 @@ class _ParkingDetailsScreenState extends State<ParkingDetailsScreen> {
             ),
           ),
         ),
+
         const SizedBox(width: 12),
+
         Expanded(
           child: Text(
             value,
