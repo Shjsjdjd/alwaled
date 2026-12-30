@@ -1,363 +1,1721 @@
+import 'dart:convert';
+import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../core/theme/app_theme.dart';
-import '../../l10n/app_localizations.dart';
 import '../../core/widgets/main_header.dart';
+
+const String _storageKey = 'kazdura_saved_trips';
+
+class _Destination {
+  final String name;
+  final String ar;
+  final String description;
+  final String arDescription;
+  final IconData icon;
+
+  const _Destination(
+    this.name,
+    this.ar,
+    this.description,
+    this.arDescription,
+    this.icon,
+  );
+}
+
+const _destinations = <_Destination>[
+  _Destination(
+    'Damascus',
+    'دمشق',
+    'Explore one of the oldest continuously inhabited cities.',
+    'اكتشف واحدة من أقدم المدن المأهولة في العالم.',
+    Icons.account_balance,
+  ),
+  _Destination(
+    'Palmyra',
+    'تدمر',
+    'Discover the remarkable ruins of an ancient desert city.',
+    'اكتشف آثار مدينة صحراوية تاريخية مذهلة.',
+    Icons.temple_buddhist,
+  ),
+  _Destination(
+    'Aleppo',
+    'حلب',
+    'Experience historic markets, architecture and cuisine.',
+    'استكشف الأسواق التاريخية والعمارة والمطبخ الحلبي.',
+    Icons.castle,
+  ),
+  _Destination(
+    'Latakia',
+    'اللاذقية',
+    'Enjoy the Mediterranean coastline and surrounding nature.',
+    'استمتع بساحل البحر المتوسط والطبيعة المحيطة.',
+    Icons.beach_access,
+  ),
+  _Destination(
+    'Homs',
+    'حمص',
+    'Explore historic landmarks and traditional city life.',
+    'اكتشف المعالم التاريخية والحياة التقليدية.',
+    Icons.mosque,
+  ),
+  _Destination(
+    'Hama',
+    'حماة',
+    'Discover the famous ancient water wheels and old city.',
+    'اكتشف النواعير التاريخية والمدينة القديمة.',
+    Icons.water,
+  ),
+  _Destination(
+    'Bosra',
+    'بصرى',
+    'Visit an extraordinary ancient Roman city.',
+    'زر مدينة رومانية أثرية استثنائية.',
+    Icons.account_balance_outlined,
+  ),
+  _Destination(
+    'Crac des Chevaliers',
+    'قلعة الحصن',
+    'Explore one of the most impressive medieval castles.',
+    'استكشف واحدة من أروع القلاع التاريخية.',
+    Icons.shield,
+  ),
+];
+
+const _interestNames = [
+  'History',
+  'Architecture',
+  'Nature',
+  'Food',
+  'Culture',
+  'Adventure',
+];
+
+const Map<String, List<Map<String, String>>> _activities = {
+  'Damascus': [
+    {
+      'name': 'Umayyad Mosque',
+      'ar': 'الجامع الأموي',
+      'category': 'History',
+      'time': '09:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Al-Hamidiyah Souq',
+      'ar': 'سوق الحميدية',
+      'category': 'Culture',
+      'time': '10:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Azem Palace',
+      'ar': 'قصر العظم',
+      'category': 'Architecture',
+      'time': '11:00',
+      'cost': 'Moderate',
+    },
+    {
+      'name': 'Traditional Syrian Breakfast',
+      'ar': 'فطور سوري تقليدي',
+      'category': 'Food',
+      'time': '08:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Straight Street',
+      'ar': 'الشارع المستقيم',
+      'category': 'History',
+      'time': '12:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Bab Touma Quarter',
+      'ar': 'حي باب توما',
+      'category': 'Culture',
+      'time': '16:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Damascus Old City Walk',
+      'ar': 'جولة في دمشق القديمة',
+      'category': 'Culture',
+      'time': '17:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'National Museum of Damascus',
+      'ar': 'المتحف الوطني بدمشق',
+      'category': 'History',
+      'time': '13:00',
+      'cost': 'Moderate',
+    },
+    {
+      'name': 'Khan Asaad Pasha',
+      'ar': 'خان أسعد باشا',
+      'category': 'Architecture',
+      'time': '14:00',
+      'cost': 'Moderate',
+    },
+    {
+      'name': 'Traditional Damascene Dinner',
+      'ar': 'عشاء دمشقي تقليدي',
+      'category': 'Food',
+      'time': '19:00',
+      'cost': 'Moderate',
+    },
+    {
+      'name': 'Mount Qasioun Viewpoint',
+      'ar': 'إطلالة جبل قاسيون',
+      'category': 'Nature',
+      'time': '18:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Damascene Handicraft Workshop',
+      'ar': 'ورشة حرف يدوية دمشقية',
+      'category': 'Culture',
+      'time': '15:00',
+      'cost': 'Moderate',
+    },
+    {
+      'name': 'Local Food Tasting',
+      'ar': 'تذوق المأكولات المحلية',
+      'category': 'Food',
+      'time': '20:00',
+      'cost': 'Luxury',
+    },
+  ],
+  'Palmyra': [
+    {
+      'name': 'Temple of Bel Site',
+      'ar': 'موقع معبد بل',
+      'category': 'History',
+      'time': '09:00',
+      'cost': 'Moderate',
+    },
+    {
+      'name': 'Colonnaded Street',
+      'ar': 'الشارع المعمد',
+      'category': 'Architecture',
+      'time': '10:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Roman Theatre',
+      'ar': 'المسرح الروماني',
+      'category': 'History',
+      'time': '11:00',
+      'cost': 'Moderate',
+    },
+    {
+      'name': 'Ancient City Exploration',
+      'ar': 'جولة في المدينة الأثرية',
+      'category': 'Adventure',
+      'time': '12:00',
+      'cost': 'Moderate',
+    },
+    {
+      'name': 'Palmyra Museum Visit',
+      'ar': 'زيارة متحف تدمر',
+      'category': 'History',
+      'time': '13:00',
+      'cost': 'Moderate',
+    },
+    {
+      'name': 'Desert Landscape Walk',
+      'ar': 'جولة في المشهد الصحراوي',
+      'category': 'Nature',
+      'time': '16:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Oasis and Palm Groves',
+      'ar': 'الواحة وبساتين النخيل',
+      'category': 'Nature',
+      'time': '15:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Local Bedouin Cuisine',
+      'ar': 'المطبخ البدوي المحلي',
+      'category': 'Food',
+      'time': '18:00',
+      'cost': 'Moderate',
+    },
+    {
+      'name': 'Ancient Tombs Area',
+      'ar': 'منطقة المدافن الأثرية',
+      'category': 'Architecture',
+      'time': '14:00',
+      'cost': 'Moderate',
+    },
+    {
+      'name': 'Desert Photography Stop',
+      'ar': 'استراحة للتصوير الصحراوي',
+      'category': 'Adventure',
+      'time': '17:00',
+      'cost': 'Budget',
+    },
+  ],
+  'Aleppo': [
+    {
+      'name': 'Aleppo Citadel',
+      'ar': 'قلعة حلب',
+      'category': 'History',
+      'time': '09:00',
+      'cost': 'Moderate',
+    },
+    {
+      'name': 'Al-Madina Souq',
+      'ar': 'سوق المدينة',
+      'category': 'Culture',
+      'time': '10:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Great Mosque of Aleppo',
+      'ar': 'الجامع الكبير في حلب',
+      'category': 'Architecture',
+      'time': '11:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Traditional Aleppian Breakfast',
+      'ar': 'فطور حلبي تقليدي',
+      'category': 'Food',
+      'time': '08:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Historic Aleppo Streets',
+      'ar': 'أزقة حلب التاريخية',
+      'category': 'Culture',
+      'time': '15:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Khan al-Wazir',
+      'ar': 'خان الوزير',
+      'category': 'Architecture',
+      'time': '12:00',
+      'cost': 'Moderate',
+    },
+    {
+      'name': 'Aleppo Soap and Crafts',
+      'ar': 'صابون حلب والحرف التقليدية',
+      'category': 'Culture',
+      'time': '13:00',
+      'cost': 'Moderate',
+    },
+    {
+      'name': 'Aleppian Cuisine Tasting',
+      'ar': 'تذوق المطبخ الحلبي',
+      'category': 'Food',
+      'time': '14:00',
+      'cost': 'Moderate',
+    },
+    {
+      'name': 'Historic Hammam Visit',
+      'ar': 'زيارة حمام تاريخي',
+      'category': 'Culture',
+      'time': '17:00',
+      'cost': 'Luxury',
+    },
+    {
+      'name': 'Traditional Sweets Tasting',
+      'ar': 'تذوق الحلويات التقليدية',
+      'category': 'Food',
+      'time': '16:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Old City Architecture Walk',
+      'ar': 'جولة في عمارة المدينة القديمة',
+      'category': 'Architecture',
+      'time': '18:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Local Market Exploration',
+      'ar': 'استكشاف الأسواق المحلية',
+      'category': 'Adventure',
+      'time': '19:00',
+      'cost': 'Budget',
+    },
+  ],
+  'Latakia': [
+    {
+      'name': 'Latakia Corniche',
+      'ar': 'كورنيش اللاذقية',
+      'category': 'Nature',
+      'time': '09:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Mediterranean Beach',
+      'ar': 'شاطئ البحر المتوسط',
+      'category': 'Adventure',
+      'time': '10:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Seafood Lunch',
+      'ar': 'غداء المأكولات البحرية',
+      'category': 'Food',
+      'time': '13:00',
+      'cost': 'Moderate',
+    },
+    {
+      'name': 'Coastal Sunset',
+      'ar': 'غروب الشمس على الساحل',
+      'category': 'Nature',
+      'time': '18:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Old City Market',
+      'ar': 'سوق المدينة القديمة',
+      'category': 'Culture',
+      'time': '11:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Local Fish Market',
+      'ar': 'سوق السمك المحلي',
+      'category': 'Culture',
+      'time': '08:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Coastal Boat Excursion',
+      'ar': 'رحلة بحرية ساحلية',
+      'category': 'Adventure',
+      'time': '15:00',
+      'cost': 'Luxury',
+    },
+    {
+      'name': 'Mediterranean Food Tasting',
+      'ar': 'تذوق مأكولات البحر المتوسط',
+      'category': 'Food',
+      'time': '19:00',
+      'cost': 'Moderate',
+    },
+    {
+      'name': 'Nearby Countryside Drive',
+      'ar': 'جولة في الريف القريب',
+      'category': 'Nature',
+      'time': '16:00',
+      'cost': 'Moderate',
+    },
+    {
+      'name': 'Seaside Café Break',
+      'ar': 'استراحة في مقهى مطل على البحر',
+      'category': 'Food',
+      'time': '17:00',
+      'cost': 'Luxury',
+    },
+  ],
+  'Homs': [
+    {
+      'name': 'Khalid ibn al-Walid Mosque',
+      'ar': 'مسجد خالد بن الوليد',
+      'category': 'History',
+      'time': '09:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Historic Homs Centre',
+      'ar': 'وسط حمص التاريخي',
+      'category': 'Culture',
+      'time': '10:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Traditional Local Lunch',
+      'ar': 'غداء محلي تقليدي',
+      'category': 'Food',
+      'time': '13:00',
+      'cost': 'Moderate',
+    },
+    {
+      'name': 'Historic Architecture Walk',
+      'ar': 'جولة في العمارة التاريخية',
+      'category': 'Architecture',
+      'time': '15:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Old City Streets',
+      'ar': 'شوارع المدينة القديمة',
+      'category': 'Culture',
+      'time': '11:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Local Sweets Tasting',
+      'ar': 'تذوق الحلويات المحلية',
+      'category': 'Food',
+      'time': '16:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Traditional Market Visit',
+      'ar': 'زيارة السوق التقليدي',
+      'category': 'Culture',
+      'time': '12:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Churches and Historic Sites',
+      'ar': 'الكنائس والمواقع التاريخية',
+      'category': 'History',
+      'time': '14:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Orontes Riverside Walk',
+      'ar': 'نزهة على ضفاف العاصي',
+      'category': 'Nature',
+      'time': '17:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Regional Cuisine Dinner',
+      'ar': 'عشاء من المطبخ المحلي',
+      'category': 'Food',
+      'time': '19:00',
+      'cost': 'Luxury',
+    },
+  ],
+  'Hama': [
+    {
+      'name': 'Norias of Hama',
+      'ar': 'نواعير حماة',
+      'category': 'History',
+      'time': '09:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Orontes River Walk',
+      'ar': 'نزهة على نهر العاصي',
+      'category': 'Nature',
+      'time': '10:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Old City of Hama',
+      'ar': 'مدينة حماة القديمة',
+      'category': 'Culture',
+      'time': '11:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Traditional Syrian Food',
+      'ar': 'الطعام السوري التقليدي',
+      'category': 'Food',
+      'time': '13:00',
+      'cost': 'Moderate',
+    },
+    {
+      'name': 'Historic Waterwheel Bridges',
+      'ar': 'جسور النواعير التاريخية',
+      'category': 'Architecture',
+      'time': '12:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Old Neighbourhood Walk',
+      'ar': 'جولة في الأحياء القديمة',
+      'category': 'Culture',
+      'time': '15:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Local Market Visit',
+      'ar': 'زيارة السوق المحلي',
+      'category': 'Culture',
+      'time': '16:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Riverside Café Stop',
+      'ar': 'استراحة في مقهى على النهر',
+      'category': 'Food',
+      'time': '17:00',
+      'cost': 'Moderate',
+    },
+    {
+      'name': 'Hama Heritage Photography',
+      'ar': 'تصوير معالم حماة التراثية',
+      'category': 'Adventure',
+      'time': '18:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Regional Breakfast',
+      'ar': 'فطور من المطبخ المحلي',
+      'category': 'Food',
+      'time': '08:00',
+      'cost': 'Budget',
+    },
+  ],
+  'Bosra': [
+    {
+      'name': 'Bosra Roman Theatre',
+      'ar': 'مسرح بصرى الروماني',
+      'category': 'History',
+      'time': '09:00',
+      'cost': 'Moderate',
+    },
+    {
+      'name': 'Ancient Roman Ruins',
+      'ar': 'الآثار الرومانية القديمة',
+      'category': 'Architecture',
+      'time': '10:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Historic Old Town',
+      'ar': 'البلدة القديمة التاريخية',
+      'category': 'Culture',
+      'time': '12:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Black Basalt Architecture Walk',
+      'ar': 'جولة في العمارة البازلتية السوداء',
+      'category': 'Architecture',
+      'time': '11:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Ancient City Exploration',
+      'ar': 'استكشاف المدينة الأثرية',
+      'category': 'Adventure',
+      'time': '13:00',
+      'cost': 'Moderate',
+    },
+    {
+      'name': 'Local Southern Cuisine',
+      'ar': 'مأكولات جنوبية محلية',
+      'category': 'Food',
+      'time': '14:00',
+      'cost': 'Moderate',
+    },
+    {
+      'name': 'Historic Streets Photography',
+      'ar': 'تصوير الشوارع التاريخية',
+      'category': 'Culture',
+      'time': '15:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Traditional Market Stop',
+      'ar': 'زيارة السوق التقليدي',
+      'category': 'Culture',
+      'time': '16:00',
+      'cost': 'Budget',
+    },
+  ],
+  'Crac des Chevaliers': [
+    {
+      'name': 'Crac des Chevaliers Castle',
+      'ar': 'قلعة الحصن',
+      'category': 'History',
+      'time': '09:00',
+      'cost': 'Moderate',
+    },
+    {
+      'name': 'Medieval Castle Walk',
+      'ar': 'جولة في القلعة التاريخية',
+      'category': 'Architecture',
+      'time': '10:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Surrounding Countryside',
+      'ar': 'الريف المحيط',
+      'category': 'Nature',
+      'time': '13:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Castle Interior Exploration',
+      'ar': 'استكشاف أروقة القلعة',
+      'category': 'Adventure',
+      'time': '11:00',
+      'cost': 'Moderate',
+    },
+    {
+      'name': 'Historic Fortifications Study',
+      'ar': 'التعرف على التحصينات التاريخية',
+      'category': 'History',
+      'time': '12:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Village Food Experience',
+      'ar': 'تجربة الطعام في القرية',
+      'category': 'Food',
+      'time': '14:00',
+      'cost': 'Moderate',
+    },
+    {
+      'name': 'Scenic Viewpoint Stop',
+      'ar': 'استراحة عند نقطة الإطلالة',
+      'category': 'Nature',
+      'time': '16:00',
+      'cost': 'Budget',
+    },
+    {
+      'name': 'Local Heritage Walk',
+      'ar': 'جولة في التراث المحلي',
+      'category': 'Culture',
+      'time': '15:00',
+      'cost': 'Budget',
+    },
+  ],
+};
+
+String? _destinationImagePath(String area) => switch (area) {
+  'Damascus' => 'assets/images/planner/umayyad_mosque_damascus.jpg',
+  'Palmyra' => 'assets/images/planner/palmyra_colonnade.jpg',
+  'Aleppo' => 'assets/images/planner/aleppo_citadel.jpg',
+  'Latakia' => 'assets/images/planner/latakia_harbour.jpg',
+  'Homs' => 'assets/images/planner/homs_khalid_mosque.jpg',
+  'Hama' => 'assets/images/planner/hama_norias.jpg',
+  'Bosra' => 'assets/images/planner/bosra_theatre.jpg',
+  'Crac des Chevaliers' => 'assets/images/planner/krak_des_chevaliers.jpg',
+  _ => null,
+};
+
+IconData _categoryIcon(String? category) => switch (category) {
+  'History' => Icons.history_edu,
+  'Architecture' => Icons.account_balance,
+  'Nature' => Icons.landscape_outlined,
+  'Food' => Icons.restaurant_outlined,
+  'Culture' => Icons.theater_comedy_outlined,
+  'Adventure' => Icons.explore_outlined,
+  _ => Icons.place_outlined,
+};
+
+String _categoryArabic(String? category) => switch (category) {
+  'History' => 'التاريخ',
+  'Architecture' => 'العمارة',
+  'Nature' => 'الطبيعة',
+  'Food' => 'الطعام',
+  'Culture' => 'الثقافة',
+  'Adventure' => 'المغامرة',
+  _ => 'الثقافة',
+};
+
+Widget _destinationFallback(IconData icon) => Container(
+  decoration: const BoxDecoration(
+    gradient: LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [AppTheme.primaryGreen, AppTheme.darkGreen],
+    ),
+  ),
+  child: Icon(icon, color: AppTheme.gold, size: 42),
+);
+
+Widget _destinationImage(
+  String area,
+  IconData icon, {
+  BoxFit fit = BoxFit.cover,
+}) {
+  final path = _destinationImagePath(area);
+  if (path == null) return _destinationFallback(icon);
+
+  return Image.asset(
+    path,
+    fit: fit,
+    errorBuilder: (context, error, stackTrace) => _destinationFallback(icon),
+  );
+}
 
 class PlannerScreen extends StatefulWidget {
   final VoidCallback onProfileTap;
-
-  const PlannerScreen({
-    super.key,
-    required this.onProfileTap,
-  });
+  const PlannerScreen({super.key, required this.onProfileTap});
 
   @override
   State<PlannerScreen> createState() => _PlannerScreenState();
 }
 
 class _PlannerScreenState extends State<PlannerScreen> {
-  String? selectedArea;
-  String? selectedDuration;
-  String? selectedBudget;
+  String? _selectedArea;
+  String _duration = '2–3 days';
+  String _budget = 'Moderate';
+  final Set<String> _interests = {};
+  List<Map<String, dynamic>> _savedTrips = [];
+  bool _loading = true;
 
-  final Set<String> selectedInterests = {};
+  bool get _isArabic => Localizations.localeOf(context).languageCode == 'ar';
+  String _t(String en, String ar) => _isArabic ? ar : en;
 
-  String areaLabel(AppLocalizations l10n, String value) {
-    switch (value) {
-      case 'Damascus':
-        return l10n.areaDamascus;
-      case 'Palmyra':
-        return l10n.areaPalmyra;
-      case 'Aleppo':
-        return l10n.areaAleppo;
-      case 'Latakia':
-        return l10n.areaLatakia;
-      case 'Homs':
-        return l10n.areaHoms;
-      case 'Hama':
-        return l10n.areaHama;
-      case 'Bosra':
-        return l10n.areaBosra;
-      case 'Crac des Chevaliers':
-        return l10n.areaCrac;
-      default:
-        return value;
-    }
+  @override
+  void initState() {
+    super.initState();
+    _loadTrips();
   }
 
-  String durationLabel(AppLocalizations l10n, String value) {
-    switch (value) {
-      case '1 day':
-        return l10n.durationOneDay;
-      case '2–3 days':
-        return l10n.durationTwoThreeDays;
-      case '4–5 days':
-        return l10n.durationFourFiveDays;
-      case '1 week':
-        return l10n.durationOneWeek;
-      default:
-        return value;
+  Future<void> _loadTrips() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_storageKey);
+    if (raw != null) {
+      try {
+        final decoded = jsonDecode(raw) as List;
+        _savedTrips = decoded
+            .map((e) => Map<String, dynamic>.from(e as Map))
+            .toList();
+      } catch (_) {
+        _savedTrips = [];
+      }
     }
+    if (mounted) setState(() => _loading = false);
   }
 
-  String budgetLabel(AppLocalizations l10n, String value) {
-    switch (value) {
-      case 'Budget':
-        return l10n.budgetOption;
-      case 'Moderate':
-        return l10n.moderateOption;
-      case 'Luxury':
-        return l10n.luxuryOption;
-      default:
-        return value;
-    }
+  Future<void> _persistTrips() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_storageKey, jsonEncode(_savedTrips));
   }
 
-  String interestLabel(AppLocalizations l10n, String value) {
-    switch (value) {
-      case 'History':
-        return l10n.interestHistory;
-      case 'Architecture':
-        return l10n.interestArchitecture;
-      case 'Nature':
-        return l10n.interestNature;
-      case 'Food':
-        return l10n.interestFood;
-      case 'Culture':
-        return l10n.interestCulture;
-      case 'Adventure':
-        return l10n.interestAdventure;
-      default:
-        return value;
-    }
+  int get _dayCount => switch (_duration) {
+    '1 day' => 1,
+    '2–3 days' => 3,
+    '4–5 days' => 5,
+    '1 week' => 7,
+    _ => 3,
+  };
+
+  String _destinationName(String name) {
+    final d = _destinations.firstWhere((x) => x.name == name);
+    return _isArabic ? d.ar : d.name;
   }
 
-  void generateTrip() {
-    final l10n = AppLocalizations.of(context)!;
+  String _durationName(String value) => switch (value) {
+    '1 day' => _t('1 day', 'يوم واحد'),
+    '2–3 days' => _t('2–3 days', 'يومان إلى 3 أيام'),
+    '4–5 days' => _t('4–5 days', '4 إلى 5 أيام'),
+    '1 week' => _t('1 week', 'أسبوع واحد'),
+    _ => value,
+  };
 
-    if (selectedArea == null ||
-        selectedDuration == null ||
-        selectedBudget == null ||
-        selectedInterests.isEmpty) {
+  String _budgetName(String value) => switch (value) {
+    'Budget' => _t('Budget', 'اقتصادي'),
+    'Moderate' => _t('Moderate', 'متوسط'),
+    'Luxury' => _t('Luxury', 'فاخر'),
+    _ => value,
+  };
+
+  String _interestName(String value) {
+    const ar = {
+      'History': 'التاريخ',
+      'Architecture': 'العمارة',
+      'Nature': 'الطبيعة',
+      'Food': 'الطعام',
+      'Culture': 'الثقافة',
+      'Adventure': 'المغامرة',
+    };
+    return _isArabic ? (ar[value] ?? value) : value;
+  }
+
+  List<Map<String, dynamic>> _generateItinerary(String area) {
+    final source = (_activities[area] ?? [])
+        .map((e) => Map<String, String>.from(e))
+        .toList();
+
+    if (source.isEmpty) {
+      return List.generate(
+        _dayCount,
+        (i) => {'day': i + 1, 'activities': <Map<String, dynamic>>[]},
+      );
+    }
+
+    int score(Map<String, String> a) {
+      var value = 0;
+      if (_interests.contains(a['category'])) value += 10;
+      final cost = a['cost'] ?? 'Moderate';
+      if (_budget == 'Budget' && cost == 'Budget') value += 5;
+      if (_budget == 'Luxury' && cost == 'Luxury') value += 5;
+      if (_budget == 'Moderate' && cost == 'Moderate') value += 5;
+      if (_budget == 'Moderate' && cost == 'Budget') value += 2;
+      return value;
+    }
+
+    final random = Random(DateTime.now().microsecondsSinceEpoch);
+    source.shuffle(random);
+    source.sort((a, b) => score(b).compareTo(score(a)));
+
+    final grouped = <int, List<Map<String, String>>>{};
+    for (final item in source) {
+      grouped.putIfAbsent(score(item), () => []).add(item);
+    }
+
+    final ordered = <Map<String, String>>[];
+    final scores = grouped.keys.toList()..sort((a, b) => b.compareTo(a));
+    for (final s in scores) {
+      final group = grouped[s]!..shuffle(random);
+      ordered.addAll(group);
+    }
+
+    final result = <Map<String, dynamic>>[];
+    var cursor = 0;
+
+    for (var day = 0; day < _dayCount; day++) {
+      final daily = <Map<String, dynamic>>[];
+      final remaining = ordered.length - cursor;
+      final daysLeft = _dayCount - day;
+      final count = min(4, (remaining / daysLeft).ceil());
+
+      for (var i = 0; i < count && cursor < ordered.length; i++, cursor++) {
+        final item = ordered[cursor];
+        daily.add({
+          'id': '${DateTime.now().microsecondsSinceEpoch}_${day}_$i',
+          'name': item['name'],
+          'ar': item['ar'],
+          'category': item['category'],
+          'time': item['time'],
+          'cost': item['cost'],
+        });
+      }
+      result.add({'day': day + 1, 'activities': daily});
+    }
+    return result;
+  }
+
+  Future<void> _createTrip() async {
+    if (_selectedArea == null || _interests.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(l10n.completeSelections),
+          content: Text(
+            _t(
+              'Choose a destination and at least one interest.',
+              'اختر وجهة واهتماماً واحداً على الأقل.',
+            ),
+          ),
         ),
       );
       return;
     }
 
-    Navigator.push(
+    final trip = <String, dynamic>{
+      'id': DateTime.now().microsecondsSinceEpoch.toString(),
+      'area': _selectedArea,
+      'duration': _duration,
+      'budget': _budget,
+      'interests': _interests.toList(),
+      'createdAt': DateTime.now().toIso8601String(),
+      'days': _generateItinerary(_selectedArea!),
+    };
+
+    setState(() => _savedTrips.insert(0, trip));
+    await _persistTrips();
+    if (!mounted) return;
+
+    await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => TripResultScreen(
-          area: selectedArea!,
-          duration: selectedDuration!,
-          budget: selectedBudget!,
-          interests: selectedInterests.toList(),
+        builder: (_) =>
+            _TripDetailsScreen(trip: trip, onChanged: _persistTrips),
+      ),
+    );
+
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _openTrip(Map<String, dynamic> trip) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            _TripDetailsScreen(trip: trip, onChanged: _persistTrips),
+      ),
+    );
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _deleteTrip(Map<String, dynamic> trip) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(_t('Delete trip?', 'حذف الرحلة؟')),
+        content: Text(
+          _t(
+            'This trip will be permanently deleted.',
+            'سيتم حذف هذه الرحلة نهائياً.',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(_t('Cancel', 'إلغاء')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              _t('Delete', 'حذف'),
+              style: const TextStyle(color: Colors.red),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+    setState(() => _savedTrips.removeWhere((t) => t['id'] == trip['id']));
+    await _persistTrips();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: AppTheme.ivory,
+    body: SafeArea(
+      child: Column(
+        children: [
+          MainHeader(onProfileTap: widget.onProfileTap),
+          Expanded(
+            child: _loading
+                ? const Center(child: CircularProgressIndicator())
+                : SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 30),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _t('Your Journey', 'رحلتك'),
+                          style: const TextStyle(
+                            fontSize: 29,
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.primaryGreen,
+                            fontFamily: 'Georgia',
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          _t(
+                            'Build your own Syrian adventure.',
+                            'خطط لمغامرتك الخاصة في سوريا.',
+                          ),
+                          style: const TextStyle(
+                            color: AppTheme.textMuted,
+                            fontSize: 14,
+                          ),
+                        ),
+                        const SizedBox(height: 22),
+                        _hero(),
+                        const SizedBox(height: 28),
+                        _section(_t('Create your trip', 'أنشئ رحلتك')),
+                        const SizedBox(height: 7),
+                        Text(
+                          _t(
+                            'Choose the destination you want to explore.',
+                            'اختر الوجهة التي تريد استكشافها.',
+                          ),
+                          style: const TextStyle(
+                            color: AppTheme.textMuted,
+                            fontSize: 12,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        _destinationGrid(),
+                        const SizedBox(height: 25),
+                        _section(_t('Trip duration', 'مدة الرحلة')),
+                        const SizedBox(height: 12),
+                        _choiceGroup(
+                          ['1 day', '2–3 days', '4–5 days', '1 week'],
+                          _duration,
+                          (v) => setState(() => _duration = v),
+                          _durationName,
+                        ),
+                        const SizedBox(height: 24),
+                        _section(_t('Your budget', 'ميزانيتك')),
+                        const SizedBox(height: 12),
+                        _choiceGroup(
+                          ['Budget', 'Moderate', 'Luxury'],
+                          _budget,
+                          (v) => setState(() => _budget = v),
+                          _budgetName,
+                        ),
+                        const SizedBox(height: 24),
+                        _section(_t('What interests you?', 'ما الذي يهمك؟')),
+                        const SizedBox(height: 5),
+                        Text(
+                          _t(
+                            'Select one or more interests.',
+                            'اختر اهتماماً واحداً أو أكثر.',
+                          ),
+                          style: const TextStyle(
+                            color: AppTheme.textMuted,
+                            fontSize: 12,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        _interestChips(),
+                        const SizedBox(height: 28),
+                        SizedBox(
+                          width: double.infinity,
+                          height: 56,
+                          child: ElevatedButton.icon(
+                            onPressed: _createTrip,
+                            icon: const Icon(Icons.auto_awesome),
+                            label: Text(
+                              _t('Create My Itinerary', 'أنشئ برنامج رحلتي'),
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppTheme.primaryGreen,
+                              foregroundColor: Colors.white,
+                              elevation: 3,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(15),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 35),
+                        _savedTripsSection(),
+                      ],
+                    ),
+                  ),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _hero() => Container(
+    width: double.infinity,
+    height: 215,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(24),
+      boxShadow: [
+        BoxShadow(
+          color: AppTheme.darkGreen.withValues(alpha: .15),
+          blurRadius: 18,
+          offset: const Offset(0, 8),
+        ),
+      ],
+      image: const DecorationImage(
+        image: AssetImage('assets/images/damascus-courtyard-ai-concept.png'),
+        fit: BoxFit.cover,
+      ),
+    ),
+    child: Container(
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.transparent,
+            AppTheme.darkGreen.withValues(alpha: .94),
+          ],
+        ),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+            decoration: BoxDecoration(
+              color: AppTheme.gold,
+              borderRadius: BorderRadius.circular(30),
+            ),
+            child: Text(
+              _t('YOUR NEXT ADVENTURE', 'مغامرتك القادمة'),
+              style: const TextStyle(
+                color: AppTheme.darkGreen,
+                fontSize: 10,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 1,
+              ),
+            ),
+          ),
+          const SizedBox(height: 11),
+          Text(
+            _t('Discover Syria, Your Way', 'اكتشف سوريا على طريقتك'),
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 23,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            _t(
+              'Create a journey around what you love.',
+              'أنشئ رحلة تناسب اهتماماتك.',
+            ),
+            style: const TextStyle(color: Colors.white70, fontSize: 13),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _section(String text) => Text(
+    text,
+    style: const TextStyle(
+      fontSize: 18,
+      fontWeight: FontWeight.bold,
+      color: AppTheme.textDark,
+    ),
+  );
+
+  Widget _destinationGrid() => GridView.builder(
+    shrinkWrap: true,
+    physics: const NeverScrollableScrollPhysics(),
+    itemCount: _destinations.length,
+    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: 2,
+      mainAxisSpacing: 12,
+      crossAxisSpacing: 12,
+      childAspectRatio: 1.18,
+    ),
+    itemBuilder: (_, i) {
+      final d = _destinations[i];
+      final selected = _selectedArea == d.name;
+
+      return GestureDetector(
+        onTap: () => setState(() => _selectedArea = d.name),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(17),
+            border: Border.all(
+              color: selected ? AppTheme.gold : AppTheme.border,
+              width: selected ? 2.5 : 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: .05),
+                blurRadius: 9,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(15),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                _destinationImage(d.name, d.icon),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black.withValues(alpha: .03),
+                        Colors.black.withValues(alpha: .76),
+                      ],
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: 10,
+                  right: 10,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      color: selected
+                          ? AppTheme.gold
+                          : Colors.black.withValues(alpha: .4),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white70),
+                    ),
+                    child: Icon(
+                      selected ? Icons.check : Icons.add,
+                      size: 16,
+                      color: selected ? AppTheme.darkGreen : Colors.white,
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 12,
+                  right: 12,
+                  bottom: 13,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(d.icon, color: AppTheme.gold, size: 20),
+                      const SizedBox(height: 6),
+                      Text(
+                        _isArabic ? d.ar : d.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        _t('Explore destination', 'استكشف الوجهة'),
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 10,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (selected)
+                  const Positioned(
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    child: SizedBox(
+                      height: 4,
+                      child: ColoredBox(color: AppTheme.gold),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
+
+  Widget _choiceGroup(
+    List<String> values,
+    String selected,
+    ValueChanged<String> onSelected,
+    String Function(String) label,
+  ) => Wrap(
+    spacing: 9,
+    runSpacing: 9,
+    children: values.map((v) {
+      final active = selected == v;
+      return ChoiceChip(
+        label: Text(label(v)),
+        selected: active,
+        onSelected: (_) => onSelected(v),
+        selectedColor: AppTheme.primaryGreen,
+        backgroundColor: Colors.white,
+        side: BorderSide(
+          color: active ? AppTheme.primaryGreen : AppTheme.border,
+        ),
+        labelStyle: TextStyle(
+          color: active ? Colors.white : AppTheme.textDark,
+          fontWeight: FontWeight.w600,
+          fontSize: 13,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+      );
+    }).toList(),
+  );
+
+  Widget _interestChips() => Wrap(
+    spacing: 9,
+    runSpacing: 9,
+    children: _interestNames.map((v) {
+      final selected = _interests.contains(v);
+      return FilterChip(
+        avatar: Icon(
+          _interestIcon(v),
+          size: 17,
+          color: selected ? Colors.white : AppTheme.primaryGreen,
+        ),
+        label: Text(_interestName(v)),
+        selected: selected,
+        onSelected: (yes) => setState(() {
+          yes ? _interests.add(v) : _interests.remove(v);
+        }),
+        selectedColor: AppTheme.primaryGreen,
+        backgroundColor: Colors.white,
+        side: BorderSide(
+          color: selected ? AppTheme.primaryGreen : AppTheme.border,
+        ),
+        labelStyle: TextStyle(
+          color: selected ? Colors.white : AppTheme.textDark,
+          fontWeight: FontWeight.w600,
+          fontSize: 13,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      );
+    }).toList(),
+  );
+
+  IconData _interestIcon(String v) => switch (v) {
+    'History' => Icons.history_edu,
+    'Architecture' => Icons.account_balance,
+    'Nature' => Icons.nature,
+    'Food' => Icons.restaurant,
+    'Culture' => Icons.theater_comedy,
+    _ => Icons.hiking,
+  };
+
+  Widget _savedTripsSection() => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Row(
+        children: [
+          Expanded(child: _section(_t('Your saved trips', 'رحلاتك المحفوظة'))),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+            decoration: BoxDecoration(
+              color: AppTheme.surfaceOlive,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              '${_savedTrips.length}',
+              style: const TextStyle(
+                color: AppTheme.primaryGreen,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 14),
+      if (_savedTrips.isEmpty)
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(25),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(17),
+            border: Border.all(color: AppTheme.border),
+          ),
+          child: Column(
+            children: [
+              Icon(
+                Icons.luggage_outlined,
+                size: 42,
+                color: AppTheme.primaryGreen.withValues(alpha: .6),
+              ),
+              const SizedBox(height: 11),
+              Text(
+                _t('No trips saved yet', 'لا توجد رحلات محفوظة'),
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.textDark,
+                ),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                _t(
+                  'Your created trips will appear here.',
+                  'ستظهر رحلاتك التي تنشئها هنا.',
+                ),
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: AppTheme.textMuted, fontSize: 13),
+              ),
+            ],
+          ),
+        )
+      else
+        ..._savedTrips.map(_savedTripCard),
+    ],
+  );
+
+  Widget _savedTripCard(Map<String, dynamic> trip) {
+    final area = trip['area'] as String;
+    final duration = trip['duration'] as String;
+    final destination = _destinations.firstWhere((x) => x.name == area);
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 13),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(color: AppTheme.border),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: .035),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(17),
+        onTap: () => _openTrip(trip),
+        child: Padding(
+          padding: const EdgeInsets.all(11),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(13),
+                child: SizedBox(
+                  width: 76,
+                  height: 76,
+                  child: _destinationImage(area, destination.icon),
+                ),
+              ),
+              const SizedBox(width: 13),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _destinationName(area),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                        color: AppTheme.textDark,
+                      ),
+                    ),
+                    const SizedBox(height: 7),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.calendar_month_outlined,
+                          size: 14,
+                          color: AppTheme.primaryGreen,
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          _durationName(duration),
+                          style: const TextStyle(
+                            color: AppTheme.textMuted,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 7),
+                    Text(
+                      _t('View itinerary', 'عرض البرنامج'),
+                      style: const TextStyle(
+                        color: AppTheme.primaryGreen,
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              PopupMenuButton<String>(
+                onSelected: (v) {
+                  if (v == 'delete') _deleteTrip(trip);
+                },
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    value: 'delete',
+                    child: Text(_t('Delete trip', 'حذف الرحلة')),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
+}
+
+class _TripDetailsScreen extends StatefulWidget {
+  final Map<String, dynamic> trip;
+  final Future<void> Function() onChanged;
+
+  const _TripDetailsScreen({required this.trip, required this.onChanged});
+
+  @override
+  State<_TripDetailsScreen> createState() => _TripDetailsScreenState();
+}
+
+class _TripDetailsScreenState extends State<_TripDetailsScreen> {
+  bool get _isArabic => Localizations.localeOf(context).languageCode == 'ar';
+  String _t(String en, String ar) => _isArabic ? ar : en;
+  List<dynamic> get _days => widget.trip['days'] as List<dynamic>;
+
+  String _areaName(String area) {
+    final d = _destinations.firstWhere((x) => x.name == area);
+    return _isArabic ? d.ar : d.name;
+  }
+
+  String _durationName(String value) => switch (value) {
+    '1 day' => _t('1 day', 'يوم واحد'),
+    '2–3 days' => _t('2–3 days', 'يومان إلى 3 أيام'),
+    '4–5 days' => _t('4–5 days', '4 إلى 5 أيام'),
+    _ => _t('1 week', 'أسبوع واحد'),
+  };
+
+  String _budgetName(String value) => switch (value) {
+    'Budget' => _t('Budget', 'اقتصادي'),
+    'Luxury' => _t('Luxury', 'فاخر'),
+    _ => _t('Moderate', 'متوسط'),
+  };
+
+  String _interestName(String value) {
+    const ar = {
+      'History': 'التاريخ',
+      'Architecture': 'العمارة',
+      'Nature': 'الطبيعة',
+      'Food': 'الطعام',
+      'Culture': 'الثقافة',
+      'Adventure': 'المغامرة',
+    };
+    return _isArabic ? (ar[value] ?? value) : value;
+  }
+
+  Future<void> _save() => widget.onChanged();
+
+  Future<void> _editActivity(Map<String, dynamic> activity) async {
+    final controller = TextEditingController(
+      text: activity['name'] as String? ?? '',
+    );
+
+    final result = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(_t('Edit activity', 'تعديل النشاط')),
+        content: TextField(
+          controller: controller,
+          decoration: InputDecoration(
+            labelText: _t('Activity name', 'اسم النشاط'),
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(_t('Cancel', 'إلغاء')),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, controller.text.trim()),
+            child: Text(_t('Save', 'حفظ')),
+          ),
+        ],
+      ),
+    );
+
+    controller.dispose();
+    if (result == null || result.isEmpty) return;
+
+    setState(() {
+      activity['name'] = result;
+      activity['ar'] = result;
+    });
+    await _save();
+  }
+
+  Future<void> _removeActivity(List<dynamic> list, int index) async {
+    setState(() => list.removeAt(index));
+    await _save();
+  }
+
+  Future<void> _addActivity(List<dynamic> list) async {
+    final controller = TextEditingController();
+
+    final result = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(_t('Add activity', 'إضافة نشاط')),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: InputDecoration(
+            labelText: _t('Activity name', 'اسم النشاط'),
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(_t('Cancel', 'إلغاء')),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, controller.text.trim()),
+            child: Text(_t('Add', 'إضافة')),
+          ),
+        ],
+      ),
+    );
+
+    controller.dispose();
+    if (result == null || result.isEmpty) return;
+
+    setState(
+      () => list.add({
+        'id': DateTime.now().microsecondsSinceEpoch.toString(),
+        'name': result,
+        'ar': result,
+        'category': 'Culture',
+        'time': '--:--',
+        'cost': 'Moderate',
+      }),
+    );
+    await _save();
+  }
+
+  void _reorderActivities(List<dynamic> list, int oldIndex, int newIndex) {
+    setState(() {
+      final item = list.removeAt(oldIndex);
+      list.insert(newIndex, item);
+    });
+    _save();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-
-    final areas = [
-      'Damascus',
-      'Palmyra',
-      'Aleppo',
-      'Latakia',
-      'Homs',
-      'Hama',
-      'Bosra',
-      'Crac des Chevaliers',
-    ];
-
-    final durations = [
-      '1 day',
-      '2–3 days',
-      '4–5 days',
-      '1 week',
-    ];
-
-    final budgets = [
-      'Budget',
-      'Moderate',
-      'Luxury',
-    ];
-
-    final interests = [
-      'History',
-      'Architecture',
-      'Nature',
-      'Food',
-      'Culture',
-      'Adventure',
-    ];
+    final area = widget.trip['area'] as String;
 
     return Scaffold(
       backgroundColor: AppTheme.ivory,
-      body: SafeArea(
+      appBar: AppBar(
+        backgroundColor: AppTheme.ivory,
+        foregroundColor: AppTheme.primaryGreen,
+        elevation: 0,
+        title: Text(
+          _t('Your itinerary', 'برنامج رحلتك'),
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 30),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            MainHeader(
-              onProfileTap: widget.onProfileTap,
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // PAGE TITLE
-                    Text(
-                      l10n.plannerTitle,
-                      style: const TextStyle(
-                        color: AppTheme.primaryGreen,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 24,
-                      ),
+            _banner(area),
+            const SizedBox(height: 22),
+            _summary(),
+            const SizedBox(height: 26),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _t('Daily schedule', 'البرنامج اليومي'),
+                    style: const TextStyle(
+                      fontSize: 21,
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.primaryGreen,
                     ),
-
-                    const SizedBox(height: 20),
-
-                    // INTRODUCTION CARD
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(22),
-                      decoration: BoxDecoration(
-                        color: AppTheme.primaryGreen,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Icon(
-                            Icons.auto_awesome,
-                            color: AppTheme.gold,
-                            size: 32,
-                          ),
-                          const SizedBox(height: 14),
-                          Text(
-                            l10n.plannerHeroTitle,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 21,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            l10n.plannerHeroDescription,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                              height: 1.5,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(height: 28),
-
-                    _sectionTitle(l10n.whereToGo),
-                    const SizedBox(height: 12),
-
-                    _dropdown(
-                      value: selectedArea,
-                      hint: l10n.chooseDestination,
-                      items: areas.map((area) {
-                        return DropdownMenuItem<String>(
-                          value: area,
-                          child: Text(
-                            areaLabel(l10n, area),
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                              color: AppTheme.textDark,
-                            ),
-                          ),
-                        );
-                      }).toList(),
-                      onChanged: (value) {
-                        setState(() => selectedArea = value);
-                      },
-                    ),
-
-                    const SizedBox(height: 24),
-
-                    _sectionTitle(l10n.tripDuration),
-                    const SizedBox(height: 12),
-
-                    _choiceGrid(
-                      options: durations.map((duration) {
-                        return MapEntry(
-                          duration,
-                          durationLabel(l10n, duration),
-                        );
-                      }).toList(),
-                      selected: selectedDuration,
-                      onSelected: (value) {
-                        setState(() => selectedDuration = value);
-                      },
-                    ),
-
-                    const SizedBox(height: 24),
-
-                    _sectionTitle(l10n.tripBudget),
-                    const SizedBox(height: 12),
-
-                    _choiceGrid(
-                      options: budgets.map((budget) {
-                        return MapEntry(
-                          budget,
-                          budgetLabel(l10n, budget),
-                        );
-                      }).toList(),
-                      selected: selectedBudget,
-                      onSelected: (value) {
-                        setState(() => selectedBudget = value);
-                      },
-                    ),
-
-                    const SizedBox(height: 24),
-
-                    _sectionTitle(l10n.tripInterests),
-                    const SizedBox(height: 12),
-
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 10,
-                      children: interests.map((interest) {
-                        final isSelected =
-                            selectedInterests.contains(interest);
-
-                        return FilterChip(
-                          label: Text(
-                            interestLabel(l10n, interest),
-                          ),
-                          selected: isSelected,
-                          onSelected: (selected) {
-                            setState(() {
-                              if (selected) {
-                                selectedInterests.add(interest);
-                              } else {
-                                selectedInterests.remove(interest);
-                              }
-                            });
-                          },
-                          selectedColor:
-                              AppTheme.primaryGreen.withValues(alpha: 0.15),
-                          checkmarkColor: AppTheme.primaryGreen,
-                          backgroundColor: Colors.white,
-                          labelStyle: TextStyle(
-                            fontSize: 14,
-                            color: isSelected
-                                ? AppTheme.primaryGreen
-                                : AppTheme.textDark,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          side: BorderSide(
-                            color: isSelected
-                                ? AppTheme.primaryGreen
-                                : Colors.grey.shade300,
-                          ),
-                        );
-                      }).toList(),
-                    ),
-
-                    const SizedBox(height: 32),
-
-                    SizedBox(
-                      width: double.infinity,
-                      height: 54,
-                      child: ElevatedButton.icon(
-                        onPressed: generateTrip,
-                        icon: const Icon(Icons.auto_awesome),
-                        label: Text(
-                          l10n.generateTrip,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.primaryGreen,
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 20),
-                  ],
+                  ),
                 ),
+                const Icon(Icons.edit_note, color: AppTheme.primaryGreen),
+              ],
+            ),
+            const SizedBox(height: 5),
+            Text(
+              _t(
+                'Edit activities or drag them to change their order.',
+                'عدّل الأنشطة أو اسحبها لتغيير ترتيبها.',
+              ),
+              style: const TextStyle(color: AppTheme.textMuted, fontSize: 12),
+            ),
+            const SizedBox(height: 18),
+            ..._days.map(
+              (day) => _dayCard(
+                day['day'] as int,
+                day['activities'] as List<dynamic>,
               ),
             ),
           ],
@@ -366,269 +1724,68 @@ class _PlannerScreenState extends State<PlannerScreen> {
     );
   }
 
-  Widget _sectionTitle(String title) {
-    return Text(
-      title,
-      style: const TextStyle(
-        fontSize: 17,
-        fontWeight: FontWeight.bold,
-        color: AppTheme.textDark,
-      ),
-    );
-  }
+  Widget _banner(String area) {
+    final destination = _destinations.firstWhere((x) => x.name == area);
 
-  Widget _dropdown({
-    required String? value,
-    required String hint,
-    required List<DropdownMenuItem<String>> items,
-    required ValueChanged<String?> onChanged,
-  }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14),
+      height: 195,
+      width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.grey.shade300),
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(
+            color: AppTheme.darkGreen.withValues(alpha: .15),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: value,
-          hint: Text(
-            hint,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-              color: AppTheme.labelHint,
-            ),
-          ),
-          isExpanded: true,
-          items: items,
-          onChanged: onChanged,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
-            color: AppTheme.textDark,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _choiceGrid({
-    required List<MapEntry<String, String>> options,
-    required String? selected,
-    required ValueChanged<String> onSelected,
-  }) {
-    return Wrap(
-      spacing: 10,
-      runSpacing: 10,
-      children: options.map((option) {
-        final isSelected = selected == option.key;
-
-        return ChoiceChip(
-          label: Text(option.value),
-          selected: isSelected,
-          onSelected: (_) => onSelected(option.key),
-          selectedColor: AppTheme.primaryGreen,
-          backgroundColor: Colors.white,
-          labelStyle: TextStyle(
-            fontSize: 14,
-            color: isSelected ? Colors.white : AppTheme.textDark,
-            fontWeight: FontWeight.w600,
-          ),
-          side: BorderSide(
-            color: isSelected
-                ? AppTheme.primaryGreen
-                : Colors.grey.shade300,
-          ),
-        );
-      }).toList(),
-    );
-  }
-}
-
-// TRIP RESULT SCREEN
-
-class TripResultScreen extends StatelessWidget {
-  final String area;
-  final String duration;
-  final String budget;
-  final List<String> interests;
-
-  const TripResultScreen({
-    super.key,
-    required this.area,
-    required this.duration,
-    required this.budget,
-    required this.interests,
-  });
-
-  String areaLabel(AppLocalizations l10n) {
-    switch (area) {
-      case 'Damascus':
-        return l10n.areaDamascus;
-      case 'Palmyra':
-        return l10n.areaPalmyra;
-      case 'Aleppo':
-        return l10n.areaAleppo;
-      case 'Latakia':
-        return l10n.areaLatakia;
-      case 'Homs':
-        return l10n.areaHoms;
-      case 'Hama':
-        return l10n.areaHama;
-      case 'Bosra':
-        return l10n.areaBosra;
-      case 'Crac des Chevaliers':
-        return l10n.areaCrac;
-      default:
-        return area;
-    }
-  }
-
-  String durationLabel(AppLocalizations l10n) {
-    switch (duration) {
-      case '1 day':
-        return l10n.durationOneDay;
-      case '2–3 days':
-        return l10n.durationTwoThreeDays;
-      case '4–5 days':
-        return l10n.durationFourFiveDays;
-      case '1 week':
-        return l10n.durationOneWeek;
-      default:
-        return duration;
-    }
-  }
-
-  String budgetLabel(AppLocalizations l10n) {
-    switch (budget) {
-      case 'Budget':
-        return l10n.budgetOption;
-      case 'Moderate':
-        return l10n.moderateOption;
-      case 'Luxury':
-        return l10n.luxuryOption;
-      default:
-        return budget;
-    }
-  }
-
-  String interestLabel(AppLocalizations l10n, String interest) {
-    switch (interest) {
-      case 'History':
-        return l10n.interestHistory;
-      case 'Architecture':
-        return l10n.interestArchitecture;
-      case 'Nature':
-        return l10n.interestNature;
-      case 'Food':
-        return l10n.interestFood;
-      case 'Culture':
-        return l10n.interestCulture;
-      case 'Adventure':
-        return l10n.interestAdventure;
-      default:
-        return interest;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final localizedArea = areaLabel(l10n);
-
-    final localizedInterests = interests
-        .map((interest) => interestLabel(l10n, interest))
-        .join(
-          Localizations.localeOf(context).languageCode == 'ar'
-              ? '، '
-              : ', ',
-        );
-
-    return Scaffold(
-      backgroundColor: AppTheme.ivory,
-      appBar: AppBar(
-        title: Text(l10n.yourTripPlan),
-        backgroundColor: AppTheme.ivory,
-        foregroundColor: AppTheme.primaryGreen,
-        elevation: 0,
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(22),
+        child: Stack(
+          fit: StackFit.expand,
           children: [
-            const Icon(
-              Icons.auto_awesome,
-              color: AppTheme.gold,
-              size: 38,
-            ),
-
-            const SizedBox(height: 12),
-
-            Text(
-              l10n.yourAdventure(localizedArea),
-              style: const TextStyle(
-                fontSize: 25,
-                fontWeight: FontWeight.bold,
-                color: AppTheme.primaryGreen,
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            _resultCard(
-              l10n.destinationLabel,
-              localizedArea,
-            ),
-
-            _resultCard(
-              l10n.durationLabel,
-              durationLabel(l10n),
-            ),
-
-            _resultCard(
-              l10n.budgetLabel,
-              budgetLabel(l10n),
-            ),
-
-            _resultCard(
-              l10n.interestsLabel,
-              localizedInterests,
-            ),
-
-            const SizedBox(height: 20),
-
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(18),
+            _destinationImage(area, destination.icon),
+            DecoratedBox(
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.transparent,
+                    AppTheme.darkGreen.withValues(alpha: .94),
+                  ],
+                ),
               ),
+            ),
+            Positioned(
+              left: 20,
+              right: 20,
+              bottom: 19,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  const Icon(
+                    Icons.explore_outlined,
+                    color: AppTheme.gold,
+                    size: 27,
+                  ),
+                  const SizedBox(height: 7),
                   Text(
-                    l10n.sampleItinerary,
+                    _areaName(area),
                     style: const TextStyle(
-                      fontSize: 18,
+                      color: Colors.white,
+                      fontSize: 27,
                       fontWeight: FontWeight.bold,
-                      color: AppTheme.primaryGreen,
                     ),
                   ),
-
-                  const SizedBox(height: 12),
-
+                  const SizedBox(height: 4),
                   Text(
-                    l10n.itineraryPlaceholder,
-                    style: const TextStyle(
-                      color: AppTheme.textDark,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      height: 1.5,
+                    _t(
+                      'Your personal Syrian adventure',
+                      'مغامرتك السورية الخاصة',
                     ),
+                    style: const TextStyle(color: Colors.white70, fontSize: 13),
                   ),
                 ],
               ),
@@ -639,39 +1796,278 @@ class TripResultScreen extends StatelessWidget {
     );
   }
 
-  Widget _resultCard(String title, String value) {
+  Widget _summary() {
+    final interests = (widget.trip['interests'] as List? ?? []).cast<String>();
+
     return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(color: AppTheme.border),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: .035),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: const TextStyle(
-              color: AppTheme.labelSecondary,
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-            ),
+          _summaryRow(
+            Icons.calendar_month,
+            _t('Duration', 'المدة'),
+            _durationName(widget.trip['duration'] as String? ?? '2–3 days'),
           ),
-
-          const SizedBox(height: 5),
-
-          Text(
-            value,
-            style: const TextStyle(
-              color: AppTheme.textDark,
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-            ),
+          const Divider(height: 22),
+          _summaryRow(
+            Icons.account_balance_wallet_outlined,
+            _t('Budget', 'الميزانية'),
+            _budgetName(widget.trip['budget'] as String? ?? 'Moderate'),
+          ),
+          const Divider(height: 22),
+          _summaryRow(
+            Icons.favorite_border,
+            _t('Interests', 'الاهتمامات'),
+            interests.map(_interestName).join('، '),
           ),
         ],
       ),
     );
   }
+
+  Widget _summaryRow(IconData icon, String label, String value) => Row(
+    children: [
+      Icon(icon, color: AppTheme.primaryGreen, size: 20),
+      const SizedBox(width: 11),
+      Text(
+        label,
+        style: const TextStyle(color: AppTheme.textMuted, fontSize: 13),
+      ),
+      const Spacer(),
+      Flexible(
+        child: Text(
+          value,
+          textAlign: TextAlign.end,
+          style: const TextStyle(
+            color: AppTheme.textDark,
+            fontWeight: FontWeight.bold,
+            fontSize: 13,
+          ),
+        ),
+      ),
+    ],
+  );
+
+  Widget _dayCard(int day, List<dynamic> activities) => Container(
+    margin: const EdgeInsets.only(bottom: 17),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(17),
+      border: Border.all(color: AppTheme.border),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: .025),
+          blurRadius: 7,
+          offset: const Offset(0, 3),
+        ),
+      ],
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 15),
+          decoration: const BoxDecoration(
+            color: AppTheme.surfaceOlive,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(17)),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 35,
+                height: 35,
+                alignment: Alignment.center,
+                decoration: const BoxDecoration(
+                  color: AppTheme.primaryGreen,
+                  shape: BoxShape.circle,
+                ),
+                child: Text(
+                  '$day',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 11),
+              Text(
+                _t('Day $day', 'اليوم $day'),
+                style: const TextStyle(
+                  color: AppTheme.primaryGreen,
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                '${activities.length} ${_t('activities', 'أنشطة')}',
+                style: const TextStyle(color: AppTheme.textMuted, fontSize: 12),
+              ),
+            ],
+          ),
+        ),
+        if (activities.isEmpty)
+          Padding(
+            padding: const EdgeInsets.all(18),
+            child: Text(
+              _t(
+                'No activities yet. Add one below.',
+                'لا توجد أنشطة. أضف نشاطاً أدناه.',
+              ),
+              style: const TextStyle(color: AppTheme.textMuted),
+            ),
+          )
+        else
+          ReorderableListView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            buildDefaultDragHandles: false,
+            itemCount: activities.length,
+            onReorderItem: (oldIndex, newIndex) =>
+                _reorderActivities(activities, oldIndex, newIndex),
+            itemBuilder: (context, index) {
+              final activity = activities[index] as Map<String, dynamic>;
+              return _activityTile(
+                activity,
+                activities,
+                index,
+                key: ValueKey(activity['id'] ?? '${day}_$index'),
+              );
+            },
+          ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 5, 14, 14),
+          child: SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () => _addActivity(activities),
+              icon: const Icon(Icons.add, size: 18),
+              label: Text(_t('Add activity', 'إضافة نشاط')),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppTheme.primaryGreen,
+                side: const BorderSide(color: AppTheme.border),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(11),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _activityTile(
+    Map<String, dynamic> activity,
+    List<dynamic> activities,
+    int index, {
+    required Key key,
+  }) => Container(
+    key: key,
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+    decoration: const BoxDecoration(
+      border: Border(bottom: BorderSide(color: AppTheme.border)),
+    ),
+    child: Row(
+      children: [
+        ReorderableDragStartListener(
+          index: index,
+          child: const Padding(
+            padding: EdgeInsets.all(6),
+            child: Icon(
+              Icons.drag_indicator,
+              color: AppTheme.labelSecondary,
+              size: 21,
+            ),
+          ),
+        ),
+        Container(
+          width: 43,
+          height: 43,
+          decoration: BoxDecoration(
+            color: AppTheme.surfaceOlive,
+            borderRadius: BorderRadius.circular(13),
+          ),
+          child: Icon(
+            _categoryIcon(activity['category']?.toString()),
+            color: AppTheme.primaryGreen,
+            size: 21,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                _isArabic
+                    ? (activity['ar'] ?? activity['name']).toString()
+                    : (activity['name'] ?? '').toString(),
+                style: const TextStyle(
+                  color: AppTheme.textDark,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 9,
+                runSpacing: 4,
+                children: [
+                  _activityMeta(
+                    Icons.access_time,
+                    activity['time']?.toString() ?? '--:--',
+                  ),
+                  _activityMeta(
+                    _categoryIcon(activity['category']?.toString()),
+                    _isArabic
+                        ? _categoryArabic(activity['category']?.toString())
+                        : activity['category']?.toString() ?? 'Culture',
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        PopupMenuButton<String>(
+          onSelected: (v) {
+            if (v == 'edit') {
+              _editActivity(activity);
+            } else if (v == 'delete') {
+              _removeActivity(activities, index);
+            }
+          },
+          itemBuilder: (_) => [
+            PopupMenuItem(value: 'edit', child: Text(_t('Edit', 'تعديل'))),
+            PopupMenuItem(value: 'delete', child: Text(_t('Remove', 'حذف'))),
+          ],
+        ),
+      ],
+    ),
+  );
+
+  Widget _activityMeta(IconData icon, String text) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(icon, size: 12, color: AppTheme.textMuted),
+      const SizedBox(width: 4),
+      Text(
+        text,
+        style: const TextStyle(color: AppTheme.textMuted, fontSize: 10),
+      ),
+    ],
+  );
 }
