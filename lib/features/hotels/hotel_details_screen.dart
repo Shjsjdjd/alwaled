@@ -45,13 +45,13 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
     final initialDate = isCheckIn
         ? (checkInDate ?? now)
         : (checkOutDate ??
-            checkInDate?.add(const Duration(days: 1)) ??
-            now.add(const Duration(days: 1)));
+              checkInDate?.add(const Duration(days: 1)) ??
+              now.add(const Duration(days: 1)));
 
     final firstDate = isCheckIn
         ? DateTime(now.year, now.month, now.day)
         : (checkInDate?.add(const Duration(days: 1)) ??
-            DateTime(now.year, now.month, now.day));
+              DateTime(now.year, now.month, now.day));
 
     final selected = await showDatePicker(
       context: context,
@@ -88,29 +88,26 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
     });
   }
 
-  void _searchAvailability(AppLocalizations l10n) {
+  Future<void> _searchAvailability(AppLocalizations l10n) async {
     if (checkInDate == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.selectCheckIn)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.selectCheckIn)));
       return;
     }
 
     if (checkOutDate == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.selectCheckOut)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.selectCheckOut)));
       return;
     }
 
     if (!checkOutDate!.isAfter(checkInDate!)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.invalidDateRange)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.invalidDateRange)));
       return;
     }
 
-    Navigator.push(
+    final bookingId = await Navigator.push<String>(
       context,
       MaterialPageRoute(
         builder: (context) => HotelAvailabilityScreen(
@@ -122,6 +119,12 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
         ),
       ),
     );
+
+    if (!mounted) return;
+
+    if (bookingId != null && bookingId.trim().isNotEmpty) {
+      Navigator.of(context).pop(bookingId);
+    }
   }
 
   Widget _hotelImagePlaceholder() {
@@ -130,11 +133,7 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
       width: double.infinity,
       height: double.infinity,
       child: const Center(
-        child: Icon(
-          Icons.hotel,
-          size: 90,
-          color: Colors.white70,
-        ),
+        child: Icon(Icons.hotel, size: 90, color: Colors.white70),
       ),
     );
   }
@@ -275,11 +274,7 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
           ),
           borderRadius: BorderRadius.circular(8),
         ),
-        child: Icon(
-          icon,
-          size: 18,
-          color: AppTheme.primaryGreen,
-        ),
+        child: Icon(icon, size: 18, color: AppTheme.primaryGreen),
       ),
     );
   }
@@ -304,9 +299,7 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
-                  shadows: [
-                    Shadow(color: Colors.black54, blurRadius: 8),
-                  ],
+                  shadows: [Shadow(color: Colors.black54, blurRadius: 8)],
                 ),
               ),
               background: Stack(

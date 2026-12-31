@@ -23,13 +23,10 @@ class HotelBookingReviewScreen extends StatelessWidget {
     required this.roomCount,
   });
 
-  int get numberOfNights =>
-      checkOutDate.difference(checkInDate).inDays;
+  int get numberOfNights => checkOutDate.difference(checkInDate).inDays;
 
-  double get totalNightlyPrice => selectedRooms.fold(
-        0,
-        (total, room) => total + room.nightlyPrice,
-      );
+  double get totalNightlyPrice =>
+      selectedRooms.fold(0, (total, room) => total + room.nightlyPrice);
 
   double get totalPrice => totalNightlyPrice * numberOfNights;
 
@@ -83,10 +80,7 @@ class HotelBookingReviewScreen extends StatelessWidget {
         elevation: 0,
         title: Text(
           l10n.continueBooking,
-          style: const TextStyle(
-            fontSize: 21,
-            fontWeight: FontWeight.bold,
-          ),
+          style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
         ),
       ),
       body: SafeArea(
@@ -132,20 +126,14 @@ class HotelBookingReviewScreen extends StatelessWidget {
                     ),
                     child: Column(
                       children: [
-                        _detailRow(
-                          l10n.checkInDate,
-                          _formatDate(checkInDate),
-                        ),
+                        _detailRow(l10n.checkInDate, _formatDate(checkInDate)),
                         const Divider(height: 1),
                         _detailRow(
                           l10n.checkOutDate,
                           _formatDate(checkOutDate),
                         ),
                         const Divider(height: 1),
-                        _detailRow(
-                          l10n.roomCount,
-                          '${selectedRooms.length}',
-                        ),
+                        _detailRow(l10n.roomCount, '${selectedRooms.length}'),
                       ],
                     ),
                   ),
@@ -217,10 +205,7 @@ class HotelBookingReviewScreen extends StatelessWidget {
                           '\$${totalNightlyPrice.toStringAsFixed(2)}',
                         ),
                         const Divider(height: 1),
-                        _detailRow(
-                          'Number of nights',
-                          '$numberOfNights',
-                        ),
+                        _detailRow('Number of nights', '$numberOfNights'),
                         const Divider(height: 1),
                         _detailRow(
                           'Number of rooms',
@@ -283,11 +268,11 @@ class HotelBookingReviewScreen extends StatelessWidget {
                 width: double.infinity,
                 height: 52,
                 child: ElevatedButton(
-                  onPressed: numberOfNights <= 0 ||
-                          selectedRooms.length != roomCount
+                  onPressed:
+                      numberOfNights <= 0 || selectedRooms.length != roomCount
                       ? null
-                      : () {
-                          Navigator.push(
+                      : () async {
+                          final bookingId = await Navigator.push<String>(
                             context,
                             MaterialPageRoute(
                               builder: (context) => HotelPaymentScreen(
@@ -301,6 +286,13 @@ class HotelBookingReviewScreen extends StatelessWidget {
                               ),
                             ),
                           );
+
+                          if (!context.mounted) return;
+
+                          if (bookingId != null &&
+                              bookingId.trim().isNotEmpty) {
+                            Navigator.of(context).pop(bookingId);
+                          }
                         },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryGreen,
@@ -313,10 +305,7 @@ class HotelBookingReviewScreen extends StatelessWidget {
                   ),
                   child: const Text(
                     'Continue to Payment',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 17,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
                   ),
                 ),
               ),

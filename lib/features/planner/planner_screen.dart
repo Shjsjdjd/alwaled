@@ -1,13 +1,63 @@
 import 'dart:convert';
 import 'dart:math';
 
+import '../hotels/hotel_details_screen.dart';
+import '../restaurants/restaurant_details_screen.dart';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/main_header.dart';
+import '../../core/services/hotel_api_service.dart';
 
 const String _storageKey = 'kazdura_saved_trips';
+
+// Activity prices are editable per-person estimates in USD.
+// They are estimates, not verified admission or ticket prices.
+double _defaultActivityPrice(dynamic activity) {
+  final category = activity is Map ? activity['category']?.toString() : null;
+
+  final tier = activity is Map ? activity['cost']?.toString() : null;
+
+  final base = switch (category) {
+    'History' => 8.0,
+    'Architecture' => 7.0,
+    'Nature' => 6.0,
+    'Food' => 15.0,
+    'Culture' => 10.0,
+    'Adventure' => 18.0,
+    _ => 10.0,
+  };
+
+  final multiplier = switch (tier) {
+    'Budget' => 0.6,
+    'Luxury' => 1.8,
+    _ => 1.0,
+  };
+
+  return double.parse((base * multiplier).toStringAsFixed(2));
+}
+
+double _activityPrice(dynamic activity) {
+  if (activity is Map) {
+    final raw = activity['price'];
+
+    if (raw is num && raw.isFinite && raw >= 0) {
+      return raw.toDouble();
+    }
+
+    final parsed = double.tryParse(raw?.toString() ?? '');
+
+    if (parsed != null && parsed.isFinite && parsed >= 0) {
+      return parsed;
+    }
+  }
+
+  // Backward compatibility for trips saved before activity pricing.
+  return _defaultActivityPrice(activity);
+}
 
 class _Destination {
   final String name;
@@ -691,6 +741,208 @@ String? _destinationImagePath(String area) => switch (area) {
   _ => null,
 };
 
+String? _activityImagePath(String area, dynamic activity) {
+  final name = activity is Map
+      ? (activity['name'] ?? '').toString().toLowerCase()
+      : '';
+
+  final destination = area.toLowerCase();
+
+  bool has(List<String> terms) => terms.any((term) => name.contains(term));
+
+  // Food and dining activities.
+  if (has([
+    'breakfast',
+    'traditional food',
+    'syrian cuisine',
+    'local cuisine',
+    'food tasting',
+    'culinary',
+    'restaurant',
+    'street food',
+    'sweets',
+    'dessert',
+  ])) {
+    return 'assets/images/planner/activities/syrian_breakfast.jpg';
+  }
+
+  // Damascus.
+  if (has(['umayyad mosque'])) {
+    return 'assets/images/planner/umayyad_mosque_damascus.jpg';
+  }
+  if (has([
+    'old damascus',
+    'damascus old city',
+    'straight street',
+    'bab touma',
+    'khan',
+    'souq',
+    'souk',
+    'azem palace',
+    'historic quarter',
+  ])) {
+    return 'assets/images/planner/activities/damascus_old_city.jpg';
+  }
+
+  // Palmyra.
+  if (has(['temple of bel', 'bel temple'])) {
+    return 'assets/images/planner/activities/palmyra_temple.jpg';
+  }
+  if (has(['roman theatre', 'roman theater'])) {
+    return 'assets/images/planner/activities/palmyra_theatre.jpg';
+  }
+  if (has(['palmyra', 'colonnaded street', 'colonnade'])) {
+    return 'assets/images/planner/palmyra_colonnade.jpg';
+  }
+
+  // Aleppo.
+  if (has(['aleppo citadel', 'citadel of aleppo'])) {
+    return 'assets/images/planner/aleppo_citadel.jpg';
+  }
+  if (has(['great mosque of aleppo', 'aleppo mosque'])) {
+    return 'assets/images/planner/activities/aleppo_mosque.jpg';
+  }
+  if (has([
+    'aleppo old city',
+    'aleppo souq',
+    'aleppo souk',
+    'aleppo bazaar',
+    'historic aleppo',
+  ])) {
+    return 'assets/images/planner/activities/aleppo_old_city.jpg';
+  }
+
+  // Latakia.
+  if (has([
+    'latakia',
+    'mediterranean beach',
+    'seafood',
+    'coastal',
+    'corniche',
+    'beach',
+    'harbour',
+    'harbor',
+  ])) {
+    return 'assets/images/planner/activities/latakia_coast.jpg';
+  }
+
+  // Homs.
+  if (has(['khalid ibn al-walid', 'khalid mosque'])) {
+    return 'assets/images/planner/homs_khalid_mosque.jpg';
+  }
+  if (has(['homs old city', 'historic homs'])) {
+    return 'assets/images/planner/activities/homs_old_city.jpg';
+  }
+
+  // Hama.
+  if (has(['norias', 'waterwheel', 'water wheel', 'water wheels'])) {
+    return 'assets/images/planner/activities/hama_norias_detail.jpg';
+  }
+
+  // Bosra.
+  if (has(['bosra', 'bostra', 'roman theatre', 'roman theater'])) {
+    return 'assets/images/planner/bosra_theatre.jpg';
+  }
+  if (has(['ancient streets', 'old streets', 'bosra streets'])) {
+    return 'assets/images/planner/activities/bosra_streets.jpg';
+  }
+
+  // Crac des Chevaliers.
+  if (has([
+    'crac des chevaliers',
+    'medieval castle',
+    'castle interior',
+    'castle halls',
+    'castle rooms',
+  ])) {
+    return 'assets/images/planner/activities/krak_interior.jpg';
+  }
+
+  // Destination-specific visual fallback.
+  if (destination == 'damascus' &&
+      has(['walk', 'old city', 'historic', 'market', 'architecture'])) {
+    return 'assets/images/planner/activities/damascus_old_city.jpg';
+  }
+
+  if (destination == 'aleppo' &&
+      has(['walk', 'historic', 'market', 'architecture'])) {
+    return 'assets/images/planner/activities/aleppo_old_city.jpg';
+  }
+
+  if (destination == 'homs' &&
+      has(['walk', 'historic', 'market', 'architecture'])) {
+    return 'assets/images/planner/activities/homs_old_city.jpg';
+  }
+
+  if (destination == 'bosra' && has(['walk', 'historic', 'streets', 'ruins'])) {
+    return 'assets/images/planner/activities/bosra_streets.jpg';
+  }
+
+  if (destination == 'crac des chevaliers' &&
+      has(['walk', 'interior', 'explore', 'castle'])) {
+    return 'assets/images/planner/activities/krak_interior.jpg';
+  }
+
+  return _destinationImagePath(area);
+}
+
+Widget _activityThumbnail(String area, dynamic activity, {double size = 58}) {
+  final path = _activityImagePath(area, activity);
+
+  final name = activity is Map
+      ? (activity['name'] ?? activity['ar'] ?? '').toString()
+      : activity.toString();
+
+  final category = activity is Map ? activity['category']?.toString() : null;
+
+  return ClipRRect(
+    borderRadius: BorderRadius.circular(12),
+    child: SizedBox(
+      width: size,
+      height: size,
+      child: path != null
+          ? Image.asset(
+              path,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) =>
+                  _activityNameFallback(category, name),
+            )
+          : _activityNameFallback(category, name),
+    ),
+  );
+}
+
+Widget _activityNameFallback(String? category, String name) {
+  return Container(
+    padding: const EdgeInsets.all(4),
+    decoration: const BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [AppTheme.primaryGreen, AppTheme.darkGreen],
+      ),
+    ),
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(_categoryIcon(category), color: AppTheme.gold, size: 21),
+        const SizedBox(height: 3),
+        Text(
+          name,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 7,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 IconData _categoryIcon(String? category) => switch (category) {
   'History' => Icons.history_edu,
   'Architecture' => Icons.account_balance,
@@ -747,7 +999,7 @@ class PlannerScreen extends StatefulWidget {
 
 class _PlannerScreenState extends State<PlannerScreen> {
   String? _selectedArea;
-  String _duration = '2–3 days';
+  String _duration = '2-3 days';
   String _budget = 'Moderate';
   final Set<String> _interests = {};
   List<Map<String, dynamic>> _savedTrips = [];
@@ -785,8 +1037,8 @@ class _PlannerScreenState extends State<PlannerScreen> {
 
   int get _dayCount => switch (_duration) {
     '1 day' => 1,
-    '2–3 days' => 3,
-    '4–5 days' => 5,
+    '2-3 days' => 3,
+    '4-5 days' => 5,
     '1 week' => 7,
     _ => 3,
   };
@@ -796,13 +1048,34 @@ class _PlannerScreenState extends State<PlannerScreen> {
     return _isArabic ? d.ar : d.name;
   }
 
-  String _durationName(String value) => switch (value) {
-    '1 day' => _t('1 day', 'يوم واحد'),
-    '2–3 days' => _t('2–3 days', 'يومان إلى 3 أيام'),
-    '4–5 days' => _t('4–5 days', '4 إلى 5 أيام'),
-    '1 week' => _t('1 week', 'أسبوع واحد'),
-    _ => value,
-  };
+  String _durationName(String value) {
+    final digits = RegExp(r'\d+')
+        .allMatches(value)
+        .map((match) => match.group(0))
+        .toList();
+
+    if (digits.isEmpty) return value;
+
+    final first = digits.first;
+
+    if (first == '1' && value.toLowerCase().contains('week')) {
+      return _t('1 week', 'أسبوع واحد');
+    }
+
+    if (first == '1') {
+      return _t('1 day', 'يوم واحد');
+    }
+
+    if (first == '2') {
+      return _t('2–3 days', 'يومان إلى 3 أيام');
+    }
+
+    if (first == '4') {
+      return _t('4–5 days', '4 إلى 5 أيام');
+    }
+
+    return value;
+  }
 
   String _budgetName(String value) => switch (value) {
     'Budget' => _t('Budget', 'اقتصادي'),
@@ -880,6 +1153,7 @@ class _PlannerScreenState extends State<PlannerScreen> {
           'category': item['category'],
           'time': item['time'],
           'cost': item['cost'],
+          'price': _defaultActivityPrice(item),
         });
       }
       result.add({'day': day + 1, 'activities': daily});
@@ -1026,7 +1300,7 @@ class _PlannerScreenState extends State<PlannerScreen> {
                         _section(_t('Trip duration', 'مدة الرحلة')),
                         const SizedBox(height: 12),
                         _choiceGroup(
-                          ['1 day', '2–3 days', '4–5 days', '1 week'],
+                          ['1 day', '2-3 days', '4-5 days', '1 week'],
                           _duration,
                           (v) => setState(() => _duration = v),
                           _durationName,
@@ -1466,6 +1740,8 @@ class _PlannerScreenState extends State<PlannerScreen> {
                   children: [
                     Text(
                       _destinationName(area),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 15,
@@ -1481,11 +1757,15 @@ class _PlannerScreenState extends State<PlannerScreen> {
                           color: AppTheme.primaryGreen,
                         ),
                         const SizedBox(width: 5),
-                        Text(
-                          _durationName(duration),
-                          style: const TextStyle(
-                            color: AppTheme.textMuted,
-                            fontSize: 12,
+                        Expanded(
+                          child: Text(
+                            _durationName(duration),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppTheme.textMuted,
+                              fontSize: 12,
+                            ),
                           ),
                         ),
                       ],
@@ -1532,6 +1812,14 @@ class _TripDetailsScreen extends StatefulWidget {
 }
 
 class _TripDetailsScreenState extends State<_TripDetailsScreen> {
+  late Future<Map<String, List<Map<String, dynamic>>>> _recommendationsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _recommendationsFuture = _loadRecommendations();
+  }
+
   bool get _isArabic => Localizations.localeOf(context).languageCode == 'ar';
   String _t(String en, String ar) => _isArabic ? ar : en;
   List<dynamic> get _days => widget.trip['days'] as List<dynamic>;
@@ -1541,12 +1829,30 @@ class _TripDetailsScreenState extends State<_TripDetailsScreen> {
     return _isArabic ? d.ar : d.name;
   }
 
-  String _durationName(String value) => switch (value) {
-    '1 day' => _t('1 day', 'يوم واحد'),
-    '2–3 days' => _t('2–3 days', 'يومان إلى 3 أيام'),
-    '4–5 days' => _t('4–5 days', '4 إلى 5 أيام'),
-    _ => _t('1 week', 'أسبوع واحد'),
-  };
+  String _durationName(String value) {
+    final normalized = value.toLowerCase();
+    if (normalized.contains('week') || normalized.contains('أسبوع')) {
+      return _t('1 week', 'أسبوع واحد');
+    }
+
+    final digits = RegExp(r'\d+')
+        .allMatches(value)
+        .map((match) => match.group(0))
+        .toList();
+
+    if (digits.isEmpty) return value;
+
+    switch (digits.first) {
+      case '1':
+        return _t('1 day', 'يوم واحد');
+      case '2':
+        return _t('2–3 days', 'يومان إلى 3 أيام');
+      case '4':
+        return _t('4–5 days', '4 إلى 5 أيام');
+      default:
+        return value;
+    }
+  }
 
   String _budgetName(String value) => switch (value) {
     'Budget' => _t('Budget', 'اقتصادي'),
@@ -1569,20 +1875,41 @@ class _TripDetailsScreenState extends State<_TripDetailsScreen> {
   Future<void> _save() => widget.onChanged();
 
   Future<void> _editActivity(Map<String, dynamic> activity) async {
-    final controller = TextEditingController(
-      text: activity['name'] as String? ?? '',
+    final nameController = TextEditingController(
+      text: activity['name']?.toString() ?? '',
+    );
+    final priceController = TextEditingController(
+      text: _activityPrice(activity).toStringAsFixed(2),
     );
 
-    final result = await showDialog<String>(
+    final result = await showDialog<Map<String, dynamic>>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(_t('Edit activity', 'تعديل النشاط')),
-        content: TextField(
-          controller: controller,
-          decoration: InputDecoration(
-            labelText: _t('Activity name', 'اسم النشاط'),
-            border: const OutlineInputBorder(),
-          ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: nameController,
+              decoration: InputDecoration(
+                labelText: _t('Activity name', 'اسم النشاط'),
+                border: const OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 14),
+            TextField(
+              controller: priceController,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: const InputDecoration(
+                labelText: 'Estimated price per person (USD)',
+                prefixText: '\$ ',
+                helperText: 'Enter 0 for a free activity.',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ],
         ),
         actions: [
           TextButton(
@@ -1590,20 +1917,41 @@ class _TripDetailsScreenState extends State<_TripDetailsScreen> {
             child: Text(_t('Cancel', 'إلغاء')),
           ),
           ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, controller.text.trim()),
+            onPressed: () {
+              final name = nameController.text.trim();
+              final price = double.tryParse(priceController.text.trim());
+
+              if (name.isEmpty ||
+                  price == null ||
+                  !price.isFinite ||
+                  price < 0) {
+                ScaffoldMessenger.of(ctx).showSnackBar(
+                  const SnackBar(
+                    content: Text('Enter a valid name and non-negative price.'),
+                  ),
+                );
+                return;
+              }
+
+              Navigator.pop(ctx, {'name': name, 'price': price});
+            },
             child: Text(_t('Save', 'حفظ')),
           ),
         ],
       ),
     );
 
-    controller.dispose();
-    if (result == null || result.isEmpty) return;
+    nameController.dispose();
+    priceController.dispose();
+
+    if (result == null) return;
 
     setState(() {
-      activity['name'] = result;
-      activity['ar'] = result;
+      activity['name'] = result['name'];
+      activity['ar'] = result['name'];
+      activity['price'] = result['price'];
     });
+
     await _save();
   }
 
@@ -1613,19 +1961,38 @@ class _TripDetailsScreenState extends State<_TripDetailsScreen> {
   }
 
   Future<void> _addActivity(List<dynamic> list) async {
-    final controller = TextEditingController();
+    final nameController = TextEditingController();
+    final priceController = TextEditingController(text: '10.00');
 
-    final result = await showDialog<String>(
+    final result = await showDialog<Map<String, dynamic>>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(_t('Add activity', 'إضافة نشاط')),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: InputDecoration(
-            labelText: _t('Activity name', 'اسم النشاط'),
-            border: const OutlineInputBorder(),
-          ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: nameController,
+              autofocus: true,
+              decoration: InputDecoration(
+                labelText: _t('Activity name', 'اسم النشاط'),
+                border: const OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 14),
+            TextField(
+              controller: priceController,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: const InputDecoration(
+                labelText: 'Estimated price per person (USD)',
+                prefixText: '\$ ',
+                helperText: 'Enter 0 for a free activity.',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ],
         ),
         actions: [
           TextButton(
@@ -1633,26 +2000,47 @@ class _TripDetailsScreenState extends State<_TripDetailsScreen> {
             child: Text(_t('Cancel', 'إلغاء')),
           ),
           ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, controller.text.trim()),
+            onPressed: () {
+              final name = nameController.text.trim();
+              final price = double.tryParse(priceController.text.trim());
+
+              if (name.isEmpty ||
+                  price == null ||
+                  !price.isFinite ||
+                  price < 0) {
+                ScaffoldMessenger.of(ctx).showSnackBar(
+                  const SnackBar(
+                    content: Text('Enter a valid name and non-negative price.'),
+                  ),
+                );
+                return;
+              }
+
+              Navigator.pop(ctx, {'name': name, 'price': price});
+            },
             child: Text(_t('Add', 'إضافة')),
           ),
         ],
       ),
     );
 
-    controller.dispose();
-    if (result == null || result.isEmpty) return;
+    nameController.dispose();
+    priceController.dispose();
 
-    setState(
-      () => list.add({
+    if (result == null) return;
+
+    setState(() {
+      list.add({
         'id': DateTime.now().microsecondsSinceEpoch.toString(),
-        'name': result,
-        'ar': result,
+        'name': result['name'],
+        'ar': result['name'],
         'category': 'Culture',
         'time': '--:--',
         'cost': 'Moderate',
-      }),
-    );
+        'price': result['price'],
+      });
+    });
+
     await _save();
   }
 
@@ -1718,9 +2106,439 @@ class _TripDetailsScreenState extends State<_TripDetailsScreen> {
                 day['activities'] as List<dynamic>,
               ),
             ),
+            const SizedBox(height: 18),
+            _recommendationsSection(area),
+            const SizedBox(height: 24),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed:
+                    widget.trip['hotelBookingId'] != null &&
+                        widget.trip['restaurantBookingId'] != null
+                    ? () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => _TripPassScreen(trip: widget.trip),
+                          ),
+                        );
+                      }
+                    : null,
+                icon: Icon(
+                  widget.trip['hotelBookingId'] != null &&
+                          widget.trip['restaurantBookingId'] != null
+                      ? Icons.qr_code_2
+                      : Icons.lock_outline,
+                ),
+                label: Text(
+                  widget.trip['hotelBookingId'] != null &&
+                          widget.trip['restaurantBookingId'] != null
+                      ? _t('View Trip Pass', 'عرض بطاقة الرحلة')
+                      : _t(
+                          'Complete hotel and restaurant bookings to unlock',
+                          'أكمل حجز الفندق والمطعم لفتح البطاقة',
+                        ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppTheme.primaryGreen,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
       ),
+    );
+  }
+
+  Future<Map<String, List<Map<String, dynamic>>>> _loadRecommendations() async {
+    final results = await Future.wait([
+      HotelApiService.fetchHotels(),
+      HotelApiService.fetchRestaurants(),
+    ]);
+    return {'hotels': results[0], 'restaurants': results[1]};
+  }
+
+  String _localized(dynamic value) {
+    if (value is Map) {
+      return (value[_isArabic ? 'ar' : 'en'] ??
+              value['en'] ??
+              value['ar'] ??
+              '')
+          .toString();
+    }
+    return value?.toString() ?? '';
+  }
+
+  Widget _recommendationsSection(String area) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          _t('Stay & Dine', 'الإقامة والمطاعم'),
+          style: const TextStyle(
+            fontSize: 21,
+            fontWeight: FontWeight.bold,
+            color: AppTheme.primaryGreen,
+          ),
+        ),
+        const SizedBox(height: 5),
+        Text(
+          _t(
+            'Hotels and restaurants from Kazdura for this destination.',
+            'الفنادق والمطاعم من كزدورة لهذه الوجهة.',
+          ),
+          style: const TextStyle(color: AppTheme.textMuted, fontSize: 12),
+        ),
+        const SizedBox(height: 14),
+        FutureBuilder<Map<String, List<Map<String, dynamic>>>>(
+          future: _recommendationsFuture,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Padding(
+                padding: EdgeInsets.all(22),
+                child: Center(child: CircularProgressIndicator()),
+              );
+            }
+
+            if (snapshot.hasError) {
+              return _recommendationMessage(
+                _t(
+                  'Could not load Kazdura listings. Check your connection and sign in again if needed.',
+                  'تعذر تحميل قوائم كزدورة. تحقق من الاتصال وسجل الدخول مجدداً عند الحاجة.',
+                ),
+              );
+            }
+
+            final data = snapshot.data ?? {};
+            final hotels = data['hotels'] ?? [];
+            final restaurants = data['restaurants'] ?? [];
+
+            bool belongsToDestination(Map<String, dynamic> item) {
+              final values = [
+                item['City'],
+                item['city'],
+                item['Area'],
+                item['area'],
+                item['address'],
+                item['location'],
+              ].map(_localized).join(' ').toLowerCase();
+              return values.contains(area.toLowerCase());
+            }
+
+            final matchingHotels = hotels.where(belongsToDestination).toList();
+            final matchingRestaurants = restaurants
+                .where(belongsToDestination)
+                .toList();
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _recommendationGroup(
+                  title: _t('Hotels', 'الفنادق'),
+                  icon: Icons.hotel_outlined,
+                  items: matchingHotels,
+                  emptyText: _t(
+                    'No listed hotels matched this destination.',
+                    'لا توجد فنادق مدرجة لهذه الوجهة.',
+                  ),
+                  isHotel: true,
+                ),
+                const SizedBox(height: 14),
+                _recommendationGroup(
+                  title: _t('Restaurants', 'المطاعم'),
+                  icon: Icons.restaurant_outlined,
+                  items: matchingRestaurants,
+                  emptyText: _t(
+                    'No listed restaurants matched this destination.',
+                    'لا توجد مطاعم مدرجة لهذه الوجهة.',
+                  ),
+                  isHotel: false,
+                ),
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _recommendationMessage(String message) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(15),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: AppTheme.border),
+    ),
+    child: Text(message, style: const TextStyle(color: AppTheme.textMuted)),
+  );
+
+  Widget _recommendationGroup({
+    required String title,
+    required IconData icon,
+    required List<Map<String, dynamic>> items,
+    required String emptyText,
+    required bool isHotel,
+  }) {
+    String getImageUrl(Map<String, dynamic> item) {
+      final images = item['images'];
+
+      if (images is List && images.isNotEmpty) {
+        final first = images.first;
+        if (first is Map) {
+          return (first['url'] ?? first['image_url'] ?? first['path'] ?? '')
+              .toString();
+        }
+        return first.toString();
+      }
+
+      if (images is String && images.isNotEmpty) {
+        return images;
+      }
+
+      return (item['image_url'] ?? item['imageUrl'] ?? item['image'] ?? '')
+          .toString();
+    }
+
+    int getId(Map<String, dynamic> item) {
+      final value =
+          item['id'] ?? (isHotel ? item['hotel_id'] : item['restaurant_id']);
+
+      if (value is int) return value;
+      return int.tryParse(value?.toString() ?? '') ?? 0;
+    }
+
+    double getDouble(dynamic value) {
+      if (value is num) return value.toDouble();
+      return double.tryParse(value?.toString() ?? '') ?? 0.0;
+    }
+
+    Future<void> openListing(Map<String, dynamic> item) async {
+      final id = getId(item);
+
+      if (id <= 0) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              _t(
+                'This listing cannot be opened because its ID is missing.',
+                'لا يمكن فتح هذا العنصر لأن رقمه غير متوفر.',
+              ),
+            ),
+          ),
+        );
+        return;
+      }
+
+      final name = _localized(item['name']);
+      final description = _localized(item['description']);
+      final address = _localized(item['address']);
+      final imageUrl = getImageUrl(item);
+      final rating = item['rating']?.toString() ?? '0';
+
+      String? bookingId;
+
+      if (isHotel) {
+        bookingId = await Navigator.push<String>(
+          context,
+          MaterialPageRoute(
+            builder: (_) => HotelDetailsScreen(
+              hotelId: id,
+              hotelName: name,
+              description: description,
+              rating: rating,
+              imageUrl: imageUrl.isEmpty ? null : imageUrl,
+            ),
+          ),
+        );
+      } else {
+        final cuisine = _localized(
+          item['cuisine'] ?? item['category'] ?? item['cuisine_type'],
+        );
+
+        final openingHours = _localized(
+          item['opening_hours'] ?? item['openingHours'],
+        );
+
+        bookingId = await Navigator.push<String>(
+          context,
+          MaterialPageRoute(
+            builder: (_) => RestaurantDetailsScreen(
+              restaurantId: id,
+              name: name,
+              description: description,
+              address: address,
+              imageUrl: imageUrl,
+              rating: getDouble(item['rating']),
+              averagePrice: getDouble(
+                item['average_price'] ?? item['averagePrice'],
+              ),
+              openingHours: openingHours,
+              cuisine: cuisine.isEmpty
+                  ? _t('Not specified', 'غير محدد')
+                  : cuisine,
+            ),
+          ),
+        );
+      }
+
+      if (!mounted) return;
+
+      if (bookingId != null && bookingId.trim().isNotEmpty) {
+        widget.trip[isHotel ? 'hotelBookingId' : 'restaurantBookingId'] =
+            bookingId;
+
+        await widget.onChanged();
+
+        if (mounted) {
+          setState(() {});
+        }
+      }
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(icon, color: AppTheme.primaryGreen),
+            const SizedBox(width: 8),
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.bold,
+                color: AppTheme.textDark,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 9),
+        if (items.isEmpty)
+          _recommendationMessage(emptyText)
+        else
+          ...items.take(5).map((item) {
+            final name = _localized(item['name']);
+            final description = _localized(
+              item['description'] ?? item['address'],
+            );
+            final rating = item['rating'];
+            final price = item['average_price'] ?? item['averagePrice'];
+            final imageUrl = getImageUrl(item);
+
+            return Container(
+              margin: const EdgeInsets.only(bottom: 9),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppTheme.border),
+              ),
+              child: Material(
+                color: Colors.transparent,
+                borderRadius: BorderRadius.circular(14),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: () => openListing(item),
+                  child: Padding(
+                    padding: const EdgeInsets.all(11),
+                    child: Row(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: imageUrl.isEmpty
+                              ? Container(
+                                  width: 68,
+                                  height: 68,
+                                  color: AppTheme.surfaceOlive,
+                                  child: Icon(
+                                    isHotel ? Icons.hotel : Icons.restaurant,
+                                    color: AppTheme.primaryGreen,
+                                  ),
+                                )
+                              : Image.network(
+                                  imageUrl,
+                                  width: 68,
+                                  height: 68,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, _, _) => Container(
+                                    width: 68,
+                                    height: 68,
+                                    color: AppTheme.surfaceOlive,
+                                    child: Icon(
+                                      isHotel ? Icons.hotel : Icons.restaurant,
+                                      color: AppTheme.primaryGreen,
+                                    ),
+                                  ),
+                                ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                name.isEmpty
+                                    ? _t('Unnamed listing', 'عنصر بلا اسم')
+                                    : name,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: AppTheme.textDark,
+                                ),
+                              ),
+                              if (description.isNotEmpty) ...[
+                                const SizedBox(height: 3),
+                                Text(
+                                  description,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: AppTheme.textMuted,
+                                  ),
+                                ),
+                              ],
+                              const SizedBox(height: 5),
+                              Wrap(
+                                spacing: 12,
+                                children: [
+                                  if (rating != null)
+                                    Text(
+                                      '★ ${rating.toString()}',
+                                      style: const TextStyle(fontSize: 12),
+                                    ),
+                                  if (!isHotel && price != null)
+                                    Text(
+                                      '${_t('Average', 'ÃƒËœÃ‚Â§Ãƒâ„¢Ã¢â‚¬Å¾Ãƒâ„¢Ã¢â‚¬Â¦ÃƒËœÃ‚ÂªÃƒâ„¢Ã‹â€ ÃƒËœÃ‚Â³ÃƒËœÃ‚Â·')}: $price',
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: AppTheme.primaryGreen,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 5),
+                        const Icon(
+                          Icons.arrow_forward_ios,
+                          size: 15,
+                          color: AppTheme.primaryGreen,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }),
+      ],
     );
   }
 
@@ -1830,35 +2648,46 @@ class _TripDetailsScreenState extends State<_TripDetailsScreen> {
           _summaryRow(
             Icons.favorite_border,
             _t('Interests', 'الاهتمامات'),
-            interests.map(_interestName).join('، '),
+            interests.map(_interestName).join('Ã˜Å’ '),
           ),
         ],
       ),
     );
   }
 
-  Widget _summaryRow(IconData icon, String label, String value) => Row(
-    children: [
-      Icon(icon, color: AppTheme.primaryGreen, size: 20),
-      const SizedBox(width: 11),
-      Text(
-        label,
-        style: const TextStyle(color: AppTheme.textMuted, fontSize: 13),
-      ),
-      const Spacer(),
-      Flexible(
-        child: Text(
-          value,
-          textAlign: TextAlign.end,
-          style: const TextStyle(
-            color: AppTheme.textDark,
-            fontWeight: FontWeight.bold,
-            fontSize: 13,
+  Widget _summaryRow(IconData icon, String label, String value) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Icon(icon, color: AppTheme.primaryGreen, size: 20),
+        const SizedBox(width: 10),
+        Expanded(
+          flex: 5,
+          child: Text(
+            label,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: AppTheme.textMuted, fontSize: 13),
           ),
         ),
-      ),
-    ],
-  );
+        const SizedBox(width: 8),
+        Expanded(
+          flex: 6,
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: AppTheme.textDark,
+              fontWeight: FontWeight.bold,
+              fontSize: 13,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 
   Widget _dayCard(int day, List<dynamic> activities) => Container(
     margin: const EdgeInsets.only(bottom: 17),
@@ -1903,18 +2732,30 @@ class _TripDetailsScreenState extends State<_TripDetailsScreen> {
                 ),
               ),
               const SizedBox(width: 11),
-              Text(
-                _t('Day $day', 'اليوم $day'),
-                style: const TextStyle(
-                  color: AppTheme.primaryGreen,
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
+              Expanded(
+                child: Text(
+                  _t('Day $day', 'اليوم $day'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppTheme.primaryGreen,
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
-              const Spacer(),
-              Text(
-                '${activities.length} ${_t('activities', 'أنشطة')}',
-                style: const TextStyle(color: AppTheme.textMuted, fontSize: 12),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  '${activities.length} ${_t('activities', 'ÃƒËœÃ‚Â£Ãƒâ„¢Ã¢â‚¬Â ÃƒËœÃ‚Â´ÃƒËœÃ‚Â·ÃƒËœÃ‚Â©')}',
+                  maxLines: 2,
+                  textAlign: TextAlign.end,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppTheme.textMuted,
+                    fontSize: 12,
+                  ),
+                ),
               ),
             ],
           ),
@@ -1994,18 +2835,10 @@ class _TripDetailsScreenState extends State<_TripDetailsScreen> {
             ),
           ),
         ),
-        Container(
-          width: 43,
-          height: 43,
-          decoration: BoxDecoration(
-            color: AppTheme.surfaceOlive,
-            borderRadius: BorderRadius.circular(13),
-          ),
-          child: Icon(
-            _categoryIcon(activity['category']?.toString()),
-            color: AppTheme.primaryGreen,
-            size: 21,
-          ),
+        _activityThumbnail(
+          widget.trip['area']?.toString() ?? '',
+          activity,
+          size: 58,
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -2016,6 +2849,9 @@ class _TripDetailsScreenState extends State<_TripDetailsScreen> {
                 _isArabic
                     ? (activity['ar'] ?? activity['name']).toString()
                     : (activity['name'] ?? '').toString(),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                softWrap: true,
                 style: const TextStyle(
                   color: AppTheme.textDark,
                   fontWeight: FontWeight.bold,
@@ -2036,6 +2872,10 @@ class _TripDetailsScreenState extends State<_TripDetailsScreen> {
                     _isArabic
                         ? _categoryArabic(activity['category']?.toString())
                         : activity['category']?.toString() ?? 'Culture',
+                  ),
+                  _activityMeta(
+                    Icons.payments_outlined,
+                    'Est. USD ${_activityPrice(activity).toStringAsFixed(2)}',
                   ),
                 ],
               ),
@@ -2070,4 +2910,720 @@ class _TripDetailsScreenState extends State<_TripDetailsScreen> {
       ),
     ],
   );
+}
+
+class _TripPassScreen extends StatefulWidget {
+  final Map<String, dynamic> trip;
+
+  const _TripPassScreen({required this.trip});
+
+  @override
+  State<_TripPassScreen> createState() => _TripPassScreenState();
+}
+
+class _TripPassScreenState extends State<_TripPassScreen> {
+  late Future<Map<String, dynamic>> _bookingsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _bookingsFuture = _loadBookings();
+  }
+
+  Future<Map<String, dynamic>> _loadBookings() async {
+    List<Map<String, dynamic>> hotels = [];
+    List<Map<String, dynamic>> restaurants = [];
+    String? hotelError;
+    String? restaurantError;
+
+    try {
+      hotels = await HotelApiService.fetchMyHotelBookings();
+    } catch (e) {
+      hotelError = e.toString();
+    }
+
+    try {
+      restaurants = await HotelApiService.fetchMyRestaurantBookings();
+    } catch (e) {
+      restaurantError = e.toString();
+    }
+
+    return {
+      'hotels': hotels,
+      'restaurants': restaurants,
+      'hotelError': hotelError,
+      'restaurantError': restaurantError,
+    };
+  }
+
+  double _number(dynamic value) {
+    if (value is num) return value.toDouble();
+    return double.tryParse(value?.toString() ?? '') ?? 0;
+  }
+
+  String _paymentStatus(Map<String, dynamic> booking) {
+    final payment = booking['payment'] is Map
+        ? Map<String, dynamic>.from(booking['payment'])
+        : <String, dynamic>{};
+
+    return (payment['status'] ?? booking['payment_status'] ?? 'Unknown')
+        .toString()
+        .toLowerCase();
+  }
+
+  bool _isPaid(Map<String, dynamic> booking) {
+    return const {
+      'success',
+      'succeeded',
+      'paid',
+    }.contains(_paymentStatus(booking));
+  }
+
+  bool _isCancelled(Map<String, dynamic> booking) {
+    final status = booking['status']?.toString().toLowerCase() ?? '';
+    return status == 'cancelled' ||
+        status == 'canceled' ||
+        status == 'rejected';
+  }
+
+  String _currency(Map<String, dynamic> booking) {
+    return booking['currency']?.toString() ?? 'USD';
+  }
+
+  String _money(double value, String currency) {
+    return '$currency ${value.toStringAsFixed(2)}';
+  }
+
+  String _tripReference() {
+    return 'KAZ-${widget.trip['id'] ?? 'UNKNOWN'}';
+  }
+
+  List<dynamic> get _days => widget.trip['days'] as List<dynamic>? ?? [];
+
+  Map<String, dynamic> _qrPayload(
+    List<Map<String, dynamic>> hotels,
+    List<Map<String, dynamic>> restaurants,
+    Map<String, double> confirmedTotalsByCurrency,
+  ) {
+    final itinerary = _days.map((day) {
+      final activities = day['activities'] as List<dynamic>? ?? [];
+
+      return {
+        'd': day['day'],
+        'a': activities
+            .map(
+              (activity) => [
+                activity['name'],
+                activity['time'],
+                _activityPrice(activity),
+              ],
+            )
+            .toList(),
+      };
+    }).toList();
+
+    final hotelReferences = hotels
+        .where((booking) => !_isCancelled(booking))
+        .map(
+          (booking) => {
+            'r': booking['booking_reference'] ?? 'H-${booking['id'] ?? '-'}',
+            's': booking['status'] ?? '?',
+            'p': _paymentStatus(booking),
+          },
+        )
+        .toList();
+
+    final restaurantReferences = restaurants
+        .where((booking) => !_isCancelled(booking))
+        .map(
+          (booking) => {
+            'r': booking['booking_reference'] ?? 'R-${booking['id'] ?? '-'}',
+            's': booking['status'] ?? '?',
+          },
+        )
+        .toList();
+
+    return {
+      't': 'KAZDURA_TRIP_PASS',
+      'r': _tripReference(),
+      'd': widget.trip['area'],
+      'u': widget.trip['duration'],
+      'i': itinerary,
+      'h': hotelReferences,
+      'rsv': restaurantReferences,
+      'paid': confirmedTotalsByCurrency,
+    };
+  }
+
+  Widget _sectionTitle(String title, IconData icon) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12, top: 20),
+      child: Row(
+        children: [
+          Icon(icon, color: AppTheme.primaryGreen),
+          const SizedBox(width: 9),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.bold,
+              color: AppTheme.primaryGreen,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _bookingCard({
+    required String name,
+    required String reference,
+    required String date,
+    required String status,
+    required String paymentStatus,
+    required String price,
+    required IconData icon,
+  }) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: AppTheme.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: AppTheme.primaryGreen),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Text(
+                  name,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.textDark,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 9),
+          Text('Reference: $reference'),
+          if (date.isNotEmpty) Text('Date: $date'),
+          Text('Booking status: $status'),
+          Text('Payment: $paymentStatus'),
+          const SizedBox(height: 5),
+          Text(
+            price,
+            style: const TextStyle(
+              color: AppTheme.primaryGreen,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Map<String, dynamic>? _findBookingById(
+    List<Map<String, dynamic>> bookings,
+    String bookingId,
+  ) {
+    for (final booking in bookings) {
+      if (booking['id']?.toString() == bookingId) {
+        return booking;
+      }
+    }
+
+    return null;
+  }
+
+  Widget _lockedPass(String message) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.lock_outline,
+              size: 65,
+              color: AppTheme.primaryGreen,
+            ),
+            const SizedBox(height: 18),
+            const Text(
+              'Trip Pass Locked',
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: AppTheme.primaryGreen,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 15,
+                color: AppTheme.textDark,
+                height: 1.5,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPass(Map<String, dynamic> data) {
+    final allHotels = (data['hotels'] as List<Map<String, dynamic>>?) ?? [];
+    final allRestaurants =
+        (data['restaurants'] as List<Map<String, dynamic>>?) ?? [];
+
+    final hotelBookingId = widget.trip['hotelBookingId']?.toString() ?? '';
+    final restaurantBookingId =
+        widget.trip['restaurantBookingId']?.toString() ?? '';
+
+    if (hotelBookingId.isEmpty || restaurantBookingId.isEmpty) {
+      return _lockedPass('This itinerary does not have both linked bookings.');
+    }
+
+    if (data['hotelError'] != null || data['restaurantError'] != null) {
+      return _lockedPass(
+        'Bookings could not be verified. Check your connection and try again.',
+      );
+    }
+
+    final hotelBooking = _findBookingById(allHotels, hotelBookingId);
+
+    final restaurantBooking = _findBookingById(
+      allRestaurants,
+      restaurantBookingId,
+    );
+
+    if (hotelBooking == null || restaurantBooking == null) {
+      return _lockedPass(
+        'One or both bookings could not be found in your account. The Trip Pass cannot be issued.',
+      );
+    }
+
+    if (!_isPaid(hotelBooking)) {
+      return _lockedPass(
+        'The linked hotel booking does not have a verified successful payment.',
+      );
+    }
+
+    if (_isCancelled(hotelBooking) || _isCancelled(restaurantBooking)) {
+      return _lockedPass(
+        'A linked booking has been cancelled or rejected. The Trip Pass is unavailable.',
+      );
+    }
+
+    // Only the two bookings linked to this itinerary enter the pass.
+    final hotels = <Map<String, dynamic>>[hotelBooking];
+    final restaurants = <Map<String, dynamic>>[restaurantBooking];
+
+    final paidHotels = hotels.where(
+      (booking) => _isPaid(booking) && !_isCancelled(booking),
+    );
+
+    final totalsByCurrency = <String, double>{};
+
+    for (final booking in paidHotels) {
+      final currency = _currency(booking);
+      totalsByCurrency.update(
+        currency,
+        (value) => value + _number(booking['total_price']),
+        ifAbsent: () => _number(booking['total_price']),
+      );
+    }
+
+    final qrData = jsonEncode(
+      _qrPayload(hotels, restaurants, totalsByCurrency),
+    );
+
+    final area = widget.trip['area']?.toString() ?? '-';
+    final duration = widget.trip['duration']?.toString() ?? '-';
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(22),
+            decoration: BoxDecoration(
+              color: AppTheme.primaryGreen,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Column(
+              children: [
+                const Icon(
+                  Icons.confirmation_number_outlined,
+                  color: Colors.white,
+                  size: 43,
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'KAZDURA TRIP PASS',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 21,
+                  ),
+                ),
+                const SizedBox(height: 9),
+                Text(
+                  _tripReference(),
+                  style: const TextStyle(color: Colors.white, fontSize: 14),
+                ),
+                const SizedBox(height: 17),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: QrImageView(
+                    data: qrData,
+                    version: QrVersions.auto,
+                    size: 205,
+                    backgroundColor: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 13),
+                const Text(
+                  'Scan to view the trip summary and booking references.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.white, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+
+          _sectionTitle('Trip information', Icons.map_outlined),
+          _bookingCard(
+            name: area,
+            reference: _tripReference(),
+            date: '',
+            status: 'Itinerary generated',
+            paymentStatus: 'Not applicable',
+            price: 'Duration: $duration',
+            icon: Icons.location_on_outlined,
+          ),
+
+          _sectionTitle('Daily itinerary', Icons.calendar_month),
+          ..._days.map((day) {
+            final activities = day['activities'] as List<dynamic>? ?? [];
+
+            final dayTotal = activities.fold<double>(
+              0,
+              (sum, activity) => sum + _activityPrice(activity),
+            );
+
+            return Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(13),
+                border: Border.all(color: AppTheme.border),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Day ${day['day'] ?? '-'}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.primaryGreen,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  ...activities.map((activity) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 5),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _activityThumbnail(
+                            widget.trip['area']?.toString() ?? '',
+                            activity,
+                            size: 46,
+                          ),
+                          const SizedBox(width: 9),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '${activity['time'] ?? '--:--'}  ${activity['name'] ?? ''}',
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  softWrap: true,
+                                  style: const TextStyle(
+                                    color: AppTheme.textDark,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'USD ${_activityPrice(activity).toStringAsFixed(2)}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    color: AppTheme.primaryGreen,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
+                  const Divider(height: 20),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      'Daily activity estimate: USD ${dayTotal.toStringAsFixed(2)}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.primaryGreen,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
+
+          _sectionTitle('Hotel bookings', Icons.hotel_outlined),
+          if (data['hotelError'] != null)
+            const Text('Hotel bookings could not be loaded.')
+          else if (hotels.isEmpty)
+            const Text('No hotel bookings found.')
+          else
+            ...hotels.map((booking) {
+              final payment = _paymentStatus(booking);
+              final status = booking['status']?.toString() ?? 'Unknown';
+              final currency = _currency(booking);
+              final total = _number(booking['total_price']);
+
+              return _bookingCard(
+                name: booking['hotel']?.toString() ?? 'Hotel',
+                reference:
+                    booking['booking_reference']?.toString() ??
+                    'HOTEL-${booking['id'] ?? '-'}',
+                date:
+                    '${booking['check_in'] ?? ''} - ${booking['check_out'] ?? ''}',
+                status: status,
+                paymentStatus: payment.toUpperCase(),
+                price: _money(total, currency),
+                icon: Icons.hotel,
+              );
+            }),
+
+          _sectionTitle('Restaurant bookings', Icons.restaurant_outlined),
+          if (data['restaurantError'] != null)
+            const Text('Restaurant bookings could not be loaded.')
+          else if (restaurants.isEmpty)
+            const Text('No restaurant bookings found.')
+          else
+            ...restaurants.map((booking) {
+              final total = _number(booking['total_price']);
+              final currency = _currency(booking);
+
+              return _bookingCard(
+                name: booking['restaurant']?.toString() ?? 'Restaurant',
+                reference:
+                    booking['booking_reference']?.toString() ??
+                    'RESTAURANT-${booking['id'] ?? '-'}',
+                date: booking['start_datetime']?.toString() ?? '',
+                status: booking['status']?.toString() ?? 'Unknown',
+                paymentStatus: 'Pay at restaurant',
+                price: total > 0
+                    ? 'Recorded amount: ${_money(total, currency)} (not paid online)'
+                    : 'Price not available; pay at restaurant.',
+                icon: Icons.restaurant,
+              );
+            }),
+
+          _sectionTitle('Trip cost summary', Icons.account_balance_wallet),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(17),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(color: AppTheme.border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Confirmed hotel payments',
+                  style: TextStyle(color: AppTheme.textMuted),
+                ),
+                const SizedBox(height: 5),
+                ...totalsByCurrency.entries.map((entry) {
+                  return Text(
+                    _money(entry.value, entry.key),
+                    style: const TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.primaryGreen,
+                    ),
+                  );
+                }),
+                if (totalsByCurrency.isEmpty)
+                  const Text(
+                    'No verified hotel payments recorded.',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                const Divider(height: 24),
+                Builder(
+                  builder: (context) {
+                    final activityEstimate = _days.fold<double>(0, (sum, day) {
+                      final activities =
+                          day['activities'] as List<dynamic>? ?? [];
+
+                      return sum +
+                          activities.fold<double>(
+                            0,
+                            (daySum, activity) =>
+                                daySum + _activityPrice(activity),
+                          );
+                    });
+
+                    final confirmedUsd = totalsByCurrency['USD'] ?? 0;
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Estimated activity costs',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.textDark,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          'USD ${activityEstimate.toStringAsFixed(2)}',
+                          style: const TextStyle(
+                            fontSize: 19,
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.primaryGreen,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          '${_days.fold<int>(0, (sum, day) => sum + ((day['activities'] as List?)?.length ?? 0))} activities planned',
+                          style: const TextStyle(
+                            color: AppTheme.textMuted,
+                            fontSize: 12,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        const Text(
+                          'Confirmed hotel payments are listed above by currency. Restaurant amounts are payable at the restaurant and are not confirmed online payments.',
+                          style: TextStyle(
+                            color: AppTheme.textMuted,
+                            fontSize: 12,
+                          ),
+                        ),
+                        const Divider(height: 24),
+                        const Text(
+                          'Known USD amount',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.textDark,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          'USD ${(activityEstimate + confirmedUsd).toStringAsFixed(2)}',
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.primaryGreen,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        const Text(
+                          'Combines estimated activity costs with confirmed USD hotel payments only. Other currencies and unpaid restaurant amounts are excluded.',
+                          style: TextStyle(
+                            color: AppTheme.textMuted,
+                            fontSize: 12,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Activity prices are editable per-person estimates, not verified admission fees. Transportation is not included.',
+                          style: TextStyle(
+                            color: AppTheme.textMuted,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 18),
+          const Text(
+            'This pass contains the hotel payment and restaurant reservation linked to this itinerary. Restaurant payment is made directly at the restaurant.',
+            style: TextStyle(color: AppTheme.textMuted, fontSize: 12),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppTheme.ivory,
+      appBar: AppBar(
+        backgroundColor: AppTheme.ivory,
+        foregroundColor: AppTheme.primaryGreen,
+        elevation: 0,
+        title: const Text(
+          'Kazdura Trip Pass',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+      ),
+      body: FutureBuilder<Map<String, dynamic>>(
+        future: _bookingsFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (snapshot.hasError) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text('Could not load Trip Pass: ${snapshot.error}'),
+              ),
+            );
+          }
+
+          return _buildPass(snapshot.data ?? {});
+        },
+      ),
+    );
+  }
 }

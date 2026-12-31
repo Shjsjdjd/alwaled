@@ -38,9 +38,7 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
     return '${date.day}/${date.month}/${date.year}';
   }
 
-  Map<String, dynamic>? _extractBooking(
-    Map<String, dynamic> response,
-  ) {
+  Map<String, dynamic>? _extractBooking(Map<String, dynamic> response) {
     final booking = response['Hotel Booking'];
 
     if (booking is Map) {
@@ -71,9 +69,7 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
     }
 
     if (widget.selectedRooms.any((room) => room.roomTypeId <= 0)) {
-      _showMessage(
-        'Invalid room selection. Please select your rooms again.',
-      );
+      _showMessage('Invalid room selection. Please select your rooms again.');
       return;
     }
 
@@ -92,8 +88,7 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
 
       debugPrint('[PAYMENT] $currentStage');
 
-      final bookingResponse =
-          await HotelApiService.createHotelBooking(
+      final bookingResponse = await HotelApiService.createHotelBooking(
         hotelId: widget.hotelId,
         checkInDate: widget.checkInDate,
         checkOutDate: widget.checkOutDate,
@@ -101,23 +96,21 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
       );
 
       debugPrint('[PAYMENT] Booking response received.');
-      debugPrint('[PAYMENT] Booking response keys: '
-          '${bookingResponse.keys.toList()}');
+      debugPrint(
+        '[PAYMENT] Booking response keys: '
+        '${bookingResponse.keys.toList()}',
+      );
 
       final booking = _extractBooking(bookingResponse);
 
       if (booking == null) {
-        throw Exception(
-          'The server did not return valid booking information.',
-        );
+        throw Exception('The server did not return valid booking information.');
       }
 
       final bookingId = (booking['id'] as num?)?.toInt();
 
       if (bookingId == null || bookingId <= 0) {
-        throw Exception(
-          'The server did not return a valid booking ID.',
-        );
+        throw Exception('The server did not return a valid booking ID.');
       }
 
       final serverTotal = double.tryParse(
@@ -125,9 +118,7 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
       );
 
       if (serverTotal == null || serverTotal <= 0) {
-        throw Exception(
-          'The server returned an invalid booking total.',
-        );
+        throw Exception('The server returned an invalid booking total.');
       }
 
       debugPrint('[PAYMENT] Booking ID: $bookingId');
@@ -139,20 +130,19 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
 
       debugPrint('[PAYMENT] $currentStage');
 
-      final paymentResponse =
-          await HotelApiService.createPaymentIntent(
+      final paymentResponse = await HotelApiService.createPaymentIntent(
         bookingId: bookingId,
       );
 
       debugPrint('[PAYMENT] PaymentIntent response received.');
-      debugPrint('[PAYMENT] Payment response keys: '
-          '${paymentResponse.keys.toList()}');
+      debugPrint(
+        '[PAYMENT] Payment response keys: '
+        '${paymentResponse.keys.toList()}',
+      );
 
-      final clientSecret =
-          paymentResponse['client_secret']?.toString();
+      final clientSecret = paymentResponse['client_secret']?.toString();
 
-      final publishableKey =
-          paymentResponse['publishable_key']?.toString();
+      final publishableKey = paymentResponse['publishable_key']?.toString();
 
       final paymentId = _extractPaymentId(paymentResponse);
 
@@ -162,9 +152,7 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
           publishableKey.isEmpty ||
           paymentId == null ||
           paymentId <= 0) {
-        throw Exception(
-          'The server returned incomplete payment information.',
-        );
+        throw Exception('The server returned incomplete payment information.');
       }
 
       debugPrint('[PAYMENT] Payment ID: $paymentId');
@@ -215,21 +203,20 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
 
       debugPrint('[PAYMENT] $currentStage');
 
-      final verificationResponse =
-          await HotelApiService.verifyPayment(
+      final verificationResponse = await HotelApiService.verifyPayment(
         paymentId: paymentId,
       );
 
-      debugPrint('[PAYMENT] Verification response keys: '
-          '${verificationResponse.keys.toList()}');
+      debugPrint(
+        '[PAYMENT] Verification response keys: '
+        '${verificationResponse.keys.toList()}',
+      );
 
       final payment = verificationResponse['payment'];
 
       final paymentStatus = payment is Map
           ? payment['status']?.toString().toUpperCase()
-          : verificationResponse['status']
-              ?.toString()
-              .toUpperCase();
+          : verificationResponse['status']?.toString().toUpperCase();
 
       debugPrint('[PAYMENT] Verified payment status: $paymentStatus');
 
@@ -248,7 +235,7 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
 
       debugPrint('[PAYMENT] $currentStage');
 
-      Navigator.pushAndRemoveUntil(
+      final confirmationResult = await Navigator.push<String>(
         context,
         MaterialPageRoute(
           builder: (context) => HotelBookingConfirmationScreen(
@@ -260,8 +247,13 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
             totalPrice: serverTotal,
           ),
         ),
-        (route) => route.isFirst,
       );
+
+      if (!mounted) return;
+
+      if (confirmationResult != null && confirmationResult.trim().isNotEmpty) {
+        Navigator.of(context).pop(confirmationResult);
+      }
 
       debugPrint('========== PAYMENT SUCCESS ==========');
     } on StripeException catch (error, stackTrace) {
@@ -278,7 +270,8 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
 
       if (!mounted) return;
 
-      final message = error.error.localizedMessage ??
+      final message =
+          error.error.localizedMessage ??
           'The payment was cancelled or could not be completed.';
 
       _showMessage(message);
@@ -290,9 +283,7 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
 
       if (!mounted) return;
 
-      _showMessage(
-        error.toString().replaceFirst('Exception: ', ''),
-      );
+      _showMessage(error.toString().replaceFirst('Exception: ', ''));
     } finally {
       debugPrint('[PAYMENT] Processing finished.');
 
@@ -357,10 +348,7 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
         elevation: 0,
         title: const Text(
           'Secure Payment',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
       ),
       body: SafeArea(
@@ -428,22 +416,13 @@ class _HotelCardScreenState extends State<HotelCardScreen> {
                       );
                     }),
                     const Divider(height: 20),
-                    _summaryRow(
-                      'Check-in',
-                      _formatDate(widget.checkInDate),
-                    ),
-                    _summaryRow(
-                      'Check-out',
-                      _formatDate(widget.checkOutDate),
-                    ),
+                    _summaryRow('Check-in', _formatDate(widget.checkInDate)),
+                    _summaryRow('Check-out', _formatDate(widget.checkOutDate)),
                     _summaryRow(
                       'Number of rooms',
                       '${widget.selectedRooms.length}',
                     ),
-                    _summaryRow(
-                      'Number of nights',
-                      '$_numberOfNights',
-                    ),
+                    _summaryRow('Number of nights', '$_numberOfNights'),
                     const Divider(height: 20),
                     _summaryRow(
                       'Estimated total',

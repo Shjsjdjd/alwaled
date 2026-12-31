@@ -63,8 +63,7 @@ class HotelBookingConfirmationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final numberOfNights =
-        checkOutDate.difference(checkInDate).inDays;
+    final numberOfNights = checkOutDate.difference(checkInDate).inDays;
 
     return Scaffold(
       backgroundColor: AppTheme.ivory,
@@ -75,10 +74,7 @@ class HotelBookingConfirmationScreen extends StatelessWidget {
         automaticallyImplyLeading: false,
         title: const Text(
           'Booking Confirmed',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
       ),
       body: SafeArea(
@@ -257,22 +253,13 @@ class HotelBookingConfirmationScreen extends StatelessWidget {
 
                   const Divider(height: 20),
 
-                  _detailRow(
-                    l10n.checkInDate,
-                    _formatDate(checkInDate),
-                  ),
+                  _detailRow(l10n.checkInDate, _formatDate(checkInDate)),
                   const Divider(height: 1),
-                  _detailRow(
-                    l10n.checkOutDate,
-                    _formatDate(checkOutDate),
-                  ),
+                  _detailRow(l10n.checkOutDate, _formatDate(checkOutDate)),
                   const Divider(height: 1),
                   _detailRow('Number of nights', '$numberOfNights'),
                   const Divider(height: 1),
-                  _detailRow(
-                    l10n.roomCount,
-                    '${selectedRooms.length}',
-                  ),
+                  _detailRow(l10n.roomCount, '${selectedRooms.length}'),
                 ],
               ),
             ),
@@ -284,17 +271,12 @@ class HotelBookingConfirmationScreen extends StatelessWidget {
               height: 52,
               child: ElevatedButton.icon(
                 onPressed: () {
-                  Navigator.of(context).popUntil(
-                    (route) => route.isFirst,
-                  );
+                  Navigator.of(context).pop(bookingReference);
                 },
                 icon: const Icon(Icons.check),
                 label: const Text(
                   'Done',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.primaryGreen,

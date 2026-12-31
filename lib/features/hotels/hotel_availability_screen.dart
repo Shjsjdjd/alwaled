@@ -29,8 +29,7 @@ class HotelAvailabilityScreen extends StatefulWidget {
       _HotelAvailabilityScreenState();
 }
 
-class _HotelAvailabilityScreenState
-    extends State<HotelAvailabilityScreen> {
+class _HotelAvailabilityScreenState extends State<HotelAvailabilityScreen> {
   List<Map<String, dynamic>> _roomTypes = [];
   late List<int?> _selectedRoomIndices;
 
@@ -41,10 +40,7 @@ class _HotelAvailabilityScreenState
   void initState() {
     super.initState();
 
-    _selectedRoomIndices = List<int?>.filled(
-      widget.roomCount,
-      null,
-    );
+    _selectedRoomIndices = List<int?>.filled(widget.roomCount, null);
 
     _loadRoomTypes();
   }
@@ -58,9 +54,7 @@ class _HotelAvailabilityScreenState
     }
 
     try {
-      final rooms = await HotelApiService.fetchRoomTypes(
-        widget.hotelId,
-      );
+      final rooms = await HotelApiService.fetchRoomTypes(widget.hotelId);
 
       if (!mounted) return;
 
@@ -113,9 +107,7 @@ class _HotelAvailabilityScreenState
   }
 
   int _getSelectedQuantity(int roomTypeIndex) {
-    return _selectedRoomIndices
-        .where((index) => index == roomTypeIndex)
-        .length;
+    return _selectedRoomIndices.where((index) => index == roomTypeIndex).length;
   }
 
   bool _canSelectRoomType(int roomTypeIndex) {
@@ -143,9 +135,7 @@ class _HotelAvailabilityScreenState
     if (!AuthService.isLoggedIn.value) {
       final result = await Navigator.push(
         context,
-        MaterialPageRoute(
-          builder: (context) => const AuthEntryScreen(),
-        ),
+        MaterialPageRoute(builder: (context) => const AuthEntryScreen()),
       );
 
       if (!mounted) return;
@@ -157,21 +147,18 @@ class _HotelAvailabilityScreenState
 
     if (!mounted) return;
 
-    final selectedRooms = List.generate(
-      _selectedRoomIndices.length,
-      (index) {
-        final selectedIndex = _selectedRoomIndices[index]!;
-        final room = _roomTypes[selectedIndex];
+    final selectedRooms = List.generate(_selectedRoomIndices.length, (index) {
+      final selectedIndex = _selectedRoomIndices[index]!;
+      final room = _roomTypes[selectedIndex];
 
-        return HotelRoomSelection(
-          roomTypeId: _getRoomId(room),
-          roomType: _getRoomName(room),
-          nightlyPrice: _getRoomPrice(room),
-        );
-      },
-    );
+      return HotelRoomSelection(
+        roomTypeId: _getRoomId(room),
+        roomType: _getRoomName(room),
+        nightlyPrice: _getRoomPrice(room),
+      );
+    });
 
-    Navigator.push(
+    final bookingId = await Navigator.push<String>(
       context,
       MaterialPageRoute(
         builder: (context) => HotelBookingReviewScreen(
@@ -184,6 +171,12 @@ class _HotelAvailabilityScreenState
         ),
       ),
     );
+
+    if (!mounted) return;
+
+    if (bookingId != null && bookingId.trim().isNotEmpty) {
+      Navigator.of(context).pop(bookingId);
+    }
   }
 
   String _formatDate(DateTime date) {
@@ -204,18 +197,13 @@ class _HotelAvailabilityScreenState
         elevation: 0,
         title: Text(
           l10n.availableRooms,
-          style: const TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-          ),
+          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
       ),
       body: SafeArea(
         child: Column(
           children: [
-            Expanded(
-              child: _buildBody(l10n),
-            ),
+            Expanded(child: _buildBody(l10n)),
             if (!_isLoading && _errorMessage == null && _roomTypes.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
@@ -223,12 +211,10 @@ class _HotelAvailabilityScreenState
                   width: double.infinity,
                   height: 52,
                   child: ElevatedButton(
-                    onPressed:
-                        _allRoomsSelected ? _continueBooking : null,
+                    onPressed: _allRoomsSelected ? _continueBooking : null,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.primaryGreen,
-                      disabledBackgroundColor:
-                          AppTheme.labelDisabled,
+                      disabledBackgroundColor: AppTheme.labelDisabled,
                       foregroundColor: Colors.white,
                       disabledForegroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
@@ -254,9 +240,7 @@ class _HotelAvailabilityScreenState
   Widget _buildBody(AppLocalizations l10n) {
     if (_isLoading) {
       return const Center(
-        child: CircularProgressIndicator(
-          color: AppTheme.primaryGreen,
-        ),
+        child: CircularProgressIndicator(color: AppTheme.primaryGreen),
       );
     }
 
@@ -276,10 +260,7 @@ class _HotelAvailabilityScreenState
               Text(
                 _errorMessage!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 15,
-                  color: AppTheme.textDark,
-                ),
+                style: const TextStyle(fontSize: 15, color: AppTheme.textDark),
               ),
               const SizedBox(height: 18),
               ElevatedButton(
@@ -303,10 +284,7 @@ class _HotelAvailabilityScreenState
           child: Text(
             'No room types are currently listed for this hotel.',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 16,
-              color: AppTheme.labelSecondary,
-            ),
+            style: TextStyle(fontSize: 16, color: AppTheme.labelSecondary),
           ),
         ),
       );
@@ -371,11 +349,7 @@ class _HotelAvailabilityScreenState
           child: const Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                Icons.info_outline,
-                color: AppTheme.primaryGreen,
-                size: 20,
-              ),
+              Icon(Icons.info_outline, color: AppTheme.primaryGreen, size: 20),
               SizedBox(width: 9),
               Expanded(
                 child: Text(
@@ -452,11 +426,9 @@ class _HotelAvailabilityScreenState
           const SizedBox(height: 12),
           ...List.generate(_roomTypes.length, (typeIndex) {
             final room = _roomTypes[typeIndex];
-            final isSelected =
-                _selectedRoomIndices[roomIndex] == typeIndex;
+            final isSelected = _selectedRoomIndices[roomIndex] == typeIndex;
             final available = _getAvailableRooms(room);
-            final canSelect =
-                _canSelectRoomType(typeIndex) || isSelected;
+            final canSelect = _canSelectRoomType(typeIndex) || isSelected;
             final price = _getRoomPrice(room);
 
             return GestureDetector(
@@ -470,13 +442,11 @@ class _HotelAvailabilityScreenState
                   color: isSelected
                       ? AppTheme.primaryGreen.withValues(alpha: 0.07)
                       : canSelect
-                          ? Colors.white
-                          : Colors.grey.shade100,
+                      ? Colors.white
+                      : Colors.grey.shade100,
                   borderRadius: BorderRadius.circular(11),
                   border: Border.all(
-                    color: isSelected
-                        ? AppTheme.primaryGreen
-                        : AppTheme.border,
+                    color: isSelected ? AppTheme.primaryGreen : AppTheme.border,
                     width: isSelected ? 1.8 : 1,
                   ),
                 ),
@@ -601,11 +571,7 @@ class _HotelAvailabilityScreenState
   Widget _summaryRow(IconData icon, String label, String value) {
     return Row(
       children: [
-        Icon(
-          icon,
-          size: 20,
-          color: AppTheme.primaryGreen,
-        ),
+        Icon(icon, size: 20, color: AppTheme.primaryGreen),
         const SizedBox(width: 10),
         Expanded(
           child: Text(

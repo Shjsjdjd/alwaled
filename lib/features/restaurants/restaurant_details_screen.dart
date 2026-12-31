@@ -51,24 +51,14 @@ class RestaurantDetailsScreen extends StatelessWidget {
   String _localizedOpeningHours(bool isArabic) {
     if (!isArabic) return openingHours;
 
-    return openingHours
-        .replaceAll('AM', 'ص')
-        .replaceAll('PM', 'م');
+    return openingHours.replaceAll('AM', 'ص').replaceAll('PM', 'م');
   }
 
-  Widget _buildInfoRow(
-    IconData icon,
-    String title,
-    String value,
-  ) {
+  Widget _buildInfoRow(IconData icon, String title, String value) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(
-          icon,
-          color: AppTheme.primaryGreen,
-          size: 23,
-        ),
+        Icon(icon, color: AppTheme.primaryGreen, size: 23),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
@@ -114,8 +104,7 @@ class RestaurantDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isArabic =
-        Localizations.localeOf(context).languageCode == 'ar';
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
     final restaurantName = _localizedName(isArabic);
 
@@ -127,10 +116,7 @@ class RestaurantDetailsScreen extends StatelessWidget {
         elevation: 0,
         title: Text(
           isArabic ? 'تفاصيل المطعم' : 'Restaurant Details',
-          style: const TextStyle(
-            fontSize: 21,
-            fontWeight: FontWeight.bold,
-          ),
+          style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
         ),
       ),
       body: SingleChildScrollView(
@@ -146,8 +132,7 @@ class RestaurantDetailsScreen extends StatelessWidget {
                     width: double.infinity,
                     fit: BoxFit.cover,
                     placeholder: (_, _) => _buildImagePlaceholder(),
-                    errorWidget: (_, _, _) =>
-                        _buildImagePlaceholder(),
+                    errorWidget: (_, _, _) => _buildImagePlaceholder(),
                   ),
             Padding(
               padding: const EdgeInsets.all(20),
@@ -166,11 +151,7 @@ class RestaurantDetailsScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const Icon(
-                        Icons.star,
-                        color: Colors.amber,
-                        size: 22,
-                      ),
+                      const Icon(Icons.star, color: Colors.amber, size: 22),
                       const SizedBox(width: 4),
                       Text(
                         rating.toStringAsFixed(1),
@@ -260,17 +241,22 @@ class RestaurantDetailsScreen extends StatelessWidget {
                     width: double.infinity,
                     height: 52,
                     child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.push(
+                      onPressed: () async {
+                        final bookingId = await Navigator.push<String>(
                           context,
                           MaterialPageRoute(
-                            builder: (_) =>
-                                RestaurantReservationScreen(
+                            builder: (_) => RestaurantReservationScreen(
                               restaurantId: restaurantId,
                               restaurantName: restaurantName,
                             ),
                           ),
                         );
+
+                        if (!context.mounted) return;
+
+                        if (bookingId != null && bookingId.trim().isNotEmpty) {
+                          Navigator.of(context).pop(bookingId);
+                        }
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppTheme.primaryGreen,
